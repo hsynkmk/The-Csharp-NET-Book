@@ -110,4 +110,4 @@ A: Never in code/appsettings. User-secrets in dev; a secret manager (Key Vault) 
 - **Defense in depth**: validate/encode inputs (XSS), parameterize queries (EF Core does this), security headers (HSTS, CSP), rate-limit auth endpoints ([16](16-AspNetCore.md)), log auth events ([20](20-Observability-Messaging-Background.md)).
 - **Refresh-token rotation + revocation lists** handle the JWT revocation gap; short access tokens + server-side refresh state.
 
-→ Deeper: [`../DotNetBook/10-Identity/`](../DotNetBook/10-Identity/README.md)
+→ Deeper: `DotNetBook/10-Identity/`

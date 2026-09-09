@@ -1,12 +1,12 @@
 # C# / .NET Interview Prep — Condensed & Comprehensive
 
-> Everything you need, distilled from the full `CSharpBook/` and `DotNetBook/` into a set you can read in **5 days**. Self-contained — you only need this folder. **Multithreading is weighted heaviest** (it'll dominate your interview), but everything important is here.
+> Everything you need, distilled from the full `CSharpBook/` chapters into a set you can read in **6 days**. Self-contained — you only need this folder. **Multithreading is weighted heaviest** (it'll dominate your interview), but everything important is here.
 
 ---
 
 ## How the files are organized
 
-Each topic has **two** files:
+Most topics have **two** files:
 - **`NN-Topic.md`** — the concepts, in a scannable format.
 - **`NN-Topic-Coding.md`** — **"what's the output / find the bug / fix this"** questions with hidden answers (interviews love these).
 
@@ -25,22 +25,24 @@ Aim: **understand the 30-second answer + traps for every file**, and **work the 
 ## Quick-reference (use daily + morning-of)
 | File | Use |
 |---|---|
-| [RapidFire.md](RapidFire.md) | 120+ one-line Q&A to memorize and self-quiz |
+| [RapidFire.md](RapidFire.md) | **170+** one-line Q&A to memorize and self-quiz |
 | [CheatSheet.md](CheatSheet.md) | Last-minute scannable: top traps, all tables, power phrases, coding protocol |
 
-## Topic map (each row also has a `-Coding.md`)
+## Topic map (most rows also have a `-Coding.md`)
 
 ### C# Language
 | # | Concepts | Coding |
 |---|---|---|
 | 01 | [TypeSystem](01-TypeSystem.md) — value/reference, **boxing**, struct/class/record, nullable | [Coding](01-TypeSystem-Coding.md) |
 | 02 | [OOP](02-OOP.md) — **override vs new**, abstract vs interface, access, sealed | [Coding](02-OOP-Coding.md) |
-| 03 | [Generics-Delegates-Events](03-Generics-Delegates-Events.md) — variance, **closures**, events | [Coding](03-Generics-Delegates-Events-Coding.md) |
+| 03a | [Generics](03a-Generics.md) — constraints, **variance**, JIT specialization, generic math | [Coding](03a-Generics-Coding.md) |
+| 03b | [Delegates-Events](03b-Delegates-Events.md) — **closures**, events & leaks, expression trees | [Coding](03b-Delegates-Events-Coding.md) |
 | 04 | [LINQ](04-LINQ.md) — **deferred execution**, IEnumerable vs IQueryable, N+1 | [Coding](04-LINQ-Coding.md) |
 | 05 | [Collections](05-Collections.md) — **Dictionary internals**, Big-O, concurrent/frozen | [Coding](05-Collections-Coding.md) |
 | 06 | [Equality](06-Equality.md) — **Equals/GetHashCode**, records, comparers | [Coding](06-Equality-Coding.md) |
 | 07 | [Exceptions-Idioms](07-Exceptions-Idioms.md) — try-pattern, defensive code, anti-patterns | [Coding](07-Exceptions-Idioms-Coding.md) |
-| 08 | [ModernCSharp](08-ModernCSharp.md) — pattern matching, records, NRT, C# 7→14 | [Coding](08-ModernCSharp-Coding.md) |
+| 08a | [AdvancedLanguage](08a-AdvancedLanguage.md) — **records**, pattern matching, NRT, `required` | [Coding](08a-AdvancedLanguage-Coding.md) |
+| 08b | [CSharpVersionHistory](08b-CSharpVersionHistory.md) — C# 7→14 + .NET 10 runtime | [Coding](08b-CSharpVersionHistory-Coding.md) |
 
 ### Concurrency & Async — **HEAVIEST EMPHASIS**
 | # | Concepts | Coding |
@@ -70,17 +72,29 @@ Aim: **understand the 30-second answer + traps for every file**, and **work the 
 | 23 | [CodingPatterns](23-CodingPatterns.md) — trees, two-pointer, **multithreaded problems** | [Coding](23-CodingPatterns-Coding.md) |
 | 24 | [SystemDesign-and-Behavioral](24-SystemDesign-and-Behavioral.md) — design checklist + **STAR** | [Coding](24-SystemDesign-and-Behavioral-Coding.md) |
 
+### Breadth topics — lower frequency, but they show gaps if missed
+| # | Concepts | Coding |
+|---|---|---|
+| 25 | [Fundamentals-Strings](25-Fundamentals-Strings.md) — **strings/StringBuilder**, `ref`/`out`/`in`, `throw` vs `throw ex` | [Coding](25-Fundamentals-Strings-Coding.md) |
+| 26 | [Reflection-Metaprogramming](26-Reflection-Metaprogramming.md) — attributes, `dynamic`, **source generators** | [Coding](26-Reflection-Metaprogramming-Coding.md) |
+| 27 | [IO-Serialization](27-IO-Serialization.md) — streams, **System.Text.Json**, encoding, **culture traps** | [Coding](27-IO-Serialization-Coding.md) |
+| 28 | [Testing](28-Testing.md) — **xUnit lifecycle**, mocking & seams, WebApplicationFactory | — |
+| 29 | [Interop-and-BuildTooling](29-Interop-and-BuildTooling.md) — P/Invoke, SafeHandle, **Native AOT**, csproj | — |
+
 ---
 
-## 5-day study plan
+## 6-day study plan
 
 | Day | Focus | Files (read concept + work the `-Coding`) |
 |---|---|---|
-| **1** | C# language core | 01–08 |
-| **2** | **Concurrency & async (the big one)** | 09–13 |
-| **3** | .NET platform | 14–18 |
-| **4** | Platform + architecture | 19–22 |
-| **5** | Coding + design + behavioral, then review quick-ref | 23, 24, RapidFire, CheatSheet |
+| **1** | C# language core | 01, 02, 03a, 03b, 04 |
+| **2** | Language core continued | 05, 06, 07, 08a, 08b |
+| **3** | **Concurrency & async (the big one)** | 09–13 |
+| **4** | .NET platform | 14–18 |
+| **5** | Platform + architecture | 19–22 |
+| **6** | Breadth + coding + behavioral, then review quick-ref | 25–29, 23, 24, RapidFire, CheatSheet |
+
+> **Short on time?** Days 1–3 plus `CheatSheet.md` and `RapidFire.md` cover the large majority of what gets asked. Topics **25–29** are breadth insurance — they rarely open an interview, but not having an answer for "how do you test this?" or "why is reflection slow?" reads as a gap.
 
 **Each day**: read the concept files → re-read the **⚡30-second answers** and **🪤traps** → **work the matching `-Coding.md`** (cover the answer, predict, reveal) → self-quiz with RapidFire. Memorize the *mental model* and *traps*, not code verbatim.
 
@@ -102,4 +116,4 @@ Aim: **understand the 30-second answer + traps for every file**, and **work the 
 - Code: state **approach + Big-O** before typing; verify with an example after.
 - Don't bluff internals — reason aloud, state assumptions.
 
-> Go-deeper links point at `../CSharpBook/` and `../DotNetBook/`, but you don't need them — this folder is complete.
+> Go-deeper links point back at the book chapters in `../` (and at a companion `DotNetBook/` that is not in this repo), but you don't need them — this folder is complete.

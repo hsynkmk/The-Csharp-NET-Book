@@ -93,4 +93,4 @@ A: Framework is Windows-only/legacy/maintenance; modern .NET is cross-platform, 
 - **Startup tuning**: R2R + trimming for servers; AOT for serverless; `TieredPGO`, `TieredCompilationQuickJit` knobs in runtimeconfig.
 - **Metadata & reflection**: types/members are described by metadata tokens; reflection reads them at runtime — powerful but slow (cache `MethodInfo`) and AOT-hostile (prefer source generators).
 
-→ Deeper: [`../DotNetBook/01-Runtime/`](../DotNetBook/01-Runtime/README.md)
+→ Deeper: `DotNetBook/01-Runtime/`

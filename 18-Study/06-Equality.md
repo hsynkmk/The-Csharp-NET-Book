@@ -106,4 +106,4 @@ A: Reference = same object instance (identity). Value = same contents. Classes d
 - **Cache invalidation via equality**: distributed caches and EF Core change tracking ([17](17-EFCore.md)) rely on correct key equality; a broken `GetHashCode` causes subtle "can't find the entity" bugs.
 - **Frozen/perf collections** ([05](05-Collections.md)) and dictionary throughput hinge on hash quality — a clustering hash degrades O(1) to O(n).
 
-→ Deeper: [`../CSharpBook/17-BestPractices/14-Equality.md`](../CSharpBook/17-BestPractices/README.md)
+→ Deeper: [`../17-BestPractices/14-Equality.md`](../17-BestPractices/README.md)

@@ -110,4 +110,4 @@ A: Inject scoped services as parameters of `InvokeAsync(HttpContext ctx, IScoped
 - **OpenAPI**: `Microsoft.AspNetCore.OpenApi` (.NET 9+) generates the spec; pairs with versioning (`Asp.Versioning`) ([22](22-Architecture-Patterns.md)).
 - **Minimal API perf**: lower per-request overhead and AOT-friendly (Request Delegate Generator) — relevant for high-throughput microservices ([14](14-Runtime-CLR-JIT.md)).
 
-→ Deeper: [`../DotNetBook/04-AspNetCore/`](../DotNetBook/04-AspNetCore/README.md)
+→ Deeper: `DotNetBook/04-AspNetCore/`

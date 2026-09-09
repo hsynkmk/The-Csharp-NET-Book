@@ -107,4 +107,4 @@ A: Excessive allocations (GC pressure), N+1 database queries, and sync-over-asyn
 - **Chiseled images**: distroless-style (no shell/package manager, non-root, minimal CVEs) — production default; pair `runtime-deps` chiseled with self-contained/AOT for the smallest image.
 - **BenchmarkDotNet rigor**: `[MemoryDiagnoser]` (allocations often matter more than time), `[Params]` for scaling, baseline ratios; return results to avoid dead-code elimination; Release only.
 
-→ Deeper: [`../DotNetBook/19-Deployment/`](../DotNetBook/19-Deployment/README.md), [`../DotNetBook/21-Performance/`](../DotNetBook/21-Performance/README.md)
+→ Deeper: `DotNetBook/19-Deployment/`, `DotNetBook/21-Performance/`

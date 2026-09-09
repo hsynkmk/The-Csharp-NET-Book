@@ -48,6 +48,9 @@ Every concept includes:
 - [Chapter 16 — Testing](16-Testing/README.md) — xUnit, mocking, integration tests, BenchmarkDotNet
 - [Chapter 17 — Best Practices & Idioms](17-BestPractices/README.md) — Naming, async idioms, API design, anti-patterns
 
+### 🎯 Interview Prep
+- **[Chapter 18 — Interview Study Set](18-Study/README.md)** — the whole book condensed into ~30 scannable topics (~1,000 words each) built for review, not learning. Each has a **30-second answer**, comparison tables, **traps**, likely questions, and a senior-level extra; most have a matching `-Coding.md` of predict-the-output / find-the-bug drills. Plus [RapidFire](18-Study/RapidFire.md) (170+ one-line Q&A) and a [CheatSheet](18-Study/CheatSheet.md) for the morning of. **Start here if you have days, not weeks.**
+
 ### Reference
 - [GLOSSARY](GLOSSARY.md) — Every term defined
 - [INDEX](INDEX.md) — Find any topic fast
@@ -70,12 +73,16 @@ Every concept includes:
 - Read 08 (Concurrency) and 09 (Memory) — async/await and ref structs are unique
 - Chapter 11 (Modern Features) gives a tour of what's new since you last looked
 
-### Preparing for a senior C# interview (~3-4 weeks)
-- Chapter 09 (Memory & Performance) — GC, IDisposable, leaks
-- Chapter 08 (Concurrency) — read in full
-- Chapter 02 + 03 (OOP + Type System) — polymorphism + value/reference + boxing
-- Chapter 07 (Collections) — Dictionary internals, equality contract
-- Every `Coding.md` — drill, drill, drill
+### Preparing for a senior C# interview (~1 week)
+**Use [Chapter 18 — Interview Study Set](18-Study/README.md).** It is the whole book condensed for review, with a 6-day plan, and it is self-contained — you do not need the chapters below unless something does not stick.
+
+- Days 1–2: language core (type system, OOP, generics, delegates, LINQ, collections, equality, modern C#)
+- Day 3: **concurrency & async** — weighted heaviest, because it usually dominates
+- Days 4–5: .NET platform (runtime, DI, ASP.NET Core, EF Core, caching, security, observability) + architecture
+- Day 6: breadth (strings, reflection, I/O, testing, interop), coding patterns, behavioral
+- Morning of: [CheatSheet](18-Study/CheatSheet.md) + [RapidFire](18-Study/RapidFire.md)
+
+*Have 3–4 weeks instead?* Read chapters 09 (GC, IDisposable, leaks), 08 (concurrency, in full), 02–03 (polymorphism, value/reference, boxing), 07 (Dictionary internals, equality contract) — and drill every `Coding.md`.
 
 ### Just want the latest features (~1 day)
 - Chapter 11 (Modern Features) — version-by-version walkthrough

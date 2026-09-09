@@ -97,4 +97,4 @@ A: Start with a (modular) monolith — simplest to build/deploy. Split into serv
 - **Composition over inheritance**: deep hierarchies are fragile; compose behavior via injected collaborators (Strategy/DI) — the bias behind most modern patterns ([02](02-OOP.md)).
 - **YAGNI / match the tool**: patterns are solutions to *problems you have* — applying CQRS/microservices/repository everywhere is itself an anti-pattern. Justify complexity.
 
-→ Deeper: [`../CSharpBook/17-BestPractices/`](../CSharpBook/17-BestPractices/README.md), [`../DotNetBook/22-BestPractices/`](../DotNetBook/22-BestPractices/README.md)
+→ Deeper: [`../17-BestPractices/`](../17-BestPractices/README.md), `DotNetBook/22-BestPractices/`

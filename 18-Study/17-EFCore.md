@@ -112,4 +112,4 @@ A: `ExecuteUpdate`/`ExecuteDelete` (EF7+) run set-based SQL without loading enti
 - **Repository/UoW debate**: since DbContext already is UoW+repo, add a custom repository only for domain-specific aggregate access or to decouple the domain — not a generic `Repository<T>` wrapper ([22](22-Architecture-Patterns.md)).
 - **DbContext pooling** (`AddDbContextPool`) reuses context instances to cut allocation under high request rates.
 
-→ Deeper: [`../DotNetBook/05-EFCore/`](../DotNetBook/05-EFCore/README.md)
+→ Deeper: `DotNetBook/05-EFCore/`

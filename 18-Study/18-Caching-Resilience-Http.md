@@ -104,4 +104,4 @@ A: `AddHttpClient<T>().AddStandardResilienceHandler()` — a pre-tuned Polly pip
 - **Typed clients vs named/basic**: `AddHttpClient<T>` gives a strongly-typed client with DI; add `DelegatingHandler`s for auth/logging/correlation propagation.
 - **Hedging** (Polly v8): race a second attempt for tail-latency-sensitive reads — advanced, idempotent-only.
 
-→ Deeper: [`../DotNetBook/06-DataAndCaching/`](../DotNetBook/06-DataAndCaching/README.md), [`../DotNetBook/09-NetworkingAndHttp/`](../DotNetBook/09-NetworkingAndHttp/README.md), [`../DotNetBook/11-Resilience/`](../DotNetBook/11-Resilience/README.md)
+→ Deeper: `DotNetBook/06-DataAndCaching/`, `DotNetBook/09-NetworkingAndHttp/`, `DotNetBook/11-Resilience/`

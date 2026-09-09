@@ -111,4 +111,4 @@ A: `SemaphoreSlim` is in-process, async-capable, allows N concurrent holders (th
 - **Thread-affine reentrancy**: `Monitor`/`lock` is reentrant (same thread can re-enter); `SemaphoreSlim` is **not** (re-acquiring on the same logical flow deadlocks).
 - **`SpinLock`/`SpinWait`** for ultra-short critical sections to avoid context-switch cost — niche; measure.
 
-→ Deeper: [`../CSharpBook/08-Concurrency/09-LockingPrimitives.md`](../CSharpBook/08-Concurrency/README.md), [`../CSharpBook/08-Concurrency/16-MemoryModelVolatile.md`](../CSharpBook/08-Concurrency/README.md)
+→ Deeper: [`../08-Concurrency/09-LockingPrimitives.md`](../08-Concurrency/README.md), [`../08-Concurrency/16-MemoryModelVolatile.md`](../08-Concurrency/README.md)

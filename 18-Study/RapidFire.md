@@ -158,3 +158,66 @@
 122. **Avoid deadlock with 2 locks?** Acquire in a consistent global order.
 123. **Coding approach?** Restate → clarify → state approach + Big-O → code aloud → test edges.
 124. **STAR?** Situation, Task, Action (the bulk, "I"), Result (quantified).
+
+## Strings & Fundamentals
+
+125. **Why are strings immutable?** Thread-safe sharing, safe as dictionary keys (hash can't change), enables interning — at the cost of an allocation per change.
+126. **`+=` in a loop?** O(N²) — every concat copies everything so far. Use `StringBuilder` past ~5–10 parts.
+127. **Does `s.Trim()` change `s`?** No — it returns a new string. Discarding the result is a no-op.
+128. **`==` on strings?** Content comparison (ordinal). `ReferenceEquals` is identity — literals *look* identical only because they're interned.
+129. **Is C# pass-by-value or by-reference?** By value. For a reference type the *reference* is copied — you can mutate the object, not rebind the caller's variable.
+130. **`ref` vs `out` vs `in`?** `ref` = read/write, caller must initialize. `out` = callee must assign. `in` = read-only alias, avoids copying big structs.
+131. **`throw` vs `throw ex`?** `throw;` preserves the stack trace; `throw ex;` resets it to that line.
+132. **What are exception filters (`when`) for?** Deciding without unwinding — the stack is intact for the debugger. Also "log without catching".
+133. **`const` vs `static readonly`?** `const` is compile-time and **baked into callers** (versioning hazard); `static readonly` is read at runtime.
+134. **Are exceptions slow?** Throwing is (stack capture + unwind); a `try` that doesn't throw is ~free. Never use them for expected control flow.
+135. **`"😀".Length`?** `2` — `char` is a UTF-16 code unit and that's a surrogate pair.
+
+## Reflection & Metaprogramming
+
+136. **Why is reflection slow?** String-based lookup, `object[]` boxing, per-call visibility checks, no inlining.
+137. **First fix for slow reflection?** Cache the `MemberInfo` — the lookup usually costs more than the invoke.
+138. **Fastest reflection?** Convert to a delegate once (`Delegate.CreateDelegate`) or, better, use a source generator.
+139. **What does `MethodInfo.Invoke` do to exceptions?** Wraps them in `TargetInvocationException` — the real one is `.InnerException`.
+140. **What are attributes?** Inert compile-time metadata — something must reflect over them for anything to happen.
+141. **`GetCustomAttribute` cost?** It constructs a **new** instance from metadata each call. Cache it.
+142. **Why does reflection break trimming/AOT?** The analyzer only keeps statically reachable code; a type named by a runtime string looks unreachable and gets removed.
+143. **What's a source generator?** A Roslyn component that emits extra C# at compile time — direct-call speed, debuggable, trim/AOT-safe.
+144. **`dynamic` vs `object`?** `object` needs a cast, checked at compile time; `dynamic` defers all binding to the DLR at runtime.
+
+## I/O, Serialization & Globalization
+
+145. **Biggest STJ perf bug?** Creating `JsonSerializerOptions` per call — it caches per-type metadata. Make it `static readonly`.
+146. **Why did my property deserialize as null?** STJ is case-sensitive by default, ignores fields, or there's no accessible setter — and it throws nothing.
+147. **STJ vs Newtonsoft?** STJ: faster, UTF-8 native, AOT source generator, stricter defaults. Newtonsoft: more permissive and extensible.
+148. **The culture bug?** `1234.56.ToString()` is `"1234,56"` in de-DE; parsed as en-US it becomes 123456. Invariant for machines, current for humans.
+149. **`ToUpper()` trap?** Culture-sensitive — the Turkish-I breaks case-insensitive comparisons. Use `StringComparison.OrdinalIgnoreCase`.
+150. **Which `StringComparison` for keys/IDs?** `Ordinal` / `OrdinalIgnoreCase` — fast and culture-free.
+151. **Is `FileStream.ReadAsync` really async?** Only if constructed with `useAsync: true`; otherwise it blocks a pool thread.
+152. **Reading a 10 GB file?** Stream it (`ReadLineAsync`), never `ReadAllText` — that allocates the whole file onto the LOH.
+153. **Serializing an EF entity?** Cycle exception from navigation back-references. Project to a DTO instead.
+
+## Testing
+
+154. **xUnit lifecycle?** A **new test class instance per test method**; constructor = setup, `Dispose` = teardown. No `[SetUp]`.
+155. **Async setup in xUnit?** `IAsyncLifetime` — you can't await a constructor.
+156. **Sharing an expensive resource?** `IClassFixture<T>` (one class) or `ICollectionFixture<T>` (across classes).
+157. **`[Fact]` vs `[Theory]`?** Single test vs parameterized (`[InlineData]`/`[MemberData]`).
+158. **What can't you mock?** Non-virtual methods, sealed classes, statics, extension methods — mocks are runtime proxy subclasses.
+159. **When not to mock?** DTOs/value objects (build a real one), stateful deps (use a fake), types you don't own (wrap them first).
+160. **Testing time?** Inject `TimeProvider`, use `FakeTimeProvider`. Never call `DateTime.UtcNow` inside testable logic.
+161. **`async void` test?** Never fails — the runner can't await it. Always `async Task`.
+162. **What's `WebApplicationFactory`?** Runs the real ASP.NET Core pipeline in memory so you can test the actual HTTP contract.
+163. **EF InMemory provider for tests?** Avoid — no constraints or transactions, different translation. Use SQLite in-memory or Testcontainers.
+
+## Interop, AOT & Build
+
+164. **`[DllImport]` vs `[LibraryImport]`?** Runtime-generated marshalling vs a **compile-time source generator** — the latter is AOT-safe and gives compile-time errors.
+165. **Blittable?** Identical layout managed and native, so it passes with no conversion. `string`/`bool`/`char` are not.
+166. **Why `SafeHandle` over `IntPtr`?** Critical finalization + ref counting — the handle can't be closed mid-call or leaked if you forget to dispose.
+167. **What does Native AOT cost you?** No `Reflection.Emit`/`Expression.Compile`/`dynamic`, restricted reflection, mandatory trimming, per-RID builds.
+168. **When is AOT worth it?** Startup-dominated workloads — CLI tools, serverless, sidecars, small containers.
+169. **AOT vs JIT throughput?** AOT usually slightly **lower** at steady state — the JIT has tiered compilation and dynamic PGO.
+170. **Recipe for AOT compatibility?** Replace runtime reflection with source generators.
+171. **`Directory.Build.props`?** Auto-imported by every project beneath it — one place for TFM, nullable, warnings-as-errors, analyzers.
+172. **`build` vs `publish`?** Only `publish` runs trimming/AOT/single-file — so CI must publish to catch IL2xxx warnings.

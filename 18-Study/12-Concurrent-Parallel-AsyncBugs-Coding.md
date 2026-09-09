@@ -73,7 +73,7 @@ await Task.WhenAll(tasks);
 ```
 <details><summary>Answer</summary>
 
-Likely **`333`** (or some mix) — the `for` loop variable `i` is captured by reference; by the time tasks run, `i` is 3. **Fix:** `int copy = i; tasks.Add(Task.Run(() => Console.Write(copy)));`. Same closure trap as [03](03-Generics-Delegates-Events-Coding.md), now with threads making it non-deterministic.
+Likely **`333`** (or some mix) — the `for` loop variable `i` is captured by reference; by the time tasks run, `i` is 3. **Fix:** `int copy = i; tasks.Add(Task.Run(() => Console.Write(copy)));`. Same closure trap as [03b](03b-Delegates-Events-Coding.md), now with threads making it non-deterministic.
 </details>
 
 ---

@@ -119,4 +119,4 @@ A: Logs for event detail/debugging; metrics for trends/alerting (rate/latency/er
 - **OpenTelemetry over vendor SDKs**: instrument with OTel (vendor-neutral) and export to your APM — the same telemetry works locally (Aspire dashboard) and in prod.
 - **Log providers/sinks**: structured logs → JSON sinks (Seq/ELK/Loki); enrich with correlation/trace ids so logs link to traces.
 
-→ Deeper: [`../DotNetBook/12-Observability/`](../DotNetBook/12-Observability/README.md), [`../DotNetBook/07-Messaging/`](../DotNetBook/07-Messaging/README.md), [`../DotNetBook/08-BackgroundProcessing/`](../DotNetBook/08-BackgroundProcessing/README.md)
+→ Deeper: `DotNetBook/12-Observability/`, `DotNetBook/07-Messaging/`, `DotNetBook/08-BackgroundProcessing/`

@@ -100,6 +100,6 @@ A: Encapsulation, inheritance, polymorphism, abstraction.
 - **Composition over inheritance**: deep inheritance hierarchies are fragile (base changes ripple). Favor composing behavior (inject collaborators) — this is the bias behind DI and strategy patterns ([22](22-Architecture-Patterns.md)).
 - **Explicit interface implementation** hides a member from the class's public surface (only callable via the interface) — used to resolve name clashes or to keep an implementation detail off the type's API.
 - **Static abstract interface members** (C# 11) enable **generic math** (`INumber<T>`) — operators/static factory methods constrained generically.
-- **Covariance/contravariance** of interfaces (`out`/`in`) interacts with polymorphism — see [03](03-Generics-Delegates-Events.md).
+- **Covariance/contravariance** of interfaces (`out`/`in`) interacts with polymorphism — see [03a](03a-Generics.md).
 
-→ Deeper: [`../CSharpBook/02-OOP/`](../CSharpBook/02-OOP/README.md)
+→ Deeper: [`../02-OOP/`](../02-OOP/README.md)

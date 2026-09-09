@@ -109,6 +109,22 @@ C# → IL → JIT → native. Tiered (tier-0 startup, tier-1 hot). AOT = fast st
 
 3 pillars: logs/metrics/traces (OpenTelemetry). Structured logging (named fields). At-least-once → **idempotent** handlers. **Outbox** = atomic DB+publish. Liveness (restart) vs readiness (route).
 
+## Strings
+
+Immutable → `+=` in a loop is O(N²); `StringBuilder` past ~5–10 parts. Methods **return** new strings (`s.Trim()` alone is a no-op). `==` is ordinal content comparison; literals are interned, runtime strings aren't. `"😀".Length == 2` (UTF-16 surrogate pair). `const` is baked into callers — use `static readonly`.
+
+## JSON / Culture / Encoding
+
+Cache `JsonSerializerOptions` (**static readonly**) — it caches per-type metadata. STJ is **case-sensitive**, **properties only**, throws on cycles. Source-gen (`JsonSerializerContext`) for AOT/speed. **Invariant for machines, current for humans** — `double.Parse` across cultures silently corrupts data. Keys/IDs → `StringComparison.Ordinal`; never case-fold to compare (Turkish-I).
+
+## Testing
+
+xUnit = **new instance per test**, ctor/`Dispose` for setup/teardown, `IAsyncLifetime` for async, `IClassFixture` to share. Mocks need **seams** — interfaces or `virtual`; can't mock statics/sealed/non-virtual. Don't mock DTOs or types you don't own. `TimeProvider`/`FakeTimeProvider` for time. `WebApplicationFactory<Program>` for the real pipeline in memory; Testcontainers for a real DB.
+
+## Interop / AOT / Build
+
+`[LibraryImport]` (compile-time, AOT-safe) over `[DllImport]` (runtime stub). Native handles → **`SafeHandle`**, never `IntPtr` + finalizer. AOT: fast startup & small image; **no** `Reflection.Emit`/`Expression.Compile`/`dynamic`, trimming mandatory, per-RID. Recipe: **replace reflection with source generators**. `Directory.Build.props` for shared settings; only `publish` runs trim/AOT analysis.
+
 ---
 
 ## 🪤 Top traps (don't fall for these)
@@ -128,6 +144,12 @@ C# → IL → JIT → native. Tiered (tier-0 startup, tier-1 hot). AOT = fast st
 13. Mutable dictionary key.
 14. Swallowing exceptions (`catch {}`); `throw ex;` (use `throw;`).
 15. Microservices/optimization before measuring.
+16. `for`-loop closure capture (all lambdas see the final `i`); event handlers never unsubscribed → leak.
+17. New `JsonSerializerOptions` per call; STJ case-sensitivity silently nulling properties.
+18. Culture-dependent `ToString`/`Parse` on persisted data (use `InvariantCulture`).
+19. Sync file I/O — or a `FileStream` without `useAsync: true` — on a request path.
+20. Mocking types you don't own, or a `Stopwatch` assertion instead of BenchmarkDotNet.
+21. Reflection by runtime string in a trimmed/AOT build (fails only after publish).
 
 ---
 

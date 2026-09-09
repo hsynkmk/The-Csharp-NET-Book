@@ -114,4 +114,4 @@ A: Resolving services from the container inside a class hides true dependencies 
 - **Reload tokens / `IChangeToken`**: file providers watch for changes; `IOptionsMonitor` rebuilds on reload — but `IOptions<T>` won't see changes (read once).
 - **Scope per unit of work**: in background processing, create a DI **scope per item/message** so scoped services (DbContext) are fresh and disposed per item ([20](20-Observability-Messaging-Background.md)).
 
-→ Deeper: [`../DotNetBook/03-HostingAndDI/`](../DotNetBook/03-HostingAndDI/README.md), [`../DotNetBook/13-Configuration/`](../DotNetBook/13-Configuration/README.md)
+→ Deeper: `DotNetBook/03-HostingAndDI/`, `DotNetBook/13-Configuration/`

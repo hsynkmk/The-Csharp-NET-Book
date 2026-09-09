@@ -95,4 +95,4 @@ A: O(n) if every key hashes to the same bucket (degenerate hash) — why a good 
 - **Capacity & memory**: `EnsureCapacity`/constructor sizing avoids reallocations; `TrimExcess` reclaims unused capacity. For large short-lived buffers, `ArrayPool<T>` beats allocating arrays ([13](13-MemoryAndGC.md)).
 - **Equality comparer injection**: pass an `IEqualityComparer<T>` to a dictionary/set to customize key matching (e.g., case-insensitive `StringComparer.OrdinalIgnoreCase`) without changing the type.
 
-→ Deeper: [`../CSharpBook/07-Collections/`](../CSharpBook/07-Collections/README.md)
+→ Deeper: [`../07-Collections/`](../07-Collections/README.md)

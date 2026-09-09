@@ -3,6 +3,8 @@
 Find any topic fast. Sorted alphabetically. Click to jump.
 
 > Tip: use your editor's full-text search across `CSharpBook/` for the deepest matches.
+>
+> **Reviewing for an interview?** Go to [18-Study/](18-Study/README.md) instead — every topic below, condensed to a page with traps and likely questions.
 
 ---
 
@@ -38,6 +40,7 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **Constraints (generic)** → [04-Generics/03-Constraints.md](04-Generics/03-Constraints.md)
 - **Conversions** → [03-TypeSystem/08-TypeConversions.md](03-TypeSystem/08-TypeConversions.md)
 - **csproj** → [15-BuildTooling/02-Csproj.md](15-BuildTooling/02-Csproj.md)
+- **CultureInfo / globalization** → [13-IO/08-Globalization.md](13-IO/08-Globalization.md)
 
 ## D
 - **DATAS GC** → [11-ModernFeatures/08-DotNet10Runtime.md](11-ModernFeatures/08-DotNet10Runtime.md)
@@ -46,6 +49,7 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **Delegates** → [05-DelegatesEvents/01-Delegates.md](05-DelegatesEvents/01-Delegates.md)
 - **Dictionary&lt;K,V&gt;** → [07-Collections/04-Dictionary.md](07-Collections/04-Dictionary.md)
 - **Disposable pattern** → [09-MemoryPerformance/03-IDisposable.md](09-MemoryPerformance/03-IDisposable.md)
+- **Directory.Build.props / MSBuild** → [15-BuildTooling/04-MSBuild.md](15-BuildTooling/04-MSBuild.md)
 - **dotnet CLI** → [15-BuildTooling/01-DotnetCLI.md](15-BuildTooling/01-DotnetCLI.md)
 - **dynamic keyword** → [12-Reflection/04-DynamicAndExpando.md](12-Reflection/04-DynamicAndExpando.md)
 
@@ -110,7 +114,7 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **Memory leaks** → [09-MemoryPerformance/13-MemoryLeaks.md](09-MemoryPerformance/13-MemoryLeaks.md)
 - **Memory&lt;T&gt;** → [09-MemoryPerformance/06-Memory.md](09-MemoryPerformance/06-Memory.md)
 - **Methods** → [01-Fundamentals/06-Methods.md](01-Fundamentals/06-Methods.md) + [02-OOP/05-MethodsAdvanced.md](02-OOP/05-MethodsAdvanced.md)
-- **Mocking** → [16-Testing/03-Mocking.md](16-Testing/03-Mocking.md)
+- **Mocking (Moq, NSubstitute)** → [16-Testing/03-Mocking.md](16-Testing/03-Mocking.md)
 - **Monitor / Mutex / lock** → [08-Concurrency/09-LockingPrimitives.md](08-Concurrency/09-LockingPrimitives.md)
 - **MSBuild** → [15-BuildTooling/04-MSBuild.md](15-BuildTooling/04-MSBuild.md)
 
@@ -159,6 +163,9 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **Static abstract members** → [04-Generics/05-StaticAbstractMembers.md](04-Generics/05-StaticAbstractMembers.md)
 - **Streams** → [13-IO/02-Streams.md](13-IO/02-Streams.md)
 - **Strings** → [01-Fundamentals/03-StringsAndChars.md](01-Fundamentals/03-StringsAndChars.md)
+- **StringBuilder** → [01-Fundamentals/03-StringsAndChars.md](01-Fundamentals/03-StringsAndChars.md)
+- **String interning** → [09-MemoryPerformance/12-StringInterning.md](09-MemoryPerformance/12-StringInterning.md)
+- **StringComparison / culture-aware comparison** → [13-IO/08-Globalization.md](13-IO/08-Globalization.md)
 - **Structs** → [03-TypeSystem/02-Structs.md](03-TypeSystem/02-Structs.md)
 - **switch expressions** → [01-Fundamentals/05-ControlFlow.md](01-Fundamentals/05-ControlFlow.md)
 - **SynchronizationContext** → [08-Concurrency/06-ConfigureAwait.md](08-Concurrency/06-ConfigureAwait.md)
@@ -167,7 +174,9 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 ## T
 - **Task / Task&lt;T&gt;** → [08-Concurrency/03-TaskAndTaskT.md](08-Concurrency/03-TaskAndTaskT.md)
 - **Task.WhenAll / WhenAny / WhenEach** → [08-Concurrency/15-TaskWhenAllWhenAny.md](08-Concurrency/15-TaskWhenAllWhenAny.md)
+- **Testcontainers / integration testing** → [16-Testing/05-IntegrationTesting.md](16-Testing/05-IntegrationTesting.md)
 - **Threads** → [08-Concurrency/01-ThreadsVsTasks.md](08-Concurrency/01-ThreadsVsTasks.md)
+- **TimeProvider / testing time** → [16-Testing/03-Mocking.md](16-Testing/03-Mocking.md)
 - **Top-level statements** → [10-AdvancedLanguage/06-TopLevelStatements.md](10-AdvancedLanguage/06-TopLevelStatements.md)
 - **Trimming** → [14-InteropAOT/05-Trimming.md](14-InteropAOT/05-Trimming.md)
 - **Tuples** → [03-TypeSystem/05-Tuples.md](03-TypeSystem/05-Tuples.md)
@@ -185,6 +194,7 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **volatile** → [08-Concurrency/16-MemoryModelVolatile.md](08-Concurrency/16-MemoryModelVolatile.md)
 
 ## W
+- **WebApplicationFactory** → [16-Testing/05-IntegrationTesting.md](16-Testing/05-IntegrationTesting.md)
 - **with expression** → [03-TypeSystem/03-Records.md](03-TypeSystem/03-Records.md)
 
 ## X

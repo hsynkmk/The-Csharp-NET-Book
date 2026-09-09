@@ -56,7 +56,7 @@ protected virtual void Dispose(bool disposing) {
 ## 🪤 Traps & gotchas (memory leaks in a GC'd runtime)
 
 The classic leak = **unintended reachability**:
-- **Event handlers**: a publisher holds the subscriber via the delegate. Short-lived subscriber + long-lived publisher + no `-=` → never collected ([03](03-Generics-Delegates-Events.md)). Unsubscribe in `Dispose` / use weak events.
+- **Event handlers**: a publisher holds the subscriber via the delegate. Short-lived subscriber + long-lived publisher + no `-=` → never collected ([03b](03b-Delegates-Events.md)). Unsubscribe in `Dispose` / use weak events.
 - **Static fields / static caches**: anything reachable from a `static` lives forever. Unbounded static caches grow without limit — bound/evict them.
 - **Captured closures**: a long-lived delegate capturing a big object keeps it alive.
 - **Timers / background tasks**: a running `Timer`/`Task` referencing your object keeps it rooted; stop/dispose them.
@@ -107,4 +107,4 @@ A: No, except niche cases. The GC self-tunes; manual collection usually hurts.
 - **`IAsyncDisposable`** for async cleanup (flush/close over the wire) — `await using` ([10](10-AsyncAwait.md)).
 - **Escape analysis (.NET 10)**: the JIT may stack-allocate provably non-escaping objects, cutting heap pressure automatically.
 
-→ Deeper: [`../CSharpBook/09-MemoryPerformance/`](../CSharpBook/09-MemoryPerformance/README.md), [`../DotNetBook/01-Runtime/04-GCDeepDive.md`](../DotNetBook/01-Runtime/README.md)
+→ Deeper: [`../09-MemoryPerformance/`](../09-MemoryPerformance/README.md), `DotNetBook/01-Runtime/04-GCDeepDive.md`
