@@ -39,17 +39,17 @@ Every concept includes:
 
 ### Level 4 — Expert
 - [Chapter 11 — Modern Features (Version by Version)](11-ModernFeatures/README.md) — C# 7 through C# 14 + .NET 10 runtime improvements
-- [Chapter 12 — Reflection & Metaprogramming](12-Reflection/README.md) — Reflection, attributes, source generators, compile-time tricks
-- [Chapter 13 — I/O & Serialization](13-IO/README.md) — Files, streams, JSON, XML, encoding, globalization
-- [Chapter 14 — Interop & AOT](14-InteropAOT/README.md) — P/Invoke, SafeHandle, Native AOT, trimming, publishing
+- [Chapter 12 — Reflection & Metaprogramming](13-Reflection/README.md) — Reflection, attributes, source generators, compile-time tricks
+- [Chapter 13 — I/O & Serialization](15-IO/README.md) — Files, streams, JSON, XML, encoding, globalization
+- [Chapter 14 — Interop & AOT](16-InteropAOT/README.md) — P/Invoke, SafeHandle, Native AOT, trimming, publishing
 
 ### Level 5 — Mastery
-- [Chapter 15 — Build & Tooling](15-BuildTooling/README.md) — dotnet CLI, csproj, NuGet, MSBuild, analyzers, profiling
-- [Chapter 16 — Testing](16-Testing/README.md) — xUnit, mocking, integration tests, BenchmarkDotNet
-- [Chapter 17 — Best Practices & Idioms](17-BestPractices/README.md) — Naming, async idioms, API design, anti-patterns
+- [Chapter 15 — Build & Tooling](30-BuildTooling/README.md) — dotnet CLI, csproj, NuGet, MSBuild, analyzers, profiling
+- [Chapter 16 — Testing](31-Testing/README.md) — xUnit, mocking, integration tests, BenchmarkDotNet
+- [Chapter 17 — Best Practices & Idioms](36-BestPractices/README.md) — Naming, async idioms, API design, anti-patterns
 
 ### 🎯 Interview Prep
-- **[Chapter 18 — Interview Study Set](18-Study/README.md)** — the whole book condensed into ~30 scannable topics (~1,000 words each) built for review, not learning. Each has a **30-second answer**, comparison tables, **traps**, likely questions, and a senior-level extra; most have a matching `-Coding.md` of predict-the-output / find-the-bug drills. Plus [RapidFire](18-Study/RapidFire.md) (170+ one-line Q&A) and a [CheatSheet](18-Study/CheatSheet.md) for the morning of. **Start here if you have days, not weeks.**
+- **[Chapter 18 — Interview Study Set](37-Study/README.md)** — the whole book condensed into ~30 scannable topics (~1,000 words each) built for review, not learning. Each has a **30-second answer**, comparison tables, **traps**, likely questions, and a senior-level extra; most have a matching `-Coding.md` of predict-the-output / find-the-bug drills. Plus [RapidFire](37-Study/RapidFire.md) (170+ one-line Q&A) and a [CheatSheet](37-Study/CheatSheet.md) for the morning of. **Start here if you have days, not weeks.**
 
 ### Reference
 - [GLOSSARY](GLOSSARY.md) — Every term defined
@@ -74,13 +74,13 @@ Every concept includes:
 - Chapter 11 (Modern Features) gives a tour of what's new since you last looked
 
 ### Preparing for a senior C# interview (~1 week)
-**Use [Chapter 18 — Interview Study Set](18-Study/README.md).** It is the whole book condensed for review, with a 6-day plan, and it is self-contained — you do not need the chapters below unless something does not stick.
+**Use [Chapter 18 — Interview Study Set](37-Study/README.md).** It is the whole book condensed for review, with a 6-day plan, and it is self-contained — you do not need the chapters below unless something does not stick.
 
 - Days 1–2: language core (type system, OOP, generics, delegates, LINQ, collections, equality, modern C#)
 - Day 3: **concurrency & async** — weighted heaviest, because it usually dominates
 - Days 4–5: .NET platform (runtime, DI, ASP.NET Core, EF Core, caching, security, observability) + architecture
 - Day 6: breadth (strings, reflection, I/O, testing, interop), coding patterns, behavioral
-- Morning of: [CheatSheet](18-Study/CheatSheet.md) + [RapidFire](18-Study/RapidFire.md)
+- Morning of: [CheatSheet](37-Study/CheatSheet.md) + [RapidFire](37-Study/RapidFire.md)
 
 *Have 3–4 weeks instead?* Read chapters 09 (GC, IDisposable, leaks), 08 (concurrency, in full), 02–03 (polymorphism, value/reference, boxing), 07 (Dictionary internals, equality contract) — and drill every `Coding.md`.
 

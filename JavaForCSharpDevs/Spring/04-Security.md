@@ -1,6 +1,6 @@
 # Spring 04 — Spring Security
 
-> Maps to [Security-Auth](../../18-Study/19-Security-Auth.md). Authentication/authorization run through a **servlet filter chain** configured as a `SecurityFilterChain` bean — different shape from ASP.NET Core's auth middleware + policies.
+> Maps to [Security-Auth](../../37-Study/19-Security-Auth.md). Authentication/authorization run through a **servlet filter chain** configured as a `SecurityFilterChain` bean — different shape from ASP.NET Core's auth middleware + policies.
 
 ---
 

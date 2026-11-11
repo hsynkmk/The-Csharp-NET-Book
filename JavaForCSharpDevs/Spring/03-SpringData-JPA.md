@@ -1,6 +1,6 @@
 # Spring 03 — Spring Data JPA (vs EF Core)
 
-> Maps to [EF Core](../../18-Study/17-EFCore.md). JPA/Hibernate is the ORM; **Spring Data repositories** generate queries from method names. The N+1 and tracking concepts carry over, with different names.
+> Maps to [EF Core](../../37-Study/17-EFCore.md). JPA/Hibernate is the ORM; **Spring Data repositories** generate queries from method names. The N+1 and tracking concepts carry over, with different names.
 
 ---
 

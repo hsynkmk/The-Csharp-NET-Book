@@ -1,6 +1,6 @@
 # Spring 07 — Configuration & Deployment
 
-> Maps to [Deployment-Perf](../../18-Study/21-Deployment-Perf-Tooling.md). `appsettings.json` + `IOptions<T>` become **`application.yml` + `@ConfigurationProperties`**, and `dotnet publish` becomes a **Spring Boot fat JAR**.
+> Maps to [Deployment-Perf](../../37-Study/21-Deployment-Perf-Tooling.md). `appsettings.json` + `IOptions<T>` become **`application.yml` + `@ConfigurationProperties`**, and `dotnet publish` becomes a **Spring Boot fat JAR**.
 
 ---
 

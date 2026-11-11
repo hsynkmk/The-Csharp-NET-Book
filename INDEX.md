@@ -4,27 +4,27 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 
 > Tip: use your editor's full-text search across `CSharpBook/` for the deepest matches.
 >
-> **Reviewing for an interview?** Go to [18-Study/](18-Study/README.md) instead — every topic below, condensed to a page with traps and likely questions.
+> **Reviewing for an interview?** Go to [18-Study/](37-Study/README.md) instead — every topic below, condensed to a page with traps and likely questions.
 
 ---
 
 ## A
 - **Abstract class** → [02-OOP/09-AbstractVsInterface.md](02-OOP/09-AbstractVsInterface.md)
 - **Access modifiers** (public/private/protected/internal/file) → [02-OOP/04-FieldsAndAccess.md](02-OOP/04-FieldsAndAccess.md)
-- **Activator.CreateInstance** → [12-Reflection/02-Activator.md](12-Reflection/02-Activator.md)
+- **Activator.CreateInstance** → [12-Reflection/02-Activator.md](13-Reflection/02-Activator.md)
 - **Anonymous methods** → [05-DelegatesEvents/07-AnonymousMethods.md](05-DelegatesEvents/07-AnonymousMethods.md)
 - **Anonymous types** → [03-TypeSystem/10-AnonymousTypes.md](03-TypeSystem/10-AnonymousTypes.md)
-- **AOT (Native AOT)** → [14-InteropAOT/04-NativeAOT.md](14-InteropAOT/04-NativeAOT.md)
+- **AOT (Native AOT)** → [14-InteropAOT/04-NativeAOT.md](16-InteropAOT/04-NativeAOT.md)
 - **ArrayPool&lt;T&gt;** → [09-MemoryPerformance/07-ArrayPool.md](09-MemoryPerformance/07-ArrayPool.md)
 - **Arrays** → [01-Fundamentals/07-Arrays.md](01-Fundamentals/07-Arrays.md)
 - **async / await** → [08-Concurrency/02-AsyncAwaitFundamentals.md](08-Concurrency/02-AsyncAwaitFundamentals.md)
 - **Async streams (IAsyncEnumerable)** → [08-Concurrency/07-AsyncStreams.md](08-Concurrency/07-AsyncStreams.md)
-- **Attributes** → [12-Reflection/03-Attributes.md](12-Reflection/03-Attributes.md)
+- **Attributes** → [12-Reflection/03-Attributes.md](13-Reflection/03-Attributes.md)
 
 ## B
-- **BenchmarkDotNet** → [16-Testing/07-BenchmarkDotNet.md](16-Testing/07-BenchmarkDotNet.md)
+- **BenchmarkDotNet** → [16-Testing/07-BenchmarkDotNet.md](32-Performance/02-BenchmarkDotNet.md)
 - **Boxing & unboxing** → [03-TypeSystem/07-BoxingUnboxing.md](03-TypeSystem/07-BoxingUnboxing.md)
-- **Builder pattern** → [17-BestPractices/09-CommonAntiPatterns.md](17-BestPractices/09-CommonAntiPatterns.md)
+- **Builder pattern** → [17-BestPractices/09-CommonAntiPatterns.md](36-BestPractices/09-CommonAntiPatterns.md)
 
 ## C
 - **CallerArgumentExpression** → [10-AdvancedLanguage/12-CallerInfoAttributes.md](10-AdvancedLanguage/12-CallerInfoAttributes.md)
@@ -39,8 +39,8 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **Constructors** → [02-OOP/02-ConstructorsAndInit.md](02-OOP/02-ConstructorsAndInit.md)
 - **Constraints (generic)** → [04-Generics/03-Constraints.md](04-Generics/03-Constraints.md)
 - **Conversions** → [03-TypeSystem/08-TypeConversions.md](03-TypeSystem/08-TypeConversions.md)
-- **csproj** → [15-BuildTooling/02-Csproj.md](15-BuildTooling/02-Csproj.md)
-- **CultureInfo / globalization** → [13-IO/08-Globalization.md](13-IO/08-Globalization.md)
+- **csproj** → [15-BuildTooling/02-Csproj.md](30-BuildTooling/02-Csproj.md)
+- **CultureInfo / globalization** → [13-IO/08-Globalization.md](15-IO/08-Globalization.md)
 
 ## D
 - **DATAS GC** → [11-ModernFeatures/08-DotNet10Runtime.md](11-ModernFeatures/08-DotNet10Runtime.md)
@@ -49,13 +49,13 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **Delegates** → [05-DelegatesEvents/01-Delegates.md](05-DelegatesEvents/01-Delegates.md)
 - **Dictionary&lt;K,V&gt;** → [07-Collections/04-Dictionary.md](07-Collections/04-Dictionary.md)
 - **Disposable pattern** → [09-MemoryPerformance/03-IDisposable.md](09-MemoryPerformance/03-IDisposable.md)
-- **Directory.Build.props / MSBuild** → [15-BuildTooling/04-MSBuild.md](15-BuildTooling/04-MSBuild.md)
-- **dotnet CLI** → [15-BuildTooling/01-DotnetCLI.md](15-BuildTooling/01-DotnetCLI.md)
-- **dynamic keyword** → [12-Reflection/04-DynamicAndExpando.md](12-Reflection/04-DynamicAndExpando.md)
+- **Directory.Build.props / MSBuild** → [15-BuildTooling/04-MSBuild.md](30-BuildTooling/04-MSBuild.md)
+- **dotnet CLI** → [15-BuildTooling/01-DotnetCLI.md](30-BuildTooling/01-DotnetCLI.md)
+- **dynamic keyword** → [12-Reflection/04-DynamicAndExpando.md](13-Reflection/04-DynamicAndExpando.md)
 
 ## E
-- **EditorConfig** → [15-BuildTooling/06-EditorConfig.md](15-BuildTooling/06-EditorConfig.md)
-- **Encoding (UTF-8, etc.)** → [13-IO/07-Encoding.md](13-IO/07-Encoding.md)
+- **EditorConfig** → [15-BuildTooling/06-EditorConfig.md](30-BuildTooling/06-EditorConfig.md)
+- **Encoding (UTF-8, etc.)** → [13-IO/07-Encoding.md](15-IO/07-Encoding.md)
 - **Enums** → [03-TypeSystem/04-Enums.md](03-TypeSystem/04-Enums.md)
 - **Equals & GetHashCode** → [07-Collections/11-EqualityContract.md](07-Collections/11-EqualityContract.md)
 - **Events** → [05-DelegatesEvents/05-Events.md](05-DelegatesEvents/05-Events.md)
@@ -79,7 +79,7 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 
 ## H
 - **HashSet&lt;T&gt;** → [07-Collections/05-HashSet.md](07-Collections/05-HashSet.md)
-- **HttpClient** → indirectly covered in [13-IO/02-Streams.md](13-IO/02-Streams.md)
+- **HttpClient** → indirectly covered in [13-IO/02-Streams.md](15-IO/02-Streams.md)
 
 ## I
 - **IAsyncDisposable** → [08-Concurrency/08-AsyncDisposable.md](08-Concurrency/08-AsyncDisposable.md)
@@ -99,11 +99,11 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 
 ## J
 - **JIT compiler** → [00-Introduction/02-DotNetEcosystem.md](00-Introduction/02-DotNetEcosystem.md)
-- **JSON (System.Text.Json)** → [13-IO/05-SystemTextJson.md](13-IO/05-SystemTextJson.md)
+- **JSON (System.Text.Json)** → [13-IO/05-SystemTextJson.md](15-IO/05-SystemTextJson.md)
 
 ## L
 - **Lambdas** → [05-DelegatesEvents/02-Lambdas.md](05-DelegatesEvents/02-Lambdas.md)
-- **LibraryImport (C# 11)** → [14-InteropAOT/01-PInvoke.md](14-InteropAOT/01-PInvoke.md)
+- **LibraryImport (C# 11)** → [14-InteropAOT/01-PInvoke.md](16-InteropAOT/01-PInvoke.md)
 - **LINQ** → [06-LINQ/README.md](06-LINQ/README.md)
 - **List&lt;T&gt;** → [07-Collections/02-List.md](07-Collections/02-List.md)
 - **Local functions** → [05-DelegatesEvents/06-LocalFunctions.md](05-DelegatesEvents/06-LocalFunctions.md)
@@ -114,13 +114,13 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **Memory leaks** → [09-MemoryPerformance/13-MemoryLeaks.md](09-MemoryPerformance/13-MemoryLeaks.md)
 - **Memory&lt;T&gt;** → [09-MemoryPerformance/06-Memory.md](09-MemoryPerformance/06-Memory.md)
 - **Methods** → [01-Fundamentals/06-Methods.md](01-Fundamentals/06-Methods.md) + [02-OOP/05-MethodsAdvanced.md](02-OOP/05-MethodsAdvanced.md)
-- **Mocking (Moq, NSubstitute)** → [16-Testing/03-Mocking.md](16-Testing/03-Mocking.md)
+- **Mocking (Moq, NSubstitute)** → [16-Testing/03-Mocking.md](31-Testing/03-Mocking.md)
 - **Monitor / Mutex / lock** → [08-Concurrency/09-LockingPrimitives.md](08-Concurrency/09-LockingPrimitives.md)
-- **MSBuild** → [15-BuildTooling/04-MSBuild.md](15-BuildTooling/04-MSBuild.md)
+- **MSBuild** → [15-BuildTooling/04-MSBuild.md](30-BuildTooling/04-MSBuild.md)
 
 ## N
 - **nameof** → [10-AdvancedLanguage/12-CallerInfoAttributes.md](10-AdvancedLanguage/12-CallerInfoAttributes.md)
-- **NuGet** → [15-BuildTooling/03-NuGet.md](15-BuildTooling/03-NuGet.md)
+- **NuGet** → [15-BuildTooling/03-NuGet.md](30-BuildTooling/03-NuGet.md)
 - **Nullable reference types (NRT)** → [10-AdvancedLanguage/01-NullableReferenceTypes.md](10-AdvancedLanguage/01-NullableReferenceTypes.md)
 - **Nullable&lt;T&gt;** → [03-TypeSystem/06-NullableTypes.md](03-TypeSystem/06-NullableTypes.md)
 - **Null-conditional operators (`?.`, `?[]`, `?.=`)** → [01-Fundamentals/04-Operators.md](01-Fundamentals/04-Operators.md)
@@ -136,7 +136,7 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **params ReadOnlySpan&lt;T&gt;** (C# 14) → [01-Fundamentals/06-Methods.md](01-Fundamentals/06-Methods.md)
 - **Partial classes / methods / ctors / events** → [02-OOP/11-NestedAndPartial.md](02-OOP/11-NestedAndPartial.md)
 - **Pattern matching** → [03-TypeSystem/09-PatternMatching.md](03-TypeSystem/09-PatternMatching.md) + [10-AdvancedLanguage/02-PatternMatchingDeep.md](10-AdvancedLanguage/02-PatternMatchingDeep.md)
-- **P/Invoke** → [14-InteropAOT/01-PInvoke.md](14-InteropAOT/01-PInvoke.md)
+- **P/Invoke** → [14-InteropAOT/01-PInvoke.md](16-InteropAOT/01-PInvoke.md)
 - **Polymorphism** → [02-OOP/07-Polymorphism.md](02-OOP/07-Polymorphism.md)
 - **PriorityQueue&lt;T&gt;** → [07-Collections/07-PriorityQueue.md](07-Collections/07-PriorityQueue.md)
 - **Primary constructors** → [02-OOP/12-PrimaryConstructors.md](02-OOP/12-PrimaryConstructors.md)
@@ -147,38 +147,38 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **Records** → [03-TypeSystem/03-Records.md](03-TypeSystem/03-Records.md) + [10-AdvancedLanguage/03-RecordsDeep.md](10-AdvancedLanguage/03-RecordsDeep.md)
 - **ref / out / in parameters** → [01-Fundamentals/06-Methods.md](01-Fundamentals/06-Methods.md)
 - **ref struct / ref locals / ref returns** → [09-MemoryPerformance/09-RefStructsRefLocals.md](09-MemoryPerformance/09-RefStructsRefLocals.md)
-- **Reflection** → [12-Reflection/01-ReflectionBasics.md](12-Reflection/01-ReflectionBasics.md)
-- **Regex** → [13-IO/04-TextReadersWriters.md](13-IO/04-TextReadersWriters.md)
+- **Reflection** → [12-Reflection/01-ReflectionBasics.md](13-Reflection/01-ReflectionBasics.md)
+- **Regex** → [13-IO/04-TextReadersWriters.md](15-IO/04-TextReadersWriters.md)
 - **required modifier** → [10-AdvancedLanguage/04-RequiredMembers.md](10-AdvancedLanguage/04-RequiredMembers.md)
-- **Roslyn analyzers** → [15-BuildTooling/05-RoslynAnalyzers.md](15-BuildTooling/05-RoslynAnalyzers.md)
+- **Roslyn analyzers** → [15-BuildTooling/05-RoslynAnalyzers.md](30-BuildTooling/05-RoslynAnalyzers.md)
 
 ## S
-- **SafeHandle** → [14-InteropAOT/02-SafeHandle.md](14-InteropAOT/02-SafeHandle.md)
+- **SafeHandle** → [14-InteropAOT/02-SafeHandle.md](16-InteropAOT/02-SafeHandle.md)
 - **Sealed** → [02-OOP/05-MethodsAdvanced.md](02-OOP/05-MethodsAdvanced.md)
 - **SemaphoreSlim** → [08-Concurrency/10-Semaphores.md](08-Concurrency/10-Semaphores.md)
 - **SortedDictionary / SortedSet** → [07-Collections/08-SortedCollections.md](07-Collections/08-SortedCollections.md)
-- **Source generators** → [12-Reflection/05-SourceGenerators.md](12-Reflection/05-SourceGenerators.md)
+- **Source generators** → [12-Reflection/05-SourceGenerators.md](13-Reflection/05-SourceGenerators.md)
 - **Span&lt;T&gt;** → [09-MemoryPerformance/05-Span.md](09-MemoryPerformance/05-Span.md)
 - **stackalloc** → [09-MemoryPerformance/08-Stackalloc.md](09-MemoryPerformance/08-Stackalloc.md)
 - **Static abstract members** → [04-Generics/05-StaticAbstractMembers.md](04-Generics/05-StaticAbstractMembers.md)
-- **Streams** → [13-IO/02-Streams.md](13-IO/02-Streams.md)
+- **Streams** → [13-IO/02-Streams.md](15-IO/02-Streams.md)
 - **Strings** → [01-Fundamentals/03-StringsAndChars.md](01-Fundamentals/03-StringsAndChars.md)
 - **StringBuilder** → [01-Fundamentals/03-StringsAndChars.md](01-Fundamentals/03-StringsAndChars.md)
 - **String interning** → [09-MemoryPerformance/12-StringInterning.md](09-MemoryPerformance/12-StringInterning.md)
-- **StringComparison / culture-aware comparison** → [13-IO/08-Globalization.md](13-IO/08-Globalization.md)
+- **StringComparison / culture-aware comparison** → [13-IO/08-Globalization.md](15-IO/08-Globalization.md)
 - **Structs** → [03-TypeSystem/02-Structs.md](03-TypeSystem/02-Structs.md)
 - **switch expressions** → [01-Fundamentals/05-ControlFlow.md](01-Fundamentals/05-ControlFlow.md)
 - **SynchronizationContext** → [08-Concurrency/06-ConfigureAwait.md](08-Concurrency/06-ConfigureAwait.md)
-- **System.Text.Json** → [13-IO/05-SystemTextJson.md](13-IO/05-SystemTextJson.md)
+- **System.Text.Json** → [13-IO/05-SystemTextJson.md](15-IO/05-SystemTextJson.md)
 
 ## T
 - **Task / Task&lt;T&gt;** → [08-Concurrency/03-TaskAndTaskT.md](08-Concurrency/03-TaskAndTaskT.md)
 - **Task.WhenAll / WhenAny / WhenEach** → [08-Concurrency/15-TaskWhenAllWhenAny.md](08-Concurrency/15-TaskWhenAllWhenAny.md)
-- **Testcontainers / integration testing** → [16-Testing/05-IntegrationTesting.md](16-Testing/05-IntegrationTesting.md)
+- **Testcontainers / integration testing** → [16-Testing/05-IntegrationTesting.md](31-Testing/05-IntegrationTesting.md)
 - **Threads** → [08-Concurrency/01-ThreadsVsTasks.md](08-Concurrency/01-ThreadsVsTasks.md)
-- **TimeProvider / testing time** → [16-Testing/03-Mocking.md](16-Testing/03-Mocking.md)
+- **TimeProvider / testing time** → [16-Testing/03-Mocking.md](31-Testing/03-Mocking.md)
 - **Top-level statements** → [10-AdvancedLanguage/06-TopLevelStatements.md](10-AdvancedLanguage/06-TopLevelStatements.md)
-- **Trimming** → [14-InteropAOT/05-Trimming.md](14-InteropAOT/05-Trimming.md)
+- **Trimming** → [14-InteropAOT/05-Trimming.md](16-InteropAOT/05-Trimming.md)
 - **Tuples** → [03-TypeSystem/05-Tuples.md](03-TypeSystem/05-Tuples.md)
 
 ## U
@@ -194,9 +194,9 @@ Find any topic fast. Sorted alphabetically. Click to jump.
 - **volatile** → [08-Concurrency/16-MemoryModelVolatile.md](08-Concurrency/16-MemoryModelVolatile.md)
 
 ## W
-- **WebApplicationFactory** → [16-Testing/05-IntegrationTesting.md](16-Testing/05-IntegrationTesting.md)
+- **WebApplicationFactory** → [16-Testing/05-IntegrationTesting.md](31-Testing/05-IntegrationTesting.md)
 - **with expression** → [03-TypeSystem/03-Records.md](03-TypeSystem/03-Records.md)
 
 ## X
-- **xUnit** → [16-Testing/01-xUnit.md](16-Testing/01-xUnit.md)
-- **XML serialization** → [13-IO/06-XmlAndYaml.md](13-IO/06-XmlAndYaml.md)
+- **xUnit** → [16-Testing/01-xUnit.md](31-Testing/01-xUnit.md)
+- **XML serialization** → [13-IO/06-XmlAndYaml.md](15-IO/06-XmlAndYaml.md)

@@ -400,7 +400,7 @@ For value-based types prefer `record`, which generates both `Equals` and `GetHas
 public record Person(string Name);
 ```
 
-Equality is covered properly in [§01-MustMaster/09-EqualsHashCode.md](../../01-MustMaster/09-EqualsHashCode.md).
+Equality is covered properly in [§01-MustMaster/09-EqualsHashCode.md](../36-BestPractices/14-Equality.md).
 
 </details>
 

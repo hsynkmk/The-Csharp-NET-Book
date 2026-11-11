@@ -189,7 +189,7 @@ public class Modern : IDisposable {
 }
 ```
 
-The SafeHandle takes care of unmanaged cleanup. Much simpler. See [DotNetBook Chapter 14 §02](../../DotNetBook/14-InteropAOT/02-SafeHandle.md) for the deep version.
+The SafeHandle takes care of unmanaged cleanup. Much simpler. See [DotNetBook Chapter 14 §02](../16-InteropAOT/02-SafeHandle.md) for the deep version.
 
 ---
 

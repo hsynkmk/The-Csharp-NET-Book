@@ -453,7 +453,7 @@ Configure(new ConfigOptions {
 });
 ```
 
-Patterns covered in [Chapter 17 §04 (API Design)](../17-BestPractices/04-ApiDesign.md).
+Patterns covered in [Chapter 17 §04 (API Design)](../36-BestPractices/04-ApiDesign.md).
 
 ### Boolean parameters
 ```csharp

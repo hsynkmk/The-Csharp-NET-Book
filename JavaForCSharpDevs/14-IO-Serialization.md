@@ -1,6 +1,6 @@
 # 14 — I/O & Serialization
 
-> Maps to C# [13-IO](../13-IO/README.md). `System.IO` becomes `java.io`/`java.nio`, and there's **no built-in JSON** — everyone uses **Jackson**.
+> Maps to C# [13-IO](../15-IO/README.md). `System.IO` becomes `java.io`/`java.nio`, and there's **no built-in JSON** — everyone uses **Jackson**.
 
 ---
 

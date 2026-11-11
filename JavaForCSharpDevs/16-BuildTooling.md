@@ -1,6 +1,6 @@
 # 16 — Build & Tooling
 
-> Maps to C# [15-BuildTooling](../15-BuildTooling/README.md). `.csproj`/MSBuild becomes **Maven (`pom.xml`)** or **Gradle**, and NuGet becomes **Maven Central**.
+> Maps to C# [15-BuildTooling](../30-BuildTooling/README.md). `.csproj`/MSBuild becomes **Maven (`pom.xml`)** or **Gradle**, and NuGet becomes **Maven Central**.
 
 ---
 

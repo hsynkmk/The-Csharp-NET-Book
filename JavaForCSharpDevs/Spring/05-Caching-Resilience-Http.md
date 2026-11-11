@@ -1,6 +1,6 @@
 # Spring 05 — Caching, Resilience & HTTP Clients
 
-> Maps to [Caching-Resilience-Http](../../18-Study/18-Caching-Resilience-Http.md). `@Cacheable` replaces `IMemoryCache`/`IDistributedCache`, **Resilience4j** replaces Polly, and **`RestClient`/`WebClient`** replace `IHttpClientFactory`.
+> Maps to [Caching-Resilience-Http](../../37-Study/18-Caching-Resilience-Http.md). `@Cacheable` replaces `IMemoryCache`/`IDistributedCache`, **Resilience4j** replaces Polly, and **`RestClient`/`WebClient`** replace `IHttpClientFactory`.
 
 ---
 

@@ -6,7 +6,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 ## A
 
-**AOT (Ahead-of-Time compilation)** — Compiling C# directly to native machine code at publish time, eliminating the JIT. .NET 7+ supports **Native AOT**. Trade-off: faster startup, smaller deployment, but no runtime code generation (no reflection emit, no dynamic loading). See [Chapter 14 — Native AOT](14-InteropAOT/04-NativeAOT.md).
+**AOT (Ahead-of-Time compilation)** — Compiling C# directly to native machine code at publish time, eliminating the JIT. .NET 7+ supports **Native AOT**. Trade-off: faster startup, smaller deployment, but no runtime code generation (no reflection emit, no dynamic loading). See [Chapter 14 — Native AOT](16-InteropAOT/04-NativeAOT.md).
 
 **Assembly** — The compiled output of a .NET project: a `.dll` or `.exe` containing IL code, metadata, and resources. The unit of versioning, deployment, and security.
 
@@ -150,7 +150,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 **ref struct** — A struct that can only live on the stack. `Span<T>` is the canonical example. Cannot be a field of a class, cannot escape via async/iterators.
 
-**Reflection** — Inspecting types, methods, fields, attributes at runtime. See [Chapter 12](12-Reflection/README.md).
+**Reflection** — Inspecting types, methods, fields, attributes at runtime. See [Chapter 12](13-Reflection/README.md).
 
 ---
 

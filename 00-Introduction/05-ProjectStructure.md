@@ -278,7 +278,7 @@ You rarely run this manually — `dotnet build` and `dotnet run` invoke restore 
   dotnet publish -c Release -r linux-x64 -p:PublishAot=true
   ```
 
-[Chapter 14 §06](../14-InteropAOT/06-PublishProfiles.md) covers publish modes in detail.
+[Chapter 14 §06](../34-Deployment/01-PublishModes.md) covers publish modes in detail.
 
 ---
 

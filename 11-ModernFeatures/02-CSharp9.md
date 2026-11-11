@@ -143,7 +143,7 @@ Used by:
 - `System.Text.Json` source generator — generates serialization code.
 - ASP.NET Core Minimal APIs route generators.
 
-Eliminates runtime reflection in many scenarios. Faster, AOT-friendly. See [Chapter 12 §05](../12-Reflection/05-SourceGenerators.md).
+Eliminates runtime reflection in many scenarios. Faster, AOT-friendly. See [Chapter 12 §05](../13-Reflection/05-SourceGenerators.md).
 
 ---
 

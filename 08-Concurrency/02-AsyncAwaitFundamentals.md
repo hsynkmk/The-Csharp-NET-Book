@@ -387,7 +387,7 @@ _ = Task.Run(async () => {
 
 The `_ =` makes the compiler shut up about the unawaited task. The try/catch is critical — unhandled exceptions in fire-and-forget tasks get logged via `TaskScheduler.UnobservedTaskException` (if anyone listens), or are silently dropped in modern .NET.
 
-For truly long-running background work, use `IHostedService` / `BackgroundService` instead. See [DotNetBook Chapter 03](../../DotNetBook/03-HostingAndDI/README.md).
+For truly long-running background work, use `IHostedService` / `BackgroundService` instead. See [DotNetBook Chapter 03](../17-HostingDIConfig/README.md).
 
 ### Parallelization via Task.WhenAll
 
