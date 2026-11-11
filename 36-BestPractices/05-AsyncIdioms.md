@@ -32,6 +32,13 @@ var result = await GetOrderAsync(1);
 
 If a method calls async code, it must itself be async, and so on up to the entry point (`Main` can be `async Task`). Breaking the chain with `.Result` is where deadlocks live. See [Chapter 08 §17](../08-Concurrency/17-CommonAsyncBugs.md).
 
+**Why it matters even more at scale.** In ASP.NET Core there's no synchronization context, so `.Result` usually doesn't *deadlock*. It still **holds a thread-pool thread hostage** while the I/O is in flight. Under load, enough blocked threads cause **thread-pool starvation**:
+- new requests (and the continuations that would unblock the blocked threads) queue up,
+- the pool injects threads slowly (about one or two per second beyond the minimum), and
+- latency explodes even though CPU is idle.
+
+You can see it as a growing `threadpool-queue-length` in `dotnet-counters` ([32-Performance/03-DotnetCounters.md](../32-Performance/03-DotnetCounters.md)), and as many threads blocked in `Task.Wait` in a dump ([32-Performance/05-DotnetDump.md](../32-Performance/05-DotnetDump.md)). Thread-pool internals: [08-Concurrency/18-ThreadPoolInternals.md](../08-Concurrency/18-ThreadPoolInternals.md).
+
 ---
 
 ## Never `async void`
@@ -72,6 +79,19 @@ public async Task<Data> FetchAsync(int id, CancellationToken ct = default) {
 
 Analyzer CA2016 flags tokens you forget to forward. See [Chapter 08 §05](../08-Concurrency/05-Cancellation.md).
 
+Where tokens come from in a real service:
+- **ASP.NET Core**: bind a `CancellationToken` parameter in a minimal API handler or controller action. It's `HttpContext.RequestAborted`, which fires when the client disconnects, so abandoned requests stop querying the database ([18-AspNetCore](../18-AspNetCore/README.md)).
+- **Hosted services**: `ExecuteAsync(stoppingToken)` fires on graceful shutdown, for example on SIGTERM from Kubernetes ([17-HostingDIConfig/01-GenericHost.md](../17-HostingDIConfig/01-GenericHost.md), [25-BackgroundProcessing](../25-BackgroundProcessing/README.md)).
+- **Timeouts**: combine a caller's token with your own deadline:
+
+```csharp
+using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+cts.CancelAfter(TimeSpan.FromSeconds(5));
+await _client.GetAsync(url, cts.Token);   // cancelled by the caller OR after 5 s
+```
+
+A method that ignores cancellation keeps consuming threads, connections and database work after the caller has given up. At scale, that waste is what turns a slow dependency into an outage.
+
 ---
 
 ## `ConfigureAwait(false)` in library code
@@ -85,6 +105,14 @@ public async Task<Data> LoadAsync() {
 ```
 
 In **library** code, `ConfigureAwait(false)` avoids capturing the synchronization context — improving performance and preventing the classic UI/legacy-ASP.NET deadlock. In **application** code (especially ASP.NET Core, which has no sync context) it's usually unnecessary, and in UI app code you often *want* to resume on the UI thread (so omit it there). Rule of thumb: libraries → `ConfigureAwait(false)` everywhere; apps → usually omit. See [Chapter 08 §06](../08-Concurrency/06-ConfigureAwait.md).
+
+| | `await task` (default, `ConfigureAwait(true)`) | `await task.ConfigureAwait(false)` |
+|---|---|---|
+| Resumes on | the captured context (UI thread, legacy ASP.NET request context), if any | any thread-pool thread |
+| Use in | app/UI code that touches UI or context-bound state after the `await` | **library** and context-agnostic code |
+| In ASP.NET Core | no sync context exists, so both behave the same | effectively a no-op, but still right for libraries that may be used elsewhere |
+
+.NET 8 added `ConfigureAwaitOptions` (`await task.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing)` and `ForceYielding`) for advanced cases. The `bool` overload remains the everyday tool.
 
 ---
 
@@ -183,13 +211,21 @@ Accepting `CancellationToken ct` but not forwarding it makes cancellation a no-o
 
 Sequential `await` in a loop serializes independent work. Use `WhenAll` for independent operations (mind throttling).
 
+### `ConfigureAwait(false)` in UI code that needs the context
+
+In a WPF/WinForms/MAUI handler that updates controls after the `await`, `ConfigureAwait(false)` resumes on a pool thread, which causes cross-thread exceptions. Use it only where you **don't** need the context. (Blazor components also need their render context; see [27-Blazor](../27-Blazor/README.md).)
+
+### Thread-pool starvation from "harmless" blocking
+
+A single `.Result` in a hot request path can look fine in testing and collapse under production load. Hunt for sync-over-async with analyzers (for example `VSTHRD002` from Microsoft.VisualStudio.Threading.Analyzers) and with `dotnet-counters` under load.
+
 ### Fire-and-forget without observation
 
 ```csharp
 DoWorkAsync();   // ⚠ — unobserved task; exceptions lost, no completion tracking
 ```
 
-Either `await` it, or deliberately track it (store the task, attach a continuation that logs failures). Don't silently drop tasks.
+Either `await` it, or deliberately track it (store the task, attach a continuation that logs failures). Don't silently drop tasks. A fire-and-forget task started inside a request can also outlive the request's DI scope and use a disposed `DbContext`. For real background work, enqueue it to a `Channel<T>` consumed by a `BackgroundService` ([25-BackgroundProcessing/04-QueuedBackgroundWork.md](../25-BackgroundProcessing/04-QueuedBackgroundWork.md)).
 
 ---
 
@@ -197,7 +233,8 @@ Either `await` it, or deliberately track it (store the task, attach a continuati
 
 - `Async` suffix; **await all the way** — never `.Result`/`.Wait()` (deadlock + blocked thread).
 - **Never `async void`** except event handlers (with try/catch).
-- Accept `CancellationToken` (last param, default), **forward it** everywhere, honor it.
+- Accept `CancellationToken` (last param, default), **forward it** everywhere, honor it. Use `RequestAborted` and the host's stopping token, and linked token sources for timeouts.
+- Blocking on async in a server causes **thread-pool starvation** under load, even without a deadlock.
 - `ConfigureAwait(false)` in **libraries**; usually omit in apps/UI.
 - Return the task directly for pass-throughs (but `await` when a `using`/`try` is involved).
 - `ValueTask` for measured sync-completing hot paths (await once); `Task.WhenAll`/`WhenEach` for concurrency; `IAsyncEnumerable` for streamed sequences.
