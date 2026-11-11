@@ -1,6 +1,6 @@
 # 17 — Testing
 
-> Maps to C# [16-Testing](../16-Testing/README.md). xUnit/NUnit become **JUnit 5**, Moq becomes **Mockito**, and FluentAssertions becomes **AssertJ**.
+> Maps to C# [31-Testing](../31-Testing/README.md). xUnit/NUnit become **JUnit 5**, Moq becomes **Mockito**, and FluentAssertions becomes **AssertJ**.
 
 ---
 

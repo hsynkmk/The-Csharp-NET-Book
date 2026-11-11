@@ -17,6 +17,11 @@
 | [03-DevelopmentSetup.md](03-DevelopmentSetup.md) | Getting set up: installing the .NET 10 SDK, choosing an IDE (Visual Studio, Rider, VS Code), what the `dotnet` CLI is. |
 | [04-FirstProgram.md](04-FirstProgram.md) | Hello, world: classic Program.Main, top-level statements (C# 9), file-based apps (`dotnet run app.cs`, C# 14). |
 | [05-ProjectStructure.md](05-ProjectStructure.md) | The .csproj file: SDK-style projects, target frameworks, restore/build/run/publish lifecycle. |
+| [06-WhatIsDotNet.md](06-WhatIsDotNet.md) | The platform in depth: runtime + BCL + frameworks + SDK; managed code; one .NET, many workloads. |
+| [07-DotNetHistory.md](07-DotNetHistory.md) | .NET Framework → .NET Core → modern .NET; the LTS/STS cadence; .NET Standard; what's deprecated and what to use today. |
+| [08-RuntimesAndSDKs.md](08-RuntimesAndSDKs.md) | CoreCLR, Mono and Native AOT: the runtimes shipping under "modern .NET" and what each is for. |
+| [09-WhatsInTheBox.md](09-WhatsInTheBox.md) | SDK vs runtime, runtime families, compilers, MSBuild, CLI, templates, `global.json`, workloads. |
+| [10-EcosystemMap.md](10-EcosystemMap.md) | A map of the whole platform (web, data, messaging, UI, cloud, quality) and the chapter of this book that covers each piece. |
 | [Questions.md](Questions.md) | Drilling questions on everything in this chapter. |
 | [Coding.md](Coding.md) | Hands-on coding problems — install, build, run, modify. |
 
@@ -30,6 +35,9 @@ After this chapter you should be able to:
 - Create, build, and run a console application three different ways: with a `.csproj`, with top-level statements, and with a single `.cs` file (C# 14).
 - Read a `.csproj` and know what every line does.
 - Pronounce "C-Sharp" with confidence at a job interview.
+- Explain the difference between .NET Framework, .NET Core and modern .NET, and choose an LTS or STS release.
+- Identify which runtime an app uses (CoreCLR, Mono, Native AOT).
+- Name the main library families (ASP.NET Core, EF Core, Blazor, MAUI, Aspire...) and know where in this book each is covered.
 
 ---
 

@@ -275,7 +275,7 @@ string s6 = $"{0xFF:X}";             // "FF"
 string s7 = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}"; // "2026-05-19 14:30:00"
 ```
 
-[Chapter 13 §08](../13-IO/08-Globalization.md) covers culture and formatting in detail.
+[Chapter 15 §08](../15-IO/08-Globalization.md) covers culture and formatting in detail.
 
 ---
 

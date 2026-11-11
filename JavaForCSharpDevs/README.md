@@ -55,14 +55,14 @@ If you *don't* know C#, read the [C# Book](../README.md) first — this guide co
 | 10 | [10-MemoryPerformance.md](10-MemoryPerformance.md) | [09-MemoryPerformance](../09-MemoryPerformance/README.md) | GC, try-with-resources, no `Span`/`stackalloc` |
 | 11 | [11-AdvancedLanguage.md](11-AdvancedLanguage.md) | [10-AdvancedLanguage](../10-AdvancedLanguage/README.md) | Records, sealed, pattern switch, text blocks |
 | 12 | [12-ModernJava.md](12-ModernJava.md) | [11-ModernFeatures](../11-ModernFeatures/README.md) | Version history Java 8 → 25 |
-| 13 | [13-Reflection-Annotations.md](13-Reflection-Annotations.md) | [12-Reflection](../12-Reflection/README.md) | Annotations vs attributes, APT vs source gen |
-| 14 | [14-IO-Serialization.md](14-IO-Serialization.md) | [13-IO](../13-IO/README.md) | `java.nio`, **Jackson** (no built-in JSON) |
-| 15 | [15-InteropNative.md](15-InteropNative.md) | [14-InteropAOT](../14-InteropAOT/README.md) | JNI + Panama/FFM, GraalVM Native Image |
-| 16 | [16-BuildTooling.md](16-BuildTooling.md) | [15-BuildTooling](../15-BuildTooling/README.md) | **Maven & Gradle** |
-| 17 | [17-Testing.md](17-Testing.md) | [16-Testing](../16-Testing/README.md) | **JUnit 5 + Mockito** |
-| 18 | [18-BestPractices.md](18-BestPractices.md) | [17-BestPractices](../17-BestPractices/README.md) | camelCase methods, Optional, Effective Java |
+| 13 | [13-Reflection-Annotations.md](13-Reflection-Annotations.md) | [13-Reflection](../13-Reflection/README.md) | Annotations vs attributes, APT vs source gen |
+| 14 | [14-IO-Serialization.md](14-IO-Serialization.md) | [15-IO](../15-IO/README.md) | `java.nio`, **Jackson** (no built-in JSON) |
+| 15 | [15-InteropNative.md](15-InteropNative.md) | [16-InteropAOT](../16-InteropAOT/README.md) | JNI + Panama/FFM, GraalVM Native Image |
+| 16 | [16-BuildTooling.md](16-BuildTooling.md) | [30-BuildTooling](../30-BuildTooling/README.md) | **Maven & Gradle** |
+| 17 | [17-Testing.md](17-Testing.md) | [31-Testing](../31-Testing/README.md) | **JUnit 5 + Mockito** |
+| 18 | [18-BestPractices.md](18-BestPractices.md) | [36-BestPractices](../36-BestPractices/README.md) | camelCase methods, Optional, Effective Java |
 
-### The Spring Ecosystem (maps to the `.NET platform` topics in [18-Study](../18-Study/README.md))
+### The Spring Ecosystem (maps to the `.NET platform` topics in [37-Study](../37-Study/README.md))
 
 | # | File | Maps to | Biggest delta |
 |---|---|---|---|

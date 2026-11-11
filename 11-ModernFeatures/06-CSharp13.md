@@ -171,7 +171,7 @@ Various edge cases improved — method group conversions, generic inference, col
 - **OpenAPI native support** in ASP.NET Core (no Swashbuckle needed for basic schemes).
 - **System.Text.Json improvements**: faster source-gen, more edge cases.
 
-.NET 9 is STS (Short-Term Support — ends mid-2026). Many teams skip it; the next LTS is .NET 10.
+.NET 9 was an STS release (support extended to 24 months, ending **November 10, 2026**). Many teams skipped it for .NET 10 (LTS).
 
 ---
 

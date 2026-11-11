@@ -19,7 +19,7 @@
 | `override` | `@Override` | An **annotation**, optional but recommended |
 | `virtual` | *(default)* | Java methods are virtual by default |
 | `sealed` (method/class, no-override) | `final` | `final` class/method = "can't override/extend" |
-| `sealed` (C# 9+ hierarchy) | `sealed ... permits` | Java's `sealed` = restricted hierarchy (Java 17+) |
+| `closed class` (C# 15 restricted hierarchy) | `sealed ... permits` | Java's `sealed` = restricted hierarchy (Java 17+); C#'s `sealed` = Java's `final` |
 | `abstract` | `abstract` | Same |
 | `static` | `static` | Same |
 | `partial` | *(none)* | No partial classes |

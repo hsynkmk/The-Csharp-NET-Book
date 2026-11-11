@@ -30,7 +30,7 @@ Download from <https://dotnet.microsoft.com/download/dotnet/10.0> → SDK x64 (o
 ```bash
 brew install --cask dotnet-sdk
 ```
-(This installs the latest LTS — currently .NET 10.)
+(This installs the latest LTS — currently .NET 10. To use C# 15, install the .NET 11 SDK instead; SDKs install side by side.)
 
 **Option B — installer:**
 Download `.pkg` from the official link above.
@@ -149,7 +149,7 @@ dotnet --list-sdks       # List installed SDKs
 dotnet --list-runtimes   # List installed runtimes
 ```
 
-You'll use `dotnet new`, `dotnet run`, and `dotnet test` daily. Chapter 15 §01 covers the full CLI.
+You'll use `dotnet new`, `dotnet run`, and `dotnet test` daily. Chapter 30 §01 covers the full CLI.
 
 ### Available templates
 

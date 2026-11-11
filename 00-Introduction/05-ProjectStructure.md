@@ -59,7 +59,7 @@ Which framework version your code targets:
 - `net48` → .NET Framework 4.8 (legacy)
 - `net10.0-windows10.0.19041.0` → Windows-specific APIs available
 
-For new projects: **target the latest LTS** (currently `net10.0`).
+For new projects: **target the latest LTS** (currently `net10.0`), or the newest release (`net11.0`, STS) if you want C# 15 and will upgrade yearly.
 
 ### `TargetFrameworks` (plural) — multi-targeting
 For libraries that should compile against multiple frameworks:
@@ -89,10 +89,10 @@ Controls **Nullable Reference Types** (NRT) — see [Chapter 10 §01](../10-Adva
 ### `LangVersion`
 Forces a specific C# language version:
 ```xml
-<LangVersion>14.0</LangVersion>
+<LangVersion>15.0</LangVersion>
 ```
 
-Default: the latest version that matches your target framework. .NET 10 = C# 14 by default.
+Default: the latest version that matches your target framework — `net11.0` = C# 15, `net10.0` = C# 14, `net9.0` = C# 13. Setting a newer `LangVersion` on an older target framework compiles most syntax, but features that need runtime or library support (generic math, `Lock`, default interface members, …) fail or need polyfills, so prefer upgrading the target framework.
 
 ### Other useful properties
 
@@ -278,7 +278,7 @@ You rarely run this manually — `dotnet build` and `dotnet run` invoke restore 
   dotnet publish -c Release -r linux-x64 -p:PublishAot=true
   ```
 
-[Chapter 14 §06](../14-InteropAOT/06-PublishProfiles.md) covers publish modes in detail.
+[Chapter 34 §01](../34-Deployment/01-PublishModes.md) covers publish modes in detail.
 
 ---
 

@@ -1,6 +1,6 @@
 # 13 — Reflection & Annotations
 
-> Maps to C# [12-Reflection](../12-Reflection/README.md). Attributes become **annotations**, and source generators become **annotation processors (APT)**.
+> Maps to C# [13-Reflection](../13-Reflection/README.md). Attributes become **annotations**, and source generators become **annotation processors (APT)**.
 
 ---
 

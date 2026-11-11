@@ -272,7 +272,7 @@ public class FifoCache<TKey, TValue> where TKey : notnull {
 }
 ```
 
-For LRU eviction (use the entry on Get → move to back), see CSharpBook Chapter 07 §03's LRU pattern.
+For LRU eviction (use the entry on Get → move to back), see Chapter 07 §03's LRU pattern.
 
 For production: `MemoryCache` with `SizeLimit` does this automatically.
 

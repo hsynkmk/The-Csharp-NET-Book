@@ -319,6 +319,39 @@ foreach (ReadOnlyMemory<byte> segment in sequence) {
 
 ---
 
+## `IBufferWriter<T>` / `ArrayBufferWriter<T>`: the write side
+
+`ReadOnlySequence<T>` is how you *read* chunked data. **`IBufferWriter<T>`** is how you *write* a variable amount of data efficiently. The producer asks the writer for a span, writes into it, and commits how much it used:
+
+```csharp
+var writer = new ArrayBufferWriter<byte>();             // growable, array-backed IBufferWriter<byte>
+Span<byte> span = writer.GetSpan(sizeHint: 256);        // "give me at least 256 bytes to write into"
+int written = Encoding.UTF8.GetBytes("hello", span);
+writer.Advance(written);                                 // commit exactly what was written
+ReadOnlyMemory<byte> output = writer.WrittenMemory;      // everything committed so far
+```
+
+`Utf8JsonWriter`, `PipeWriter`, the Protobuf/MessagePack serializers and many BCL formatters write into an `IBufferWriter<byte>`, so output flows into pooled buffers or straight into a socket without intermediate arrays. Implement your own `IBufferWriter<T>` over pooled memory when you need full control.
+
+Rules: always `Advance` after writing, never write past the span you were given, and never keep a span after calling `Advance` or `GetSpan` again, because the buffer may have moved.
+
+---
+
+## How the pieces fit together: the high-performance I/O pipeline
+
+```
+network / file bytes
+  → PipeReader yields ReadOnlySequence<byte>        (multi-segment, pooled, no copying)
+  → SequenceReader<byte> parses across segments      (no concatenation)
+  → values parsed from ReadOnlySpan<byte>/<char>     (span TryParse, no substrings)
+  → output built into IBufferWriter<byte>            (pooled)
+  → Utf8JsonWriter / PipeWriter emit UTF-8 directly  (no UTF-16 round trip)
+```
+
+This allocation-free, copy-free chain is how Kestrel and System.Text.Json reach their throughput, and you can compose the same primitives in your own hot paths ([15-IO/03-Pipelines.md](../15-IO/03-Pipelines.md)). Use them on **measured** hot paths only. Ordinary business code doesn't need `ref struct` gymnastics, and since .NET 10 the JIT already stack-allocates some short-lived objects automatically ([11-EscapeAnalysis.md](11-EscapeAnalysis.md)).
+
+---
+
 ## Common bugs
 
 ### Storing a Span instead of Memory

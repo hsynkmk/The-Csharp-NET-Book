@@ -167,7 +167,7 @@ while (work.TryDequeue(out var item)) {
 }
 ```
 
-For thread-safe variants, see `ConcurrentQueue<T>` and `Channel<T>` ([CSharpBook chapter 08](../08-Concurrency/13-Channels.md)).
+For thread-safe variants, see `ConcurrentQueue<T>` and `Channel<T>` ([Chapter 08 §13](../08-Concurrency/13-Channels.md)).
 
 ### Recursion → iteration
 

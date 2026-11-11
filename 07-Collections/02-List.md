@@ -433,7 +433,7 @@ For concurrent scenarios:
 - `ImmutableList<T>` — persistent collection.
 - `ReaderWriterLockSlim` + `List<T>` — manual concurrency.
 
-[CSharpBook chapter 08](../08-Concurrency/12-ConcurrentCollections.md) covers concurrent collections.
+[Chapter 08 §12](../08-Concurrency/12-ConcurrentCollections.md) covers concurrent collections.
 
 ---
 

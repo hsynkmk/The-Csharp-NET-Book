@@ -175,7 +175,7 @@ public static IEnumerable<T[]> SlidingWindow<T>(this IEnumerable<T> source, int 
 
 Uses a `Queue<T>` for FIFO behavior. When the queue reaches size, emit a snapshot and drop the oldest.
 
-For an immutable view (no array copy per window), you'd need `Memory<T>` or `Span<T>` — see CSharpBook chapter 09.
+For an immutable view (no array copy per window), you'd need `Memory<T>` or `Span<T>` — see [Chapter 09](../09-MemoryPerformance/05-Span.md).
 
 </details>
 

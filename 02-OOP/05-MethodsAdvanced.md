@@ -243,7 +243,7 @@ public static extern bool Beep(uint freq, uint duration);
 public static partial bool Beep(uint freq, uint duration);
 ```
 
-[Chapter 14 §01](../14-InteropAOT/01-PInvoke.md) covers P/Invoke.
+[Chapter 16 §01](../16-InteropAOT/01-PInvoke.md) covers P/Invoke.
 
 ---
 

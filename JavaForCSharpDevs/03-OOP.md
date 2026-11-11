@@ -173,7 +173,7 @@ public final class Triangle implements Shape {}   // permitted subtypes must be 
 ```
 
 - C# `sealed class` (cannot be inherited) == Java **`final class`**.
-- Java `sealed ... permits` == an exhaustively-known set of subtypes — pairs beautifully with pattern-matching `switch` (no `default` needed). See [11-AdvancedLanguage](11-AdvancedLanguage.md).
+- Java `sealed ... permits` == an exhaustively-known set of subtypes — pairs beautifully with pattern-matching `switch` (no `default` needed). The C# equivalent is **C# 15's `closed` modifier** (subtypes restricted to the same assembly rather than an explicit `permits` list) — see [11-AdvancedLanguage](11-AdvancedLanguage.md) and [C# 15](../11-ModernFeatures/09-CSharp15.md#closed-hierarchies).
 
 ---
 

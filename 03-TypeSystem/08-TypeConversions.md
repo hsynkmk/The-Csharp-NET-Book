@@ -266,7 +266,7 @@ decimal m = decimal.Parse("19.99", CultureInfo.InvariantCulture);
 
 Always prefer `TryParse` over `Parse` for user input — exceptions are slow and ungraceful.
 
-[Chapter 13 §08](../13-IO/08-Globalization.md) covers culture and parsing.
+[Chapter 15 §08](../15-IO/08-Globalization.md) covers culture and parsing.
 
 ---
 

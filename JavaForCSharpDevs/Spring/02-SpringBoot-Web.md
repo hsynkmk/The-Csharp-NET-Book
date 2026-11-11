@@ -1,6 +1,6 @@
 # Spring 02 — Spring Boot Web (MVC & WebFlux)
 
-> Maps to [ASP.NET Core](../../18-Study/16-AspNetCore.md). Controllers feel similar; the **middleware pipeline becomes servlet filters + Spring interceptors**, and the ordering model is different.
+> Maps to [ASP.NET Core](../../37-Study/16-AspNetCore.md). Controllers feel similar; the **middleware pipeline becomes servlet filters + Spring interceptors**, and the ordering model is different.
 
 ---
 

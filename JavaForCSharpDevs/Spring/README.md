@@ -30,7 +30,7 @@ where ASP.NET Core tends toward explicit registration and middleware ordering in
 
 ## 📚 Table of Contents
 
-| # | File | Maps to (C# interview prep [18-Study](../../18-Study/README.md)) | Biggest delta |
+| # | File | Maps to (C# interview prep [37-Study](../../37-Study/README.md)) | Biggest delta |
 |---|---|---|---|
 | 01 | [01-DI-IoC.md](01-DI-IoC.md) | DI-Hosting-Config | Beans, scopes, component scanning, constructor injection |
 | 02 | [02-SpringBoot-Web.md](02-SpringBoot-Web.md) | AspNetCore | Controllers, filters vs middleware, `@ControllerAdvice`, WebFlux |

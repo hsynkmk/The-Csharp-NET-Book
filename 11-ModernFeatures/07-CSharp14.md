@@ -1,6 +1,8 @@
 # C# 14 (.NET 10, November 2025)
 
-> The current LTS. `field` keyword, extension members, null-conditional assignment `?.=`, first-class span conversions, partial constructors/events, unbound generics in `nameof`, file-based apps. The biggest C# release since C# 9.
+> Ships with **.NET 10, the current LTS**. Features: extension members, the `field` keyword, null-conditional assignment `?.=`, implicit span conversions, unbound generics in `nameof`, modifiers on simple lambda parameters, partial constructors and events, user-defined compound assignment, and the preprocessor directives for file-based apps. The newest release is C# 15 ([09-CSharp15.md](09-CSharp15.md)).
+
+The official C# 14 feature list: **extension members**, **null-conditional assignment**, **`nameof` with unbound generic types**, **more implicit conversions for `Span<T>`/`ReadOnlySpan<T>`**, **modifiers on simple lambda parameters**, **`field`-backed properties**, **`partial` events and constructors**, **user-defined compound assignment operators**, and **new preprocessor directives for file-based apps**. Sections below marked *(earlier version)* are context, not C# 14 features.
 
 ---
 
@@ -73,26 +75,43 @@ See [Chapter 02 §03](../02-OOP/03-Properties.md).
 
 ## Extension members — properties, operators, statics
 
-C# 3 introduced extension methods. C# 14 extends "extensions" to **properties**, **indexers**, **operators**, and **static members**.
+C# 3 introduced extension methods. C# 14 generalizes them into **extension members**: extension **properties**, **operators** and **static members** (extension **indexers** followed in C# 15, see [09-CSharp15.md](09-CSharp15.md#extension-indexers)).
 
 ```csharp
-public static class StringExtensions {
-    extension(string s) {                                  // new syntax
-        public bool IsEmpty => s.Length == 0;              // extension property
-        public char this[Index i] => s[i.GetOffset(s.Length)];  // extension indexer
-        public static string Empty => string.Empty;        // extension static
-        public static string operator +(string a, int n) => a + n.ToString();  // extension operator
+public static class StringExtensions
+{
+    extension(string s)                                   // instance extensions: a named receiver
+    {
+        public bool IsBlank => string.IsNullOrWhiteSpace(s);   // extension property
+        public string Truncate(int max) =>                     // extension method (new syntax)
+            s.Length <= max ? s : s[..max] + "…";
+    }
+
+    extension(string)                                     // static extensions: no receiver name needed
+    {
+        public static string Repeat(char c, int count) => new string(c, count);   // extension static method
+    }
+}
+
+public readonly record struct Money(decimal Amount, string Currency);
+
+public static class MoneyExtensions
+{
+    extension(Money)
+    {
+        public static Money operator *(Money m, decimal factor) => m with { Amount = m.Amount * factor };   // extension operator
     }
 }
 
 // Usage
-string s = "hello";
-bool empty = s.IsEmpty;       // extension property
-char last = s[^1];             // extension indexer (overload)
-string e = string.Empty;       // resolves to standard Empty (or extension's, if disambiguated)
+string s = "  ";
+bool blank = s.IsBlank;                 // property syntax: no ()
+string line = string.Repeat('-', 20);   // called on the TYPE, like a real static
+Money price = new(10m, "EUR");
+Money doubled = price * 2m;             // operator on a type you don't own
 ```
 
-The `extension(type)` block scopes all members as extensions to that type.
+An `extension(Receiver)` block scopes all its members as extensions of that type. Existing `this`-parameter extension methods keep working, and the two styles can coexist (they compile to compatible static methods).
 
 ### Why this matters
 
@@ -165,11 +184,9 @@ If `list` is null, `GetIndex()` is **not** called. The whole right-hand expressi
 
 ---
 
-## `params ReadOnlySpan<T>` — finally zero-alloc params
+## `params ReadOnlySpan<T>` *(earlier version: C# 13)* and how C# 14 interacts with it
 
-Already discussed in [§06 (C# 13)](06-CSharp13.md). C# 14 polished this further:
-- Implicit conversions from arrays / collection expressions to `params ReadOnlySpan<T>` are smarter.
-- Overload resolution prefers `ReadOnlySpan` over array when both exist (avoiding allocation).
+`params` collections, including `params ReadOnlySpan<T>`, are a **C# 13** feature ([06-CSharp13.md](06-CSharp13.md)). C# 14's **implicit span conversions** (next section) make span overloads apply in more places. For example, an array argument now converts implicitly to a `ReadOnlySpan<T>` parameter, and overload resolution prefers span overloads when they're the better conversion, which avoids allocations.
 
 ```csharp
 void Log(params ReadOnlySpan<object> args) { ... }
@@ -310,7 +327,7 @@ For scripts, demos, and quick experiments, file-based apps replace the verbose p
 
 The SDK creates a transient project in temp space, compiles via Roslyn, runs the assembly. The `#:` directives are parsed before compilation and influence the synthetic project.
 
-Cannot mix multiple `.cs` files yet — single-file only (as of .NET 10 GA). Multi-file file-based apps tracked for future versions.
+In .NET 10, a file-based app is a **single** `.cs` file. **.NET 11** adds the `#:include` directive to pull in further files ([10-DotNet11.md](10-DotNet11.md)). When a script outgrows the format, `dotnet project convert app.cs` turns it into a regular project. Strictly speaking, file-based apps are an **SDK** feature. The C# 14 part is the `#:` preprocessor directives the compiler now understands (and ignores at compile time).
 
 See [Chapter 00 §04](../00-Introduction/04-FirstProgram.md).
 
@@ -318,54 +335,37 @@ See [Chapter 00 §04](../00-Introduction/04-FirstProgram.md).
 
 ## Improved overload resolution and generic inference
 
-Quality-of-life:
-- Better inference for collection expressions in generic contexts.
-- Smarter narrowing for `Span<T>` / `T[]` / `IEnumerable<T>` overloads.
-- Constructor inference for primary constructors.
-
-Mostly invisible — your code just works more often without manual type arguments.
+The visible change here is the span one. Thanks to the implicit span conversions, overloads taking `ReadOnlySpan<T>`/`Span<T>` participate in resolution for arrays and strings, and they win where they're the better conversion. Occasionally that changes **which** overload is chosen for existing code (for example an extension method on `ReadOnlySpan<T>` now beating one on `IEnumerable<T>`). That's mostly an invisible performance win, and rarely a behavior change worth checking in tests.
 
 ---
 
 ## Other small wins
 
-### `ref readonly` parameters everywhere
+### Modifiers on simple lambda parameters
 
-`ref readonly` parameters were added in C# 12. C# 14 polished interop with `in`:
-
-```csharp
-void Process(ref readonly LargeStruct s) { ... }   // explicit pass-by-readonly-ref
-```
-
-Use when you want the API contract to say "I won't mutate this, but I want efficient pass-by-reference."
-
-### Lambda parameter modifiers
+Before C# 14, using `ref`, `in`, `out`, `scoped` or `ref readonly` on a lambda parameter forced you to write **every parameter's type**. C# 14 allows the modifiers on **implicitly typed** parameters when the lambda is target-typed:
 
 ```csharp
-var f = (ref int x) => x++;   // C# 14: ref/in/out/scoped in lambdas without explicit delegate type
+delegate bool TryParse<T>(string text, out T result);
+
+// C# 13: types required as soon as one parameter has a modifier
+TryParse<int> p1 = (string text, out int result) => int.TryParse(text, out result);
+
+// C# 14: modifiers without types; the types come from the delegate
+TryParse<int> p2 = (text, out result) => int.TryParse(text, out result);
 ```
 
-Pre-C# 14, you had to declare a delegate type to use ref-style lambdas. C# 14 infers.
+(`params` is still not allowed on a simple lambda parameter.)
 
-### Implicit `params` in delegates
+### `ref readonly` parameters *(earlier version: C# 12)*
 
-```csharp
-Action<int[]> log = a => Console.WriteLine(string.Join(",", a));
-log(1, 2, 3);    // ⚠ — pre-C# 14: error. C# 14: implicit array creation if delegate type supports it.
-```
+`ref readonly` parameters arrived in **C# 12** ([05-CSharp12.md](05-CSharp12.md)), not C# 14. They're listed here only because they often come up next to the span features.
 
 ---
 
 ## Performance and runtime (.NET 10)
 
-See [§08](08-DotNet10Runtime.md) for runtime details. Highlights:
-- **DATAS GC**: dynamically adapts heap sizes per region.
-- **Escape analysis & stack promotion**: many short-lived objects allocated on the stack.
-- **Async box elision**: simple async methods don't allocate state machine boxes.
-- **Inlining and devirtualization**: smarter JIT.
-- **PGO improvements**: dynamic profile-guided optimization mature.
-
-Application code typically sees 5-15% perf gains over .NET 9 with no source changes.
+See [§08](08-DotNet10Runtime.md) for the runtime details. The highlights are **escape analysis** (stack allocation of small arrays, delegates and objects held in non-escaping structs), **array-interface devirtualization**, better **code layout** and **inlining**, and **AVX10.2**. Many apps get faster with no source changes, but measure your own workload.
 
 ---
 
@@ -385,8 +385,8 @@ Most code compiles unchanged. Watch:
 2. **Extension properties** — clean up extension method APIs.
 3. **`?.= ` assignment** — replace `if (x is not null) x.Y = ...` patterns.
 4. **File-based apps** — replace script projects.
-5. **`params ReadOnlySpan<T>`** — zero-alloc hot paths.
-6. **Trust .NET 10 perf** — DATAS + escape analysis remove many manual optimizations.
+5. **Span-first APIs**: with implicit span conversions, prefer `ReadOnlySpan<T>` overloads for zero-allocation hot paths.
+6. **Measure before hand-optimizing**: .NET 10's escape analysis removes some allocations automatically, so check with `[MemoryDiagnoser]` before reaching for `stackalloc`/`ArrayPool`.
 
 ---
 
@@ -394,7 +394,7 @@ Most code compiles unchanged. Watch:
 
 **Big wins**:
 - `field` keyword.
-- Extension members (properties, operators, statics, indexers).
+- Extension members (properties, operators, static members; **indexers** came in C# 15).
 - `?.=` null-conditional assignment.
 - Span-first generics.
 - File-based apps.
@@ -407,9 +407,8 @@ Most code compiles unchanged. Watch:
 - User-defined compound operators.
 
 **Runtime (.NET 10)**:
-- DATAS GC.
-- Escape analysis + stack promotion.
-- Async box elision.
+- Escape analysis + stack allocation (small arrays, delegates).
+- Array-interface devirtualization, better code layout and inlining.
 - Improved PGO.
 
 C# 14 is the most polished language release since C# 9. Combined with .NET 10's runtime gains and LTS status, it's the recommended baseline for new projects.

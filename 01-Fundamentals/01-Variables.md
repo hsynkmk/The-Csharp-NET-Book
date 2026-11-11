@@ -222,7 +222,7 @@ C# uses **PascalCase** for public things and **camelCase** for locals/private fi
 
 Underscores in names are unusual outside private fields. ALL_CAPS for constants is **not** C# convention — that's a C/Java carryover.
 
-[Chapter 17 §01](../17-BestPractices/01-NamingConventions.md) has the full set of conventions with rationale.
+[Chapter 36 §01](../36-BestPractices/01-NamingConventions.md) has the full set of conventions with rationale.
 
 ---
 
@@ -262,7 +262,7 @@ n = 10;
 n = n + 1;
 ```
 
-To make a local unchangeable after init, there's no keyword like `let` (Swift) or `val` (Kotlin) — but you can use `const` (compile-time) or design your types to be immutable. We'll get to immutability patterns in [Chapter 17 §07](../17-BestPractices/07-ImmutabilityPatterns.md).
+To make a local unchangeable after init, there's no keyword like `let` (Swift) or `val` (Kotlin) — but you can use `const` (compile-time) or design your types to be immutable. We'll get to immutability patterns in [Chapter 36 §07](../36-BestPractices/07-ImmutabilityPatterns.md).
 
 For records (C# 9+), positional properties are init-only by default — see [Chapter 03 §03](../03-TypeSystem/03-Records.md).
 

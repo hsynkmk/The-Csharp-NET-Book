@@ -261,7 +261,7 @@ Memory<int> mem = a.AsMemory();
 // Memory<T> can be stored in fields and cross await; Span<T> can't
 ```
 
-`Span<T>` is the modern way to pass array slices around without copying. See CSharpBook chapter 09.
+`Span<T>` is the modern way to pass array slices around without copying. See [Chapter 09](../09-MemoryPerformance/05-Span.md).
 
 ---
 

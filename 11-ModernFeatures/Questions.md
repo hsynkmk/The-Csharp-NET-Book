@@ -327,4 +327,45 @@ A huge ergonomics improvement for span-based APIs.
 
 ---
 
+## C# 15 and .NET 11
+
+### Q27. What is a C# 15 union type, and how does it differ from a closed hierarchy?
+
+`public union Pet(Cat, Dog, Bird);` declares a value that is exactly one of the listed **case types**. The case types can be existing, unrelated types: classes, structs, interfaces, even types you don't own. Each case converts implicitly to the union, and a `switch` that handles every case is exhaustive. A **closed hierarchy** (`closed class Shape` plus subclasses in the same assembly) is a family of types **you declare** that share a base class and its members. Use a closed hierarchy for a designed family, and a union to combine types that already exist.
+
+---
+
+### Q28. What does the compiler generate for a union, and what are the consequences?
+
+A `struct` marked `[Union]` that implements `IUnion`, with an `object? Value` property and one constructor per case type. Consequences:
+- **value-type cases are boxed**,
+- the **default value holds `null`** (so a `switch` without a `null` arm can throw `SwitchExpressionException` for `default(Pet)`),
+- there's no record-style equality, `with` or deconstruction.
+
+---
+
+### Q29. What are the rules of `closed` classes?
+
+They're implicitly **abstract**, can't be combined with `sealed`, `static` or explicit `abstract`, apply to classes only, and allow **direct** subclasses only in the **same assembly**. The restriction isn't transitive (subclasses are open unless marked `closed` again). Generic subclasses must use all their type parameters in the base type. Adding `closed`, or adding a new subclass, is a breaking change for consumers' exhaustive switches.
+
+---
+
+### Q30. How do you pass a capacity or comparer to a collection expression?
+
+With C# 15's leading `with(...)` element: `List<int> l = [with(capacity: 100), .. src];`, `HashSet<string> s = [with(StringComparer.OrdinalIgnoreCase), "a", "A"];`. It must be the first element. Arrays and spans don't accept it. Interface targets map to their default concrete types' constructors.
+
+---
+
+### Q31. What's runtime async in .NET 11, and should you turn it on?
+
+A **preview** feature (`<Features>runtime-async=on</Features>`) that moves async suspension and resumption from compiler-generated state machines into the runtime/JIT. The semantics are unchanged, live stack traces are cleaner, and new JIT optimizations become possible. The .NET 11 libraries themselves use it. For your own production code, keep the default and evaluate it in a branch with benchmarks.
+
+---
+
+### Q32. .NET 10 or .NET 11 for a new production service in November 2026?
+
+**.NET 10** is the **LTS** (supported until November 2028). **.NET 11** is **STS** (24 months, also ending around November 2028) with C# 15 and the newest APIs. Teams that upgrade yearly can take .NET 11. Teams that upgrade rarely should stay on .NET 10 and move to .NET 12 (LTS, November 2027). Either way, leave .NET 8 and 9, which are out of support since November 10, 2026.
+
+---
+
 → Next: [Coding.md](Coding.md)

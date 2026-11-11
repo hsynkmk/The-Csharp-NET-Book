@@ -309,6 +309,17 @@ This is real C#. You can save it as `square.cs` and run `dotnet run square.cs`.
 
 ---
 
+## File-based apps across versions
+
+| SDK | What you can do |
+|---|---|
+| .NET 10 | single-file apps: `dotnet run app.cs`, `#:package`, `#:sdk`, `#:property` directives, `dotnet project convert app.cs` to grow into a project |
+| **.NET 11** | **`#:include`** pulls further files into the app, so a "script" can span a few files before it needs a project |
+
+File-based apps are ideal for scripts, samples and teaching. Once you need multiple projects, tests or shared build settings, convert to a regular project ([05-ProjectStructure.md](05-ProjectStructure.md)).
+
+---
+
 ## Summary
 
 - Three valid ways to write your entry point: classic `Main`, top-level statements, file-based apps.

@@ -299,6 +299,18 @@ Code review red flag: unsafe without a clear performance justification.
 
 ---
 
+## Where `unsafe` is heading: the C# 15 memory-safety preview
+
+C# 15 previews an updated memory-safety model (it needs `LangVersion=preview` plus the `updated-memory-safety-rules` feature flag, and it may change before C# 16). The principle is that **having a pointer isn't unsafe; dereferencing it is**:
+- Declaring pointer types, taking addresses (`&x`), `fixed`, converting a `stackalloc` to a pointer, and `sizeof` of unmanaged types **no longer need `unsafe`**.
+- Dereferencing (`*p`, `p->X`, `p[i]`) and calling function pointers **still do**.
+- `unsafe(expr)` marks a single expression. The contextual keyword `safe` marks `extern` members and explicit-layout fields as safe.
+- `unsafe` on a member moves the obligation to **callers** (recorded with `MemorySafetyRulesAttribute`), which makes unsafe code easier to audit.
+
+Treat this as a direction of travel, not something to adopt in production yet. See [Chapter 11 §09](../11-ModernFeatures/09-CSharp15.md#memory-safety-rules-preview).
+
+---
+
 ## Common bugs
 
 ### Pointer outliving its source
