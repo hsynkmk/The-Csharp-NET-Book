@@ -1,6 +1,6 @@
 # Chiseled Images
 
-## Minimal, hardened base images
+## What it is
 
 **Chiseled images** are Microsoft's ultra-minimal Linux base images for .NET, built on **Ubuntu Chiseled** (a "distroless"-style approach). They strip the OS down to the bare minimum needed to run a .NET app: **no package manager, no shell, no unnecessary libraries**, running as a **non-root** user by default. The payoff is a dramatically **smaller image**, a **smaller attack surface**, and **far fewer CVEs** to patch — making them the recommended base for production .NET containers ([02-Docker.md](02-Docker.md)).
 
@@ -11,6 +11,10 @@ COPY --from=build /app .
 USER $APP_UID          # non-root (set by the chiseled image)
 ENTRYPOINT ["dotnet", "MyApi.dll"]
 ```
+
+## Why it exists
+
+Every package in a base image is attack surface and maintenance. A typical Debian image ships a shell, a package manager and hundreds of packages your .NET app never uses, but security scanners still flag their CVEs. **Chiseled images** (Ubuntu, made with Canonical) contain only what the runtime needs, run as non-root, and have no shell or package manager. That makes them smaller, quieter in vulnerability scans, and much harder to abuse after a compromise.
 
 ---
 
@@ -65,8 +69,26 @@ When a dependency genuinely needs a fuller userland (and `-extra` doesn't cover 
 
 ---
 
-## Common gotchas
+## Choosing the right chiseled image
 
+| Image | Contains | Use for |
+|---|---|---|
+| `mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled` | only native dependencies (no .NET runtime) | **Native AOT** and self-contained apps |
+| `mcr.microsoft.com/dotnet/runtime:10.0-noble-chiseled` | + .NET runtime | console apps and workers |
+| `mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled` | + ASP.NET Core | web apps and APIs |
+| `…-noble-chiseled-extra` | + **ICU** and **tzdata** | apps that need culture data or time zones |
+
+The plain chiseled images have **no ICU and no time-zone database**. Either use `InvariantGlobalization` ([15-IO/08-Globalization.md](../15-IO/08-Globalization.md)) or pick the `-extra` variant. Otherwise culture-sensitive formatting and `TimeZoneInfo.FindSystemTimeZoneById` fail at runtime.
+
+## Operating without a shell
+
+- **Health checks**: there's no `curl`, so Docker `HEALTHCHECK` can't shell out. Rely on orchestrator HTTP probes ([04-Kubernetes.md](04-Kubernetes.md)), or build a tiny health-check binary into the image.
+- **Debugging**: attach an **ephemeral debug container** that shares the pod's process namespace: `kubectl debug -it pod/api --image=mcr.microsoft.com/dotnet/sdk:10.0 --target=api`. Run `dotnet-trace`, `dotnet-dump` or `dotnet-counters` from there ([32-Performance](../32-Performance/README.md)).
+- **Read-only root filesystem**: chiseled images work well with `readOnlyRootFilesystem: true`. Mount a writable `emptyDir` for `/tmp`, which the diagnostics IPC socket needs.
+
+---
+
+## Common bugs
 ### Expecting a shell
 
 There's no `bash`/`sh` — `docker exec -it ... bash` fails, and shell-based health checks/entrypoint scripts won't run. Use external HTTP probes and logs/telemetry for debugging; use `kubectl debug` ephemeral containers if you must.
@@ -82,6 +104,17 @@ Use **`runtime-deps` chiseled** for self-contained/AOT (no runtime included) and
 ### Trying to install packages at runtime
 
 No package manager — you can't `apt install` inside. Bake any needed native deps into the image at build time (or choose a base that includes them).
+
+---
+
+## Performance notes
+
+The `aspnet` chiseled image is roughly a third of the size of the Debian-based `aspnet` image, and `runtime-deps` chiseled plus a Native AOT app can be under 20 MB. Smaller images pull faster, which matters for autoscaling and cold starts.
+
+## When to use / when to avoid
+
+- **Use** chiseled images as the default production base for .NET containers. Use `runtime-deps` for AOT and self-contained apps, and `-extra` when you need ICU or time zones.
+- **Avoid** them when the container itself must run shell scripts or install packages at runtime (then fix the design), or during early development when you want to `docker exec` into a shell. Use the regular images locally if that helps.
 
 ---
 

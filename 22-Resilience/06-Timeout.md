@@ -1,12 +1,16 @@
 # Timeout
 
-## Don't wait forever
+## What it is
 
 A timeout bounds how long an operation may take before it's abandoned. It's the most fundamental resilience strategy because **unbounded waits are how cascading failures start** ([01-WhyResilience.md](01-WhyResilience.md)): a call to a hung dependency that never returns ties up a thread/connection forever, and enough of those exhaust the caller's resources. Every outbound call should have a timeout.
 
 ```csharp
 .AddTimeout(TimeSpan.FromSeconds(10))   // abandon the operation after 10s → TimeoutRejectedException
 ```
+
+## Why it exists
+
+The most damaging failure mode isn't an error, it's a **hang**. A dependency that never answers ties up threads, connections and memory, and callers queue behind it until the whole service stops responding. Timeouts convert unbounded waits into fast, handleable failures, which is the precondition for every other resilience pattern: a retry can't start, and a circuit breaker can't count a failure, until the current attempt ends.
 
 ---
 
@@ -80,8 +84,40 @@ The principle: **bound everything**. An unbounded wait anywhere in the chain is 
 
 ---
 
-## Common gotchas
+## Default timeouts you inherit (and should usually change)
 
+| Layer | Default | Set it with |
+|---|---|---|
+| `HttpClient.Timeout` | **100 s** | per-client config, or a resilience handler with attempt + total timeouts |
+| SqlClient command | 30 s | `CommandTimeout`; EF Core `UseSqlServer(o => o.CommandTimeout(10))` |
+| SqlClient connect | 15 s | `Connect Timeout` in the connection string |
+| Kestrel request headers | 30 s | `KestrelServerLimits.RequestHeadersTimeout` |
+| ASP.NET Core request processing | **none** | the request timeouts middleware (.NET 8+) |
+| Host shutdown | 30 s | `HostOptions.ShutdownTimeout` |
+
+```csharp
+// .NET 8+: server-side request timeouts per endpoint or policy
+builder.Services.AddRequestTimeouts(o =>
+{
+    o.DefaultPolicy = new RequestTimeoutPolicy { Timeout = TimeSpan.FromSeconds(10) };
+    o.AddPolicy("reports", TimeSpan.FromSeconds(60));
+});
+app.UseRequestTimeouts();
+app.MapGet("/reports/{id}", GenerateReport).WithRequestTimeout("reports");
+// The timeout cancels HttpContext.RequestAborted, so handlers must pass the token down to actually stop work.
+```
+
+## Timeout budgets across a call chain
+
+If the user-facing request has a 2 s budget, a downstream call can't have a 5 s timeout. Propagate the **remaining** budget:
+- **gRPC deadlines** do this natively (`deadline:` on the call, and the server sees `context.Deadline`) ([21-NetworkingHttp/07-gRPC.md](../21-NetworkingHttp/07-gRPC.md)).
+- For HTTP, pass a linked `CancellationToken` with `CancelAfter(remaining)`, or a deadline header your services honor.
+
+Each layer should time out **slightly before** its caller does, so failures are reported where they happen rather than as a generic timeout at the edge.
+
+---
+
+## Common bugs
 ### No timeout → cascading failure
 
 An unbounded call to a hung dependency ties up a thread/connection indefinitely; enough of these exhaust the pool and cascade. Always set a timeout on outbound calls.
@@ -105,6 +141,17 @@ Per-attempt alone lets the retry chain run long; total alone lets one hung attem
 ### Relying on `HttpClient.Timeout` for granularity
 
 It's whole-request and per-client. Use the resilience pipeline / per-request `CancellationToken` for granular, composable timeouts ([Ch21 §02](../21-NetworkingHttp/02-HttpClient.md)).
+
+---
+
+## Performance notes
+
+Choose timeouts from **latency percentiles**, not guesses. For example, an attempt timeout a bit above the dependency's p99 with a total timeout that fits the caller's budget. Too tight produces false failures and retry storms. Too loose lets resources pile up during incidents.
+
+## When to use / when to avoid
+
+- **Use** explicit attempt and total timeouts on every outbound call, plus server-side request timeouts for expensive endpoints.
+- **Avoid** relying on library defaults (100 s HTTP), and avoid timeouts that cancel nothing (an un-propagated token leaves the work running in the background).
 
 ---
 

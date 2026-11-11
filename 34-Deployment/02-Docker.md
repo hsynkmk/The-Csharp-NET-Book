@@ -1,6 +1,6 @@
 # Docker
 
-## Containerizing a .NET app
+## What it is
 
 Containers are the dominant deployment unit for server-side .NET: a container bundles your app and its runtime into a portable image that runs identically on any host with a container runtime. .NET has first-class container support — both a hand-written **multi-stage Dockerfile** and a **Dockerfile-less** SDK publish (`dotnet publish` directly to an image). The keys to a good .NET container are: **multi-stage builds** (build with the SDK, run on a small runtime image), **layer caching** (restore before copying source), and **choosing the right base image** (size vs compatibility).
 
@@ -18,6 +18,10 @@ WORKDIR /app
 COPY --from=build /app .
 ENTRYPOINT ["dotnet", "MyApi.dll"]
 ```
+
+## Why it exists
+
+"Works on my machine" usually comes down to differences in OS packages, runtime versions and configuration. A container image packages the app **with** its runtime and OS dependencies into an immutable artifact that runs the same on a laptop, in CI and in production. It's also the unit every modern platform (Kubernetes, Container Apps, App Service, ECS) deploys.
 
 ---
 
@@ -92,8 +96,46 @@ This produces an OCI image directly from `dotnet publish`, using sensible defaul
 
 ---
 
-## Common gotchas
+## A production-grade multi-arch Dockerfile
 
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+ARG TARGETARCH
+WORKDIR /src
+COPY Directory.Packages.props Directory.Build.props ./
+COPY src/Shop.Api/Shop.Api.csproj src/Shop.Api/
+RUN dotnet restore src/Shop.Api/Shop.Api.csproj -a $TARGETARCH          # cached unless project files change
+COPY . .
+RUN dotnet publish src/Shop.Api/Shop.Api.csproj -c Release -a $TARGETARCH --no-restore -o /app
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS final        # small, no shell, non-root
+WORKDIR /app
+COPY --from=build /app .
+USER $APP_UID                                                            # the built-in non-root 'app' user
+ENTRYPOINT ["dotnet", "Shop.Api.dll"]
+```
+
+- `--platform=$BUILDPLATFORM` plus `-a $TARGETARCH` cross-compiles. Build `linux/amd64` and `linux/arm64` images from one Dockerfile with `docker buildx build --platform linux/amd64,linux/arm64`, without slow emulation of the SDK stage.
+- A **`.dockerignore`** (`bin/`, `obj/`, `.git/`, `*.user`) keeps the build context small and stops stale build output leaking into the image.
+
+## Defaults of the official .NET images (8+)
+
+- ASP.NET Core images listen on **port 8080** (`ASPNETCORE_HTTP_PORTS=8080`), not 80, because non-root processes can't bind to ports below 1024.
+- Images include a **non-root `app` user** (`APP_UID`, UID 1654). Run as it.
+- Tags: `10.0` (Debian-based default, or Ubuntu-based depending on version), `10.0-noble`, `10.0-alpine`, `10.0-noble-chiseled` ([03-ChiseledImages.md](03-ChiseledImages.md)). **Pin** a specific tag, or better a digest, in production so rebuilds are reproducible, and update deliberately to pick up security patches.
+
+## No Dockerfile at all: SDK container publishing
+
+```bash
+dotnet publish src/Shop.Api -c Release /t:PublishContainer   -p:ContainerRepository=shop-api -p:ContainerImageTag=1.4.2   -p:ContainerFamily=noble-chiseled -p:ContainerRegistry=myregistry.azurecr.io
+```
+
+The SDK picks the right base image, layers your app on top, and pushes to a registry, all without Docker installed. It works for console apps and workers too.
+
+---
+
+## Common bugs
 ### Building on the SDK image as the final image
 
 Shipping the SDK image (with compilers) is huge and insecure. Use **multi-stage** builds — publish on the SDK image, run on the small runtime image.
@@ -113,6 +155,17 @@ Secrets in the image (or layers) leak — anyone with the image can read them. I
 ### Missing `.dockerignore`
 
 Without it, `bin/obj/.git` get copied into the build context, bloating it and busting cache. Always include a `.dockerignore`.
+
+---
+
+## Performance notes
+
+Layer order drives build speed: restore before copying source. Image size drives pull time and therefore scale-out speed and cold starts. Chiseled + trimmed (or Native AOT on `runtime-deps`) images can be under 30 MB, versus 200 MB or more for full SDK-based images. The GC is container-aware (memory limits, CPU quotas), so set Kubernetes resource limits rather than tuning the GC manually ([09-MemoryPerformance/02-GarbageCollection.md](../09-MemoryPerformance/02-GarbageCollection.md)).
+
+## When to use / when to avoid
+
+- **Use** containers for anything deployed to Kubernetes, Container Apps or modern PaaS, and for reproducible local dependencies.
+- **Avoid** shipping the SDK image to production, running as root, or using `latest` tags in production manifests.
 
 ---
 

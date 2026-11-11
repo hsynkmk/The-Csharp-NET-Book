@@ -115,13 +115,13 @@ internal sealed class PlaceOrderHandler(IOrderRepository orders, ShopDbContext d
 }
 
 // Read side: no aggregate, no tracking — project straight to the DTO the screen needs
-public sealed record OrderSummary(Guid Id, string Customer, decimal Total, string Status);
+public sealed record OrderSummary(Guid Id, int LineCount, decimal Total, string Status);
 internal sealed class GetOrdersHandler(ShopDbContext db) : IQueryHandler<GetOrders, IReadOnlyList<OrderSummary>>
 {
     public async Task<IReadOnlyList<OrderSummary>> HandleAsync(GetOrders q, CancellationToken ct) =>
         await db.Orders.AsNoTracking()
             .Where(o => o.CustomerId == q.Customer)
-            .Select(o => new OrderSummary(o.Id.Value, o.Customer.Name, o.Lines.Sum(l => l.UnitPrice.Amount * l.Quantity), o.Status.ToString()))
+            .Select(o => new OrderSummary(o.Id.Value, o.Lines.Count, o.Lines.Sum(l => l.UnitPrice.Amount * l.Quantity), o.Status.ToString()))
             .ToListAsync(ct);
 }
 

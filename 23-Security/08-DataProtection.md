@@ -1,6 +1,6 @@
 # Data Protection
 
-## Encrypting app-managed secrets safely
+## What it is
 
 The **Data Protection** API (`IDataProtector`) is ASP.NET Core's built-in system for **encrypting and signing** short pieces of data the app needs to protect — auth cookies, antiforgery tokens, password-reset/email-confirmation tokens, TempData, and any small app secret. It manages encryption keys (a **key ring**) with automatic rotation, so you get authenticated encryption without touching raw crypto ([Ch14 §04](../14-BCL/04-Cryptography.md)).
 
@@ -14,6 +14,10 @@ public class TokenService(IDataProtectionProvider provider) {
 ```
 
 `Protect` encrypts and authenticates the payload; `Unprotect` verifies and decrypts (throwing if it was tampered with or protected by a different purpose/app). You never handle keys or algorithms directly.
+
+## Why it exists
+
+Web apps constantly need to protect small payloads that round-trip through untrusted clients: auth cookies, antiforgery tokens, password-reset links, TempData, state parameters. Hand-rolled encryption gets key management, rotation and authentication wrong. **ASP.NET Core Data Protection** provides authenticated encryption with automatically generated, rotated and revocable keys behind a tiny API, and most of the framework already depends on it.
 
 ---
 
@@ -86,8 +90,45 @@ Conversely, the default isolation prevents one app from unprotecting another's d
 
 ---
 
-## Common gotchas
+## Production configuration (multi-instance)
 
+```csharp
+builder.Services.AddDataProtection()
+    .SetApplicationName("shop")                                            // same name on every instance that shares tokens
+    .PersistKeysToAzureBlobStorage(new Uri(blobUriWithContainer), new DefaultAzureCredential())  // shared key ring
+    .ProtectKeysWithAzureKeyVault(new Uri(keyIdentifier), new DefaultAzureCredential());         // keys encrypted at rest
+// Alternatives: PersistKeysToDbContext<TContext>(), PersistKeysToStackExchangeRedis(...), a mounted volume + certificate
+```
+
+Without shared persistence, each instance (and each fresh container) generates its **own** keys, so cookies and tokens fail across instances and after every restart. This is the #1 Data Protection production bug.
+
+## Time-limited and purpose-scoped payloads
+
+```csharp
+public sealed class ResetLinks(IDataProtectionProvider provider)
+{
+    private readonly ITimeLimitedDataProtector _p =
+        provider.CreateProtector("PasswordReset.v1").ToTimeLimitedDataProtector();
+
+    public string Create(string userId) => _p.Protect(userId, lifetime: TimeSpan.FromHours(1));
+    public bool TryRead(string token, out string userId)
+    {
+        try { userId = _p.Unprotect(token); return true; }
+        catch (CryptographicException) { userId = ""; return false; }   // tampered, expired, or wrong purpose
+    }
+}
+```
+
+The **purpose string** isolates payloads: a token protected for `"PasswordReset.v1"` can't be unprotected by a protector with any other purpose. Version the purpose when the payload format changes.
+
+## Key lifetime and revocation
+
+- Keys are valid for **90 days** by default and are rolled automatically before they expire. Old keys stay in the ring so existing payloads can still be decrypted.
+- `IKeyManager.RevokeAllKeys(...)` (or revoking one key) invalidates everything protected with them, which is the emergency response to a suspected key compromise. Expect users to be logged out.
+
+---
+
+## Common bugs
 ### Key ring not shared across instances
 
 The #1 bug — each instance with its own keys can't validate others' cookies/tokens → random logouts, failing reset links, broken antiforgery. **Persist keys to a shared store** (file share/DB/Redis/Blob).
@@ -111,6 +152,17 @@ If the key that protected data is gone (key ring reset, not persisted), `Unprote
 ### Using Data Protection for long-term/large data
 
 It's designed for **short-lived, small** payloads (tokens, cookies), not long-term storage of large data. For that, use proper encryption + key management ([Ch14 §04](../14-BCL/04-Cryptography.md)).
+
+---
+
+## Performance notes
+
+Protect and Unprotect are fast symmetric operations (AES with HMAC by default). The key ring is cached in memory and refreshed periodically, so the shared store isn't hit per request.
+
+## When to use / when to avoid
+
+- **Use** Data Protection for short-lived, app-internal secrets that round-trip through clients: tokens, links, state.
+- **Avoid** it for **long-term data storage** encryption (keys expire, and data must outlive key rotation; use Key Vault keys or envelope encryption), and for data other systems must decrypt.
 
 ---
 

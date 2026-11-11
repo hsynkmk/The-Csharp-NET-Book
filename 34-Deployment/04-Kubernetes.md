@@ -1,6 +1,6 @@
 # Kubernetes
 
-## Orchestrating containers at scale
+## What it is
 
 Once your app is a container ([02-Docker.md](02-Docker.md)), **Kubernetes (K8s)** is the dominant platform for running it in production at scale: it schedules containers across machines, restarts failed ones, scales replicas up/down, load-balances traffic, manages configuration/secrets, and performs rolling updates. This isn't a Kubernetes deep-dive — it's the **.NET-relevant essentials**: how your app maps to K8s objects (Deployment, Service, ConfigMap, Secret) and how the runtime concerns you've built (health probes, config, graceful shutdown) plug into the platform.
 
@@ -22,6 +22,10 @@ spec:
           livenessProbe:  { httpGet: { path: /alive,  port: 8080 } }
           readinessProbe: { httpGet: { path: /health, port: 8080 } }
 ```
+
+## Why it exists
+
+Running many containers reliably needs scheduling, health-based restarts, rolling updates, service discovery, configuration, secrets and autoscaling. Kubernetes is the de facto standard platform that provides all of these declaratively. .NET services fit it well, **if** they cooperate: honor shutdown signals, expose health probes, read configuration from the environment, and respect resource limits.
 
 ---
 
@@ -92,8 +96,51 @@ On update/scale-down, K8s sends **SIGTERM**, waits a grace period, then **SIGKIL
 
 ---
 
-## Common gotchas
+## A Deployment that cooperates with .NET
 
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: shop-api }
+spec:
+  replicas: 3
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  template:
+    spec:
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: api
+          image: myregistry.azurecr.io/shop-api:1.4.2
+          ports: [{ containerPort: 8080 }]
+          env:
+            - { name: ConnectionStrings__Orders, valueFrom: { secretKeyRef: { name: shop-secrets, key: orders-db } } }
+            - { name: Worker__MaxRetries, value: "5" }
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits:   { memory: "512Mi" }                # GC caps its heap at ~75% of this
+          startupProbe:   { httpGet: { path: /health/live,  port: 8080 }, failureThreshold: 30, periodSeconds: 2 }
+          livenessProbe:  { httpGet: { path: /health/live,  port: 8080 }, periodSeconds: 10 }
+          readinessProbe: { httpGet: { path: /health/ready, port: 8080 }, periodSeconds: 5 }
+          lifecycle: { preStop: { sleep: { seconds: 5 } } }   # let endpoint removal propagate before SIGTERM handling
+          securityContext: { runAsNonRoot: true, readOnlyRootFilesystem: true, allowPrivilegeEscalation: false }
+```
+
+What each .NET-relevant setting does:
+- **`__` in env var names** maps to `:` in configuration ([17-HostingDIConfig/07-IConfiguration.md](../17-HostingDIConfig/07-IConfiguration.md)).
+- **Memory limits**: the GC reads the cgroup limit and sizes its heap to fit (75% by default). With CPU requests below one core, the runtime may pick Workstation-like settings, and DATAS adapts the Server GC heap count.
+- **`terminationGracePeriodSeconds`** must exceed the host's `HostOptions.ShutdownTimeout` (30 s by default since .NET 8) plus the `preStop` delay, so in-flight requests and `BackgroundService`s can finish.
+- **Probes** map to the liveness/readiness endpoints ([26-Observability/10-HealthChecks.md](../26-Observability/10-HealthChecks.md)).
+
+## Scaling and availability
+
+- A **HorizontalPodAutoscaler** scales on CPU or memory, or on custom metrics (queue length, requests per second) through KEDA for event-driven workers ([25-BackgroundProcessing](../25-BackgroundProcessing/README.md)).
+- A **PodDisruptionBudget** (`minAvailable: 2`) prevents node maintenance from evicting too many replicas at once.
+- Spread replicas across nodes and zones with topology spread constraints.
+- Use **Workload Identity** instead of secrets for cloud access ([35-Azure/01-OverviewAndIdentity.md](../35-Azure/01-OverviewAndIdentity.md)).
+
+---
+
+## Common bugs
 ### Liveness probe that depends on dependencies
 
 A liveness check failing because the database is down causes K8s to **restart** the app pointlessly (restarting won't fix the DB). Liveness = cheap "process up"; put dependency checks in **readiness** (stop routing, don't restart).
@@ -113,6 +160,17 @@ Not honoring SIGTERM/cancellation means in-flight requests are killed on deploy/
 ### Missing/incorrect resource limits
 
 Without CPU/memory requests/limits, Pods can be scheduled poorly or OOM-killed unpredictably. Set `resources.requests`/`limits` based on profiling ([Ch32 Performance](../32-Performance/README.md)).
+
+---
+
+## Performance notes
+
+Right-size **requests** (the scheduler's guarantee) from real metrics. Setting CPU **limits** too low causes throttling, which shows up as latency spikes and slow GCs. Many teams set memory limits but no CPU limits for latency-sensitive .NET services. ReadyToRun or AOT images shorten pod startup, which speeds up scale-out ([06-ReadyToRun.md](06-ReadyToRun.md)).
+
+## When to use / when to avoid
+
+- **Use** Kubernetes when you run many services and need its scheduling, scaling and ecosystem, and have the platform skills to operate it, or use a managed flavor (AKS, EKS, GKE).
+- **Avoid** it for a handful of services where Container Apps, App Service or Compose is far less operational overhead.
 
 ---
 

@@ -1,6 +1,6 @@
 # Microsoft.Extensions.Resilience
 
-## The DI-integrated resilience stack (.NET 8+)
+## What it is
 
 `Microsoft.Extensions.Resilience` is Microsoft's resilience layer built **on Polly v8**, integrated with dependency injection, configuration, and telemetry. It provides the **named pipeline** registration ([02-Polly.md](02-Polly.md)) and the **standard resilience handler** for HTTP ([Ch22 §09](09-HttpResilience.md)). Think of it as "Polly, wired into the .NET host" — the recommended way to apply resilience in modern apps.
 
@@ -19,6 +19,10 @@ public class OrderService(ResiliencePipelineProvider<string> provider) {
         provider.GetPipeline("orders").ExecuteAsync(t => FetchAsync(id, t), ct);
 }
 ```
+
+## Why it exists
+
+Polly v8 provides the strategies, but applications also need them **wired into DI**, **configured from settings**, **observable** through metrics and logs, and **reusable** by name across services. `Microsoft.Extensions.Resilience` and `Microsoft.Extensions.Http.Resilience` add exactly that integration layer, so resilience is configured once in the composition root rather than hand-built at every call site.
 
 ---
 
@@ -75,8 +79,49 @@ The package emits resilience **metrics and traces** automatically (via the `Mete
 
 ---
 
-## Common gotchas
+## Named pipelines, injected where needed
 
+```csharp
+builder.Services.AddResiliencePipeline("db-read", (pipeline, context) =>
+{
+    pipeline.AddRetry(new RetryStrategyOptions
+            {
+                ShouldHandle = new PredicateBuilder().Handle<TimeoutException>().Handle<SqlException>(e => e.IsTransient),
+                MaxRetryAttempts = 3, BackoffType = DelayBackoffType.Exponential, UseJitter = true,
+            })
+            .AddTimeout(TimeSpan.FromSeconds(2));
+});
+
+// Resolve by name: via the provider, or as a keyed service
+public sealed class ProductReader(ResiliencePipelineProvider<string> pipelines, ShopDbContext db)
+{
+    private readonly ResiliencePipeline _pipeline = pipelines.GetPipeline("db-read");
+    public ValueTask<Product?> GetAsync(int id, CancellationToken ct) =>
+        _pipeline.ExecuteAsync(async t => await db.Products.FindAsync([id], t), ct);
+}
+// or: public sealed class X([FromKeyedServices("db-read")] ResiliencePipeline pipeline) { ... }
+```
+
+## Configuration-bound and reloadable
+
+```csharp
+builder.Services.Configure<RetryStrategyOptions>("db-read-retry", builder.Configuration.GetSection("Resilience:DbRead:Retry"));
+builder.Services.AddResiliencePipeline("db-read", (pipeline, context) =>
+{
+    context.EnableReloads<RetryStrategyOptions>("db-read-retry");            // rebuild when config changes
+    pipeline.AddRetry(context.GetOptions<RetryStrategyOptions>("db-read-retry"));
+});
+```
+
+Retry counts and timeouts can then be tuned per environment, or during an incident, without a redeploy ([17-HostingDIConfig/10-ConfigReload.md](../17-HostingDIConfig/10-ConfigReload.md)).
+
+## Telemetry you get for free
+
+Polly v8 emits **metrics** (resilience events such as retries, circuit state changes and timeouts, tagged by pipeline and strategy) through `System.Diagnostics.Metrics`, plus **logs** through `ILogger`. Export them with OpenTelemetry and build dashboards and alerts for "retry rate per dependency" and "circuit open". These are the earliest warning signs of a dependency in trouble ([26-Observability/05-Metrics.md](../26-Observability/05-Metrics.md)).
+
+---
+
+## Common bugs
 ### Hand-building Polly when the package fits
 
 For HTTP, use `AddStandardResilienceHandler`; for named reusable pipelines, use `AddResiliencePipeline`. Hand-constructing pipelines loses DI, config-binding, and telemetry.
@@ -92,6 +137,17 @@ The package emits resilience metrics/traces for free — wire up OpenTelemetry t
 ### Not validating config-bound options
 
 Resilience parameters from config (retry counts, timeouts) should be validated at startup ([Ch17 §12](../17-HostingDIConfig/12-OptionsValidation.md)) so a bad value fails fast, not at runtime.
+
+---
+
+## Performance notes
+
+Pipelines are built once and cached by name, and executing one adds negligible overhead (Polly v8 is allocation-conscious, and the `ValueTask`-based APIs avoid allocations on the success path). Don't build pipelines per call.
+
+## When to use / when to avoid
+
+- **Use** named DI pipelines for non-HTTP dependencies (databases, caches, SDK calls), and `AddStandardResilienceHandler` for `HttpClient` ([09-HttpResilience.md](09-HttpResilience.md)).
+- **Avoid** inline `new ResiliencePipelineBuilder()` in hot code paths, and duplicating resilience that a client SDK already provides (many Azure SDKs retry internally; tune them instead).
 
 ---
 

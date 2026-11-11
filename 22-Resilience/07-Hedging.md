@@ -1,6 +1,6 @@
 # Hedging
 
-## Racing requests to cut tail latency
+## What it is
 
 **Hedging** attacks **tail latency** — the problem where *most* requests are fast but a *few* are very slow (the p99/p999). Instead of waiting out a slow request, hedging sends **additional parallel attempts** after a short delay and uses whichever responds first. It trades extra load for lower worst-case latency. It's a newer, more specialized strategy in `Microsoft.Extensions.Resilience` ([03-ResiliencePipeline.md](03-ResiliencePipeline.md)).
 
@@ -12,6 +12,10 @@
         .HandleResult(r => r.StatusCode >= HttpStatusCode.InternalServerError)
 })
 ```
+
+## Why it exists
+
+Averages hide the problem users feel: the **tail**. If 1% of calls take 2 s instead of 50 ms, then a page that makes 20 such calls is slow almost a fifth of the time. Retries don't help, because the slow call hasn't failed, it's just slow. **Hedging** fires a backup request after a short delay and takes whichever answer arrives first, trading a little extra load for much lower tail latency.
 
 ---
 
@@ -66,8 +70,38 @@ Hedging is the specialized tool for **latency**, not failures — use it specifi
 
 ---
 
-## Common gotchas
+## Configuring hedging with Polly
 
+```csharp
+builder.Services.AddResiliencePipeline<string, Product?>("catalog-read", p =>
+    p.AddHedging(new HedgingStrategyOptions<Product?>
+    {
+        MaxHedgedAttempts = 2,                      // up to 2 extra attempts
+        Delay = TimeSpan.FromMilliseconds(150),     // fire a hedge if the primary hasn't answered (≈ p95 latency)
+        ShouldHandle = new PredicateBuilder<Product?>().Handle<HttpRequestException>().HandleResult(r => r is null),
+    }));
+```
+
+- `Delay` is the key knob. Set it near the **p95/p99** latency of the dependency, so hedges fire only for the slow tail (adding perhaps 5% more load), not for every call.
+- `Delay = TimeSpan.Zero` sends all attempts in parallel immediately. That's the lowest latency but multiplies load, so use it only for cheap, critical reads.
+- Losing attempts are **cancelled** through their `CancellationToken`, so the downstream code must honor cancellation.
+
+## Hedging across endpoints (HTTP)
+
+```csharp
+builder.Services.AddHttpClient<CatalogClient>()
+    .AddStandardHedgingHandler(o => o.ConfigureOrderedGroups(g =>
+    {
+        g.Groups.Add(new() { Endpoints = { new() { Uri = new("https://catalog-westeurope.example.com") } } });
+        g.Groups.Add(new() { Endpoints = { new() { Uri = new("https://catalog-northeurope.example.com") } } });
+    }));
+```
+
+The standard hedging handler can send hedged attempts to **different replicas or regions**, so a slow or unhealthy endpoint doesn't hold up the response ([09-HttpResilience.md](09-HttpResilience.md)).
+
+---
+
+## Common bugs
 ### Hedging non-idempotent operations
 
 Concurrent hedged attempts of a write **duplicate** side effects (double charge/order). Hedge **reads** (or idempotent-keyed writes) only.
@@ -87,6 +121,17 @@ It's specialized for tail latency, not general failure handling. Use retry/break
 ### Forgetting to cancel losing attempts
 
 The strategy cancels slower attempts once one succeeds — but the operation must honor cancellation ([06-Timeout.md](06-Timeout.md)) so the canceled attempts actually stop (and don't keep loading the backend).
+
+---
+
+## Performance notes
+
+Hedging increases load on the dependency by up to `(MaxHedgedAttempts + 1)×` in the worst case. With a well-chosen delay the real increase is small, but during an incident, when everything is slow, hedges multiply load exactly when the dependency is struggling. Pair hedging with a circuit breaker or a load-shedding budget.
+
+## When to use / when to avoid
+
+- **Use** it for idempotent, latency-critical reads with variable latency (search, catalog lookups, cache-backed reads) and replicated backends.
+- **Avoid** it for writes and other non-idempotent operations, expensive operations, and dependencies already near capacity.
 
 ---
 

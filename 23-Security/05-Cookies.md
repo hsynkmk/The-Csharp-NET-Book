@@ -1,6 +1,6 @@
 # Cookie Authentication
 
-## The classic web-app auth
+## What it is
 
 Cookie authentication stores the user's identity in a **signed (and encrypted) cookie** that the browser automatically sends with every request. The server validates the cookie and reconstructs the `ClaimsPrincipal`. It's the natural fit for **server-rendered web apps** (MVC, Razor Pages, Blazor Server) where a browser maintains a session with one server-side app — and it's still the right choice there, despite tokens dominating API scenarios.
 
@@ -21,6 +21,10 @@ await HttpContext.SignOutAsync();   // sign out
 ```
 
 `SignInAsync` issues the cookie (with the user's claims); the browser sends it automatically; `UseAuthentication` validates it and sets `HttpContext.User` ([01-AuthN-vs-AuthZ.md](01-AuthN-vs-AuthZ.md)).
+
+## Why it exists
+
+Browser-based apps need to remember who the user is between requests. An **HTTP-only, encrypted authentication cookie** is the simplest secure mechanism: the browser sends it automatically, JavaScript can't read it (which limits XSS damage), and ASP.NET Core encrypts and signs it with Data Protection. It's the default for server-rendered apps and for SPAs using the backend-for-frontend pattern.
 
 ---
 
@@ -72,8 +76,44 @@ o.SlidingExpiration = true;   // each request within the window extends the expi
 
 ---
 
-## Common gotchas
+## Hardened cookie configuration
 
+```csharp
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.Cookie.Name = "__Host-shop";                   // __Host- prefix: Secure, Path=/, no Domain (can't be set by subdomains)
+        o.Cookie.HttpOnly = true;                        // not readable by JavaScript
+        o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        o.Cookie.SameSite = SameSiteMode.Lax;            // default; Strict for highest CSRF protection
+        o.ExpireTimeSpan = TimeSpan.FromHours(8);
+        o.SlidingExpiration = true;                      // reissue when more than half the lifetime has elapsed
+        o.LoginPath = "/login";
+        o.Events.OnRedirectToLogin = ctx =>              // APIs: return 401 instead of redirecting to HTML
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api")) { ctx.Response.StatusCode = 401; return Task.CompletedTask; }
+            ctx.Response.Redirect(ctx.RedirectUri); return Task.CompletedTask;
+        };
+    });
+
+// Sign in
+var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
+await HttpContext.SignInAsync(principal, new AuthenticationProperties { IsPersistent = rememberMe });
+```
+
+## Revocation and server-side sessions
+
+A cookie is **self-contained**: by default the server can't "log out" a stolen cookie before it expires. Mitigations:
+- **`OnValidatePrincipal`** re-checks something server-side periodically. ASP.NET Core Identity's **security stamp** validation does this, and changing the password invalidates existing cookies ([02-AspNetIdentity.md](02-AspNetIdentity.md)).
+- **`SessionStore` (`ITicketStore`)** keeps the authentication ticket server-side (for example in a distributed cache), and the cookie holds only a key. That gives smaller cookies and real revocation by deleting the entry.
+
+## Multi-instance and container deployments
+
+Cookies are protected with **Data Protection keys**. Every instance must share the same key ring, or a cookie issued by instance A is rejected by instance B, and every restart of an ephemeral container logs everyone out ([08-DataProtection.md](08-DataProtection.md)).
+
+---
+
+## Common bugs
 ### Using cookies for an API consumed cross-origin
 
 Cookies are awkward cross-origin and carry CSRF risk. Use JWT bearer for APIs/SPAs/mobile/cross-service.
@@ -93,6 +133,17 @@ The cookie carries the claims — a huge claims set bloats every request. Keep c
 ### Multi-instance key ring not shared
 
 Cookie protection uses the Data Protection key ring; across instances the keys must be **shared** (persisted to a common store) or one instance can't decrypt another's cookies → users logged out on instance switch ([08-DataProtection.md](08-DataProtection.md)).
+
+---
+
+## Performance notes
+
+Cookie authentication validates locally (decrypting with Data Protection), with no network call per request. Large claim sets inflate the cookie (chunked across several cookies above ~4 KB) and are sent on **every** request, so keep claims small or use a server-side ticket store.
+
+## When to use / when to avoid
+
+- **Use** cookie auth for server-rendered apps (Razor Pages, MVC, Blazor) and for SPAs served by the same backend (the BFF pattern).
+- **Avoid** it for APIs consumed by third parties, mobile apps or other services. Use bearer tokens (JWT/OAuth) there ([03-JWT.md](03-JWT.md)).
 
 ---
 

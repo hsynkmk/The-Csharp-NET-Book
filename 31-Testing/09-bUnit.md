@@ -1,6 +1,6 @@
 # Testing Blazor Components with bUnit
 
-## Component tests, fast and in-memory
+## What it is
 
 **bUnit** is the component-testing library for Blazor ([Ch27](../27-Blazor/README.md)). It renders a component **in-memory** (no browser, no server, no real DOM), lets you pass parameters, inject services, trigger events, and assert on the rendered markup — all on a standard test runner ([01-xUnit.md](01-xUnit.md)). It's the unit-test layer for Blazor UI: fast, isolated, focused on component *logic* (conditional rendering, event handling, parameter reactions), not real-browser behavior.
 
@@ -16,6 +16,10 @@ public class CounterTests : TestContext {
 ```
 
 > bUnit is covered in depth in **[Ch27 §12](../27-Blazor/12-Testing.md)** (the Blazor chapter). This section summarizes it in the testing context and connects it to the broader test strategy ([07-TestStrategy.md](07-TestStrategy.md)).
+
+## Why it exists
+
+Blazor components mix markup, state, event handling, parameters, DI services and JavaScript interop. Testing them through a real browser (Playwright/Selenium) is slow and flaky. **bUnit** renders components **in memory** with a test renderer, lets you trigger events, and asserts on the produced markup in milliseconds, so most component behavior can be tested like ordinary unit tests.
 
 ---
 
@@ -68,8 +72,44 @@ Most Blazor UI logic should be covered by fast bUnit component tests; reserve a 
 
 ---
 
-## Common gotchas
+## A fuller example: parameters, services, events and async
 
+```csharp
+public sealed class OrderListTests : TestContext          // bUnit 1.x base class (2.x renames it, see below)
+{
+    [Fact]
+    public void Shows_orders_and_raises_selection()
+    {
+        var api = Substitute.For<IOrderApi>();
+        api.GetOrdersAsync(Arg.Any<CancellationToken>()).Returns([new OrderDto(1, "Open"), new OrderDto(2, "Shipped")]);
+        Services.AddSingleton(api);                       // DI for the component
+
+        int? selected = null;
+        var cut = RenderComponent<OrderList>(ps => ps
+            .Add(p => p.Title, "My orders")
+            .Add(p => p.OnSelected, (int id) => selected = id));   // EventCallback parameter
+
+        cut.WaitForState(() => cut.FindAll("li").Count == 2);    // wait for async OnInitializedAsync to finish
+        cut.FindAll("li")[1].Click();
+
+        Assert.Equal(2, selected);
+        cut.Find("h2").MarkupMatches("<h2>My orders</h2>");     // semantic HTML comparison
+    }
+}
+```
+
+## Common test needs
+
+- **JS interop**: bUnit's `JSInterop` mock. Set it to strict (fail on unexpected calls) and set up expected calls with `JSInterop.Setup<T>("identifier", args)`, or `JSInterop.Mode = JSRuntimeMode.Loose` for tolerant tests.
+- **Authentication**: `this.AddTestAuthorization().SetAuthorized("alice").SetRoles("Admin")` for components that use `AuthorizeView` or `[Authorize]`.
+- **Navigation**: inject the fake `NavigationManager` and assert on `Uri` after a click.
+- **Snapshot of complex markup**: combine bUnit with Verify for large outputs.
+
+**Versions:** bUnit 2.x renamed several APIs (for example the base context type and `RenderComponent` → `Render`). Check the bUnit docs for the version you use. The concepts are unchanged.
+
+---
+
+## Common bugs
 ### Asserting before async render settles
 
 Asserting right after `RenderComponent` for a component with async lifecycle sees the pre-data state. Use `WaitForState`/`WaitForAssertion` ([Ch27 §12](../27-Blazor/12-Testing.md)).
@@ -89,6 +129,17 @@ It renders in-memory without a browser — it won't catch CSS/layout/real-JS iss
 ### Unconfigured JS interop
 
 Components calling `IJSRuntime` fail in tests unless you configure bUnit's `JSInterop`. Set it up (or use Loose mode) for interop-using components.
+
+---
+
+## Performance notes
+
+bUnit tests run in milliseconds and in parallel, so you can afford hundreds. Keep a **small** Playwright suite for real-browser concerns (CSS, layout, actual JS, cross-browser behavior) and full journeys ([27-Blazor/12-Testing.md](../27-Blazor/12-Testing.md)).
+
+## When to use / when to avoid
+
+- **Use** bUnit for component logic: rendering based on parameters and state, event handling, service interactions, conditional UI.
+- **Avoid** it for visual and layout verification or real JavaScript behavior. Use browser tests for those.
 
 ---
 

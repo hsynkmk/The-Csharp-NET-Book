@@ -1,6 +1,6 @@
 # Testcontainers
 
-## Real dependencies, disposable, in code
+## What it is
 
 Mocks and in-memory fakes can't reproduce the real behavior of a database, message broker, or cache — dialect-specific SQL, real constraints, actual broker semantics. **Testcontainers** (the `Testcontainers` .NET library) spins up **real dependencies in throwaway Docker containers** directly from your test code: a real PostgreSQL/SQL Server/Redis/RabbitMQ instance starts before the test, gets a dynamic connection string, and is destroyed afterward. This gives integration tests ([05-IntegrationTesting.md](05-IntegrationTesting.md)) **production-fidelity** without manual environment setup or shared test servers — the container's lifecycle is managed in code.
 
@@ -20,6 +20,10 @@ public class OrderRepoTests : IAsyncLifetime {
     }
 }
 ```
+
+## Why it exists
+
+In-memory fakes (EF Core InMemory, mocked repositories) behave differently from real databases: no SQL dialect, no constraints, no transactions, no real query translation. Tests pass and production fails. **Testcontainers** starts the *real* dependency (PostgreSQL, SQL Server, Redis, RabbitMQ, Kafka, Azurite…) in a throwaway Docker container from test code, so integration tests run against the same engine as production, and nothing has to be installed on developer machines or CI agents.
 
 ---
 
@@ -81,8 +85,71 @@ Balance fidelity/isolation against startup cost: share the container (fast) and 
 
 ---
 
-## Common gotchas
+## A complete xUnit fixture with PostgreSQL and Respawn
 
+```csharp
+// packages: Testcontainers.PostgreSql, Respawn, Npgsql.EntityFrameworkCore.PostgreSQL
+public sealed class PostgresFixture : IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _pg = new PostgreSqlBuilder()
+        .WithImage("postgres:17-alpine")                 // pin the version you run in production
+        .Build();
+    private Respawner _respawner = null!;
+    public string ConnectionString => _pg.GetConnectionString();
+
+    public async ValueTask InitializeAsync()             // xUnit v3 signature (Task in v2)
+    {
+        await _pg.StartAsync();
+        await using var db = CreateDb();
+        await db.Database.MigrateAsync();                // real migrations, real schema
+        await using var conn = new NpgsqlConnection(ConnectionString);
+        await conn.OpenAsync();
+        _respawner = await Respawner.CreateAsync(conn, new() { DbAdapter = DbAdapter.Postgres });
+    }
+
+    public ShopDbContext CreateDb() =>
+        new(new DbContextOptionsBuilder<ShopDbContext>().UseNpgsql(ConnectionString).Options);
+
+    public async Task ResetAsync()                       // fast data wipe between tests (keeps the schema)
+    {
+        await using var conn = new NpgsqlConnection(ConnectionString);
+        await conn.OpenAsync();
+        await _respawner.ResetAsync(conn);
+    }
+
+    public ValueTask DisposeAsync() => _pg.DisposeAsync();
+}
+
+[CollectionDefinition("db")] public sealed class DbCollection : ICollectionFixture<PostgresFixture>;
+
+[Collection("db")]
+public sealed class OrderRepositoryTests(PostgresFixture fx) : IAsyncLifetime
+{
+    public ValueTask InitializeAsync() => new(fx.ResetAsync());
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task Saves_and_loads_an_order()
+    {
+        await using var db = fx.CreateDb();
+        db.Orders.Add(new OrderBuilder().Build());
+        await db.SaveChangesAsync();
+        Assert.Equal(1, await fx.CreateDb().Orders.CountAsync());
+    }
+}
+```
+
+## With `WebApplicationFactory`
+
+Point the app at the container by overriding configuration (or the `DbContext` registration) in `WithWebHostBuilder`/`ConfigureTestServices`. Then every API integration test runs against real PostgreSQL ([05-IntegrationTesting.md](05-IntegrationTesting.md)).
+
+## How cleanup works
+
+Testcontainers starts a small **Ryuk** sidecar container that removes test containers even if the test process crashes. Keep it enabled in CI; disabling it leaks containers on build agents.
+
+---
+
+## Common bugs
 ### No Docker available
 
 Testcontainers requires Docker. On machines/CI without it, the tests can't run — categorize them so they're skipped where Docker is absent, and ensure CI has Docker enabled.
@@ -102,6 +169,17 @@ Using `:latest` makes tests non-reproducible (the image changes under you). Pin 
 ### Treating container tests like unit tests in the pyramid
 
 They're slow integration tests — don't run hundreds of them on every keystroke. Keep the fast unit-test layer broad and the container-backed layer focused ([07-TestStrategy.md](07-TestStrategy.md)).
+
+---
+
+## Performance notes
+
+Starting a database container takes seconds, so **start once per collection** (fixture) and reset the data between tests (Respawn, transactions, or unique data per test), not a new container per test. Pre-pull images in CI, use slim/alpine images, and run container-based tests in a separate, parallel CI stage.
+
+## When to use / when to avoid
+
+- **Use** it for repository and data-access tests, API integration tests, and broker or cache integration, where engine behavior matters.
+- **Avoid** it for pure logic (unit tests are faster), and where Docker isn't available in CI (then use a provisioned test database or a cloud emulator).
 
 ---
 

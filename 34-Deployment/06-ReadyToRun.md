@@ -1,6 +1,6 @@
 # ReadyToRun
 
-## Faster startup without AOT's restrictions
+## What it is
 
 **ReadyToRun (R2R)** precompiles your app's IL to **native code ahead of time** and ships it **alongside the IL** — so startup does far less JIT work, while the runtime keeps full JIT/reflection/dynamic capabilities. It's the **middle ground** between pure IL (small, but JIT-warms-up at startup — [Ch12 §02](../12-Runtime/02-JIT.md)) and Native AOT (fastest startup, but heavy restrictions — [04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)). R2R buys **faster startup with no compatibility cost**, making it the safe choice when you want quicker boot but can't (or won't) meet AOT's constraints — including reflection-heavy apps and UI frameworks ([Ch29 §07](../29-Desktop/07-Packaging.md)).
 
@@ -13,6 +13,10 @@ dotnet publish -c Release -r linux-x64 -p:PublishReadyToRun=true
   <PublishReadyToRun>true</PublishReadyToRun>
 </PropertyGroup>
 ```
+
+## Why it exists
+
+JIT compilation at startup costs real time: every method runs through the JIT the first time it's called. For apps where startup matters (CLI tools, desktop apps, serverless, frequently scaled containers), that cost is visible to users. Native AOT removes it but restricts reflection and dynamic code. **ReadyToRun** is the compromise: precompiled native code ships *alongside* the IL, so startup skips most JIT work while the app keeps full JIT and reflection capabilities.
 
 ---
 
@@ -67,8 +71,32 @@ It's commonly used with **framework-dependent** (container base image with the r
 
 ---
 
-## Common gotchas
+## Options and variants
 
+```xml
+<PropertyGroup>
+  <RuntimeIdentifier>linux-x64</RuntimeIdentifier>          <!-- R2R code is RID-specific -->
+  <PublishReadyToRun>true</PublishReadyToRun>
+  <PublishReadyToRunComposite>true</PublishReadyToRunComposite>   <!-- optional: one composite image incl. the framework (self-contained) -->
+  <PublishReadyToRunEmitSymbols>true</PublishReadyToRunEmitSymbols> <!-- symbols for profiling R2R code -->
+</PropertyGroup>
+```
+
+- **Composite R2R** compiles your app *and* the framework together (self-contained deployments), which enables cross-assembly inlining and improves startup further, at the cost of size.
+- **Partial R2R**: you can exclude assemblies, or (advanced) use profile-guided lists so that only startup-relevant methods are precompiled, keeping the size growth small.
+- **The framework itself is shipped R2R-compiled**, so even plain IL apps start faster than they would with a fully JIT-compiled BCL.
+
+## How it interacts with tiered compilation and PGO
+
+R2R code is treated like **tier-0 code**: good enough to start fast, but not fully optimized, because it's compiled without knowledge of the exact CPU and without runtime profile data. Hot methods get **re-JIT-compiled at tier 1** with Dynamic PGO. Startup is therefore fast **and** steady-state throughput stays JIT-quality, which is the main advantage over AOT for long-running servers ([12-Runtime/02-JIT.md](../12-Runtime/02-JIT.md)). In .NET 11 R2R code targets the **x86-64-v3** instruction set on Windows/Linux x64 by default, while the JIT baseline is x86-64-v2 ([11-ModernFeatures/10-DotNet11.md](../11-ModernFeatures/10-DotNet11.md)).
+
+## Measuring the win
+
+Compare cold-start time with and without R2R on the target hardware, in Release, from process start to the first request served. Typical gains are tens of percent of startup time for medium apps. Also check **JITStats** in PerfView or `dotnet-counters` (`methods-jitted-count`) to see how many methods are still JIT-compiled at startup ([32-Performance](../32-Performance/README.md)).
+
+---
+
+## Common bugs
 ### Expecting AOT-level startup/size
 
 R2R speeds startup but isn't as fast as AOT (the JIT still runs for non-precompiled/hot methods), and the artifact is **larger** (IL + native), not smaller. For the absolute smallest/fastest, AOT — if you can meet its constraints.
@@ -88,6 +116,12 @@ If your app meets AOT's constraints and wants the smallest/fastest result, AOT i
 ### Ignoring the size increase
 
 R2R artifacts are larger. In size-sensitive scenarios (tiny containers), weigh the startup gain against the size; AOT or plain IL may suit better.
+
+---
+
+## Performance notes
+
+Expect assemblies roughly 2–3× larger, and slightly lower code quality until tier-1 re-JIT, which is negligible for long-running apps. R2R and trimming combine well. R2R and Native AOT are mutually exclusive choices for the same app.
 
 ---
 

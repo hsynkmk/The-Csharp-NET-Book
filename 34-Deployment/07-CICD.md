@@ -1,6 +1,6 @@
 # CI/CD
 
-## Automating build → test → ship
+## What it is
 
 **CI/CD** automates the path from a commit to a deployed app. **Continuous Integration (CI)** builds and tests every change so problems surface immediately; **Continuous Delivery/Deployment (CD)** takes a passing build and packages/ships it (to a registry, then to an environment). For .NET, the pipeline is a sequence of `dotnet` commands plus container build/push and a deploy step — expressed in **GitHub Actions**, **Azure Pipelines**, GitLab CI, etc. The shape is the same everywhere: **restore → build → test → publish/containerize → push → deploy**, with quality gates that stop a bad change before it ships.
 
@@ -19,6 +19,10 @@ jobs:
       - run: dotnet build -c Release --no-restore
       - run: dotnet test -c Release --no-build --logger trx --collect:"XPlat Code Coverage"
 ```
+
+## Why it exists
+
+Manual builds and deployments are slow, inconsistent and risky: someone forgets a step, deploys from a dirty working copy, or skips the tests. **CI/CD** automates the path from commit to production. Every change is built, tested and scanned the same way, and deployments become frequent, small and reversible, which is the strongest predictor of both delivery speed and stability.
 
 ---
 
@@ -93,8 +97,54 @@ The safer strategies (blue/green, canary) rely on good **observability** to deci
 
 ---
 
-## Common gotchas
+## A complete GitHub Actions pipeline
 
+```yaml
+name: ci
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read, id-token: write }          # id-token for OIDC to the cloud: no stored secrets
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json, cache: true, cache-dependency-path: '**/packages.lock.json' }
+      - run: dotnet restore --locked-mode                 # fail if dependencies drift from the lock file
+      - run: dotnet build -c Release --no-restore -p:ContinuousIntegrationBuild=true
+      - run: dotnet test -c Release --no-build --collect:"XPlat Code Coverage" --logger trx
+      - run: dotnet list package --vulnerable --include-transitive   # or rely on NuGetAudit warnings-as-errors
+      - run: dotnet publish src/Shop.Api -c Release /t:PublishContainer -p:ContainerImageTag=${{ github.sha }}
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    environment: production                               # required reviewers / protection rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: azure/login@v2                              # federated (OIDC) login: no client secret stored
+        with: { client-id: '${{ vars.AZURE_CLIENT_ID }}', tenant-id: '${{ vars.AZURE_TENANT_ID }}', subscription-id: '${{ vars.AZURE_SUBSCRIPTION_ID }}' }
+      - run: az containerapp update -n shop-api -g shop --image myregistry.azurecr.io/shop-api:${{ github.sha }}
+```
+
+Equivalent steps exist in Azure Pipelines and GitLab CI. The principles are what matter:
+- **build once, deploy the same artifact everywhere**,
+- **pin the SDK** with `global.json`,
+- **lock dependencies**,
+- **test before publishing**,
+- **use OIDC federation instead of stored cloud credentials**.
+
+## Supply-chain hygiene
+
+- **Deterministic, traceable builds**: `ContinuousIntegrationBuild=true`, plus **SourceLink** (on by default for SDK projects on GitHub/Azure DevOps), so binaries map to exact commits.
+- **SBOM** generation (for example the `Microsoft.Sbom` tool or `dotnet publish` integrations) records what shipped.
+- **NuGet**: package source mapping, lock files, `NuGetAudit`, and (.NET 11 SDK) a minimum package age ([30-BuildTooling/03-NuGet.md](../30-BuildTooling/03-NuGet.md)).
+- **Sign** packages and binaries, scan container images, and pin actions to versions or SHAs.
+
+---
+
+## Common bugs
 ### `latest` image tags
 
 Deploying `:latest` makes releases non-reproducible and breaks rollback. Tag with the **commit SHA / semantic version** and deploy that specific tag ([05-Helm.md](05-Helm.md)).
@@ -114,6 +164,17 @@ A pipeline that builds and ships without failing on test/security issues defeats
 ### Slow pipelines from no caching
 
 Re-restoring NuGet and rebuilding everything each run is slow. Cache packages/build outputs and use `--no-restore`/`--no-build` between stages.
+
+---
+
+## Performance notes
+
+Cache NuGet packages (keyed on lock files) and Docker layers. Split slow integration tests (Testcontainers, Aspire) into a parallel job. Run the fast unit suite first and fail early. A 10-minute pipeline gets run; a 60-minute pipeline gets bypassed.
+
+## When to use / when to avoid
+
+- **Use** CI on every pull request and CD with automated promotion (dev → staging → production) behind approvals for production, with blue/green or canary releases where risk is high.
+- **Avoid** deploying from developer machines, sharing long-lived cloud secrets with CI, and pipelines that rebuild per environment (build once, promote the artifact).
 
 ---
 

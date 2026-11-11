@@ -1,6 +1,6 @@
 # Antiforgery (CSRF Protection)
 
-## Stopping cross-site request forgery
+## What it is
 
 **CSRF** (Cross-Site Request Forgery) tricks a logged-in user's browser into making an unwanted authenticated request to your app. Because browsers **automatically attach cookies** to requests for your origin, a malicious site can cause the user's browser to submit a state-changing request (transfer money, change email) using the victim's existing session — without the attacker ever seeing the credentials. **Antiforgery tokens** defend against this and are built into ASP.NET Core.
 
@@ -11,6 +11,10 @@ Browser attaches bank.com's auth cookie automatically → request looks authenti
 ```
 
 CSRF specifically affects **cookie-based** auth ([05-Cookies.md](05-Cookies.md)), because cookies are auto-sent cross-site. **Token (JWT bearer) auth is not vulnerable** — the `Authorization` header isn't auto-attached by the browser.
+
+## Why it exists
+
+With cookie authentication, the browser attaches the auth cookie to **every** request to your site, including requests triggered by a malicious page on another site. **Cross-Site Request Forgery (CSRF)** abuses this to make the victim's browser perform actions they never intended (transfer money, change an email address). Antiforgery tokens prove that a state-changing request came from your own page, and SameSite cookies add a browser-level defense.
 
 ---
 
@@ -83,8 +87,45 @@ The rule: **cookie auth → need CSRF protection; token auth → don't.** Choose
 
 ---
 
-## Common gotchas
+## Minimal APIs and Blazor (.NET 8+)
 
+```csharp
+builder.Services.AddAntiforgery();
+var app = builder.Build();
+app.UseAntiforgery();                                     // after UseAuthentication/UseAuthorization
+
+// Endpoints that bind form data ([FromForm], IFormFile) are validated AUTOMATICALLY
+app.MapPost("/profile", ([FromForm] ProfileForm form) => Results.Ok());
+
+// Opt out explicitly only for endpoints that don't use cookie auth (e.g. webhooks with signatures)
+app.MapPost("/webhooks/payments", HandleWebhook).DisableAntiforgery();
+```
+
+Blazor forms (`EditForm`, or `<AntiforgeryToken />` inside plain forms) include the token automatically in .NET 8+ server-rendered Blazor.
+
+## SPAs calling cookie-authenticated APIs
+
+For JavaScript clients, issue the token in a readable cookie and require it back in a header:
+
+```csharp
+app.MapGet("/antiforgery/token", (IAntiforgery af, HttpContext ctx) =>
+{
+    var tokens = af.GetAndStoreTokens(ctx);
+    ctx.Response.Cookies.Append("XSRF-TOKEN", tokens.RequestToken!, new CookieOptions { HttpOnly = false, Secure = true, SameSite = SameSiteMode.Strict });
+    return Results.NoContent();
+});
+builder.Services.AddAntiforgery(o => o.HeaderName = "X-XSRF-TOKEN");   // client sends the cookie value in this header
+```
+
+An attacker's site can't read your cookie (same-origin policy), so it can't produce the header. Angular's `HttpClient` follows this convention automatically.
+
+## When you don't need antiforgery
+
+APIs authenticated with **bearer tokens in the `Authorization` header** aren't vulnerable to classic CSRF, because browsers don't attach those headers automatically. That's one reason token-based APIs and cookie-based web apps have different defenses. Mixed apps must protect the cookie-authenticated endpoints.
+
+---
+
+## Common bugs
 ### Disabling antiforgery in Razor Pages
 
 It's on by default for a reason. Disabling it (or stripping the `<form>` tag helper's token) opens CSRF holes. Keep it enabled.
@@ -108,6 +149,17 @@ CSRF (forged cross-site requests) and XSS (injecting scripts) are different atta
 ### `SameSite=Strict` breaking legitimate flows
 
 `Strict` blocks the cookie even on legitimate cross-site navigation to your app (e.g., following an emailed link logs them out). `Lax` is usually the right balance.
+
+---
+
+## Performance notes
+
+Token generation and validation are cheap (Data Protection operations). The middleware only validates on unsafe methods (POST, PUT, PATCH, DELETE) for endpoints that require it.
+
+## When to use / when to avoid
+
+- **Use** antiforgery for every state-changing endpoint reachable with cookie authentication: forms, Razor Pages, MVC, Blazor, and BFF-style APIs.
+- **Avoid** it on bearer-token APIs and on signature-verified webhooks (disable it explicitly there), and never treat SameSite alone as a complete defense, because older browsers and subdomain scenarios differ.
 
 ---
 
