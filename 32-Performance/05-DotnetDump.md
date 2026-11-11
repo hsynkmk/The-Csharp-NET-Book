@@ -60,6 +60,28 @@ For crashes, a dump captured at the fault (or a post-mortem core dump) shows the
 
 ---
 
+## `dotnet-gcdump`: the lightweight heap snapshot
+
+`dotnet-gcdump` captures **only the managed object graph**: types, counts, sizes and references. It doesn't capture full process memory, native memory or thread stacks:
+
+```bash
+dotnet tool install -g dotnet-gcdump
+dotnet-gcdump collect -p <pid>            # writes a .gcdump (typically MBs, not GBs)
+dotnet-gcdump report  app.gcdump          # quick top-types summary in the terminal
+```
+
+Open the `.gcdump` in Visual Studio or PerfView to browse object counts, sizes and **retention paths** (what keeps objects alive). Take two snapshots some minutes apart and **diff** them to see which types are growing. That's the standard managed-leak workflow ([09-MemoryPerformance/13-MemoryLeaks.md](../09-MemoryPerformance/13-MemoryLeaks.md)).
+
+| | `dotnet-gcdump` | `dotnet-dump` |
+|---|---|---|
+| Contents | managed heap graph only | full process memory (heap, native, stacks, modules) |
+| Size | small | can be gigabytes |
+| How it captures | triggers a **full blocking GC** while walking the heap (a pause proportional to heap size) | suspends the process while writing |
+| Analysis | VS / PerfView heap views, diffing | SOS commands (`dumpheap`, `gcroot`, `clrstack`, `clrthreads`) |
+| Best for | "what's growing on the managed heap?" | leaks plus hangs, crashes, deadlocks, native memory |
+
+---
+
 ## When to use a dump vs a trace
 
 | Question | Tool |

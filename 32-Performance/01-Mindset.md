@@ -27,7 +27,7 @@ A disciplined performance workflow:
 
 1. **Define the goal** — what metric matters? Latency (p50/p95/p99), throughput (req/s), memory footprint, startup time, allocation rate? Optimize for the *right* metric (p99 latency ≠ average).
 2. **Establish a baseline** — measure current performance under **realistic** conditions/data. You can't tell if you improved without a before number.
-3. **Profile to find the bottleneck** — use the right tool ([01-Mindset.md](01-Mindset.md) → tool selection below) to locate where time/memory actually goes.
+3. **Profile to find the bottleneck**: use the right tool (see *Choosing the right tool* below) to locate where time and memory actually go.
 4. **Form a hypothesis and change *one* thing** — targeted at the proven bottleneck.
 5. **Measure again** — confirm the change helped (and didn't regress elsewhere). Keep it only if it did.
 6. **Repeat or stop** — when you've hit the goal, **stop** (further optimization adds complexity for diminishing returns).
@@ -49,6 +49,37 @@ Different problems need different tools (detailed in the rest of the chapter):
 | Deep CLR/ETW analysis (Windows) | **PerfView** ([06](06-PerfView.md)) |
 
 Match the tool to the question: a **microbenchmark** for "which implementation is faster," **live counters** for "what's my running app doing," a **trace** for "where's the CPU going," a **dump** for "why is memory growing."
+
+---
+
+## A practical profiling workflow
+
+Applied to a real performance problem, the loop looks like this:
+
+1. **Reproduce** the problem with a representative workload, such as a load test or a replayed traffic sample.
+2. **Triage with `dotnet-counters`** ([03](03-DotnetCounters.md)). Is it CPU-bound? GC-heavy (`time-in-gc`, `alloc-rate`)? Thread-pool starvation (`threadpool-queue-length` climbing)? An exception storm (`exception-count`)?
+3. **CPU-bound**: take a CPU trace with `dotnet-trace`, PerfView or the VS profiler. Read the hot stacks and optimize the actual hot path.
+4. **Allocation- or GC-heavy**: use an allocation profiler (VS .NET Object Allocation, dotMemory, or PerfView *GC Heap Alloc Stacks*). Reduce allocations with pooling, `Span<T>`, structs, and by avoiding LINQ and closures in hot loops.
+5. **Memory keeps growing**: take two heap snapshots over time (`dotnet-gcdump` or `dotnet-dump`), diff them, and follow `gcroot` to the leak ([05](05-DotnetDump.md)).
+6. **Verify the fix** for a specific method with a BenchmarkDotNet micro-benchmark ([02](02-BenchmarkDotNet.md)).
+7. **Re-measure the whole app**. A local win can be globally irrelevant.
+
+---
+
+## Reading allocation data
+
+The allocation culprits profilers reveal most often:
+
+| Culprit | Typical fix |
+|---|---|
+| **Boxing**: value types passed as `object` or through non-generic interfaces | generics, `IEquatable<T>`, avoid `object` APIs ([03-TypeSystem/07-BoxingUnboxing.md](../03-TypeSystem/07-BoxingUnboxing.md)) |
+| **LINQ in hot paths**: iterators, closures, delegates | plain loops, or cached delegates |
+| **String concatenation in loops** | `StringBuilder`, `string.Create`, interpolated string handlers |
+| **Async state machines** that complete asynchronously | `ValueTask` for hot, often-synchronous paths ([08-Concurrency/04-ValueTask.md](../08-Concurrency/04-ValueTask.md)) |
+| **Large temporary arrays** (≥ 85,000 bytes go to the LOH) | `ArrayPool<T>.Shared` ([09-MemoryPerformance/07-ArrayPool.md](../09-MemoryPerformance/07-ArrayPool.md)) |
+| **Small temporary buffers** | `stackalloc` + `Span<T>` |
+
+The full toolbox is `Span<T>`/`Memory<T>`, `ArrayPool<T>`, `stackalloc`, `struct`/`readonly struct`, source generators (no reflection), and caching. See [Chapter 09](../09-MemoryPerformance/README.md) and [10-CommonWins.md](10-CommonWins.md).
 
 ---
 
@@ -91,6 +122,14 @@ Tuning average latency when p99 is the SLA, or CPU when allocations are the prob
 ### Unrealistic test conditions
 
 Profiling Debug builds, tiny data, or a fast dev box gives misleading results. Measure Release, realistic data, production-like environment, warm state.
+
+### Observer effect
+
+Heavy profilers, especially instrumenting or tracing modes, slow the program and can distort *relative* timings. Prefer low-overhead sampling (`dotnet-counters`, `dotnet-trace` CPU sampling) in production, and keep heavy instrumentation for development.
+
+### Watching averages instead of tails
+
+High average throughput can hide long GC pauses or lock waits that wreck p99 latency. For services, watch `time-in-gc`, pause durations, and latency **percentiles**, not just means.
 
 ### Never stopping
 
