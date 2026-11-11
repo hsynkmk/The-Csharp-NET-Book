@@ -1,139 +1,257 @@
-# Publish Modes
+# Publish Profiles & Deployment Modes
 
-## How your app gets packaged
+## What it is
 
-`dotnet publish` produces the deployable output of your app — but *how* it's packaged has several dimensions that trade off **size, startup time, runtime requirements, and compatibility**. The core decisions: **framework-dependent vs self-contained** (does the target have .NET?), **single-file or not** (one exe vs a folder), **trimmed or not** (remove unused code?), and **AOT or not** (compile to native?). Choosing well depends on your deployment target (a container with a known runtime vs an arbitrary machine), startup/size constraints, and whether your code is trim/AOT-compatible.
+`dotnet publish` produces a deployable artifact. The mode determines size, startup speed, whether the .NET runtime must be installed, and whether the output is portable or platform-specific.
 
 ```bash
-dotnet publish -c Release                                   # framework-dependent (default)
-dotnet publish -c Release -r linux-x64 --self-contained     # bundles the runtime
-dotnet publish -c Release -r linux-x64 -p:PublishSingleFile=true
-dotnet publish -c Release -r linux-x64 -p:PublishTrimmed=true
-dotnet publish -c Release -r linux-x64 -p:PublishAot=true    # native AOT
+dotnet publish -c Release -r linux-x64 --self-contained
+```
+
+The main axes:
+1. **Framework-dependent** vs **Self-contained** — is the runtime bundled?
+2. **Portable** vs **RID-specific** — one build for all, or per-platform?
+3. **Single-file**, **Trimmed**, **ReadyToRun**, **AOT** — optimizations layered on top.
+
+---
+
+## Framework-dependent deployment (FDD)
+
+```bash
+dotnet publish -c Release
+```
+
+The output contains **only your app's DLLs** — the .NET runtime must be installed on the target machine.
+
+```xml
+<SelfContained>false</SelfContained>   <!-- default -->
+```
+
+| Pros | Cons |
+|---|---|
+| Tiny output (just your code) | Requires matching .NET runtime installed |
+| Shared runtime across apps (less disk) | Version mismatches possible |
+| Portable (with `--no-self-contained`, runs on any RID with the runtime) | Slower first-run if runtime not cached |
+
+Use for: server environments where you control the installed runtime (Docker base images with .NET, dev machines).
+
+---
+
+## Self-contained deployment (SCD)
+
+```bash
+dotnet publish -c Release -r win-x64 --self-contained
+```
+
+Bundles the **.NET runtime + your app** into the output. The target needs nothing pre-installed.
+
+```xml
+<SelfContained>true</SelfContained>
+<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+```
+
+| Pros | Cons |
+|---|---|
+| No runtime install needed | Large output (~70 MB+ before trimming) |
+| Version-locked (your exact runtime) | Per-RID build; not portable |
+| Predictable | Bigger; each app carries its own runtime |
+
+Use for: distributing to machines you don't control, kiosks, locked-down environments.
+
+---
+
+## Runtime Identifiers (RID)
+
+A RID targets a specific OS + architecture:
+
+```
+win-x64    win-arm64    win-x86
+linux-x64  linux-arm64  linux-musl-x64 (Alpine)
+osx-x64    osx-arm64    (Apple Silicon)
+```
+
+Self-contained, single-file, R2R, and AOT all require a RID (`-r`). Framework-dependent can be portable (no RID).
+
+```xml
+<RuntimeIdentifiers>win-x64;linux-x64;osx-arm64</RuntimeIdentifiers>   <!-- multi -->
 ```
 
 ---
 
-## Framework-dependent vs self-contained
-
-The first decision: does the **.NET runtime** exist on the target?
-
-| | Framework-dependent (FDD) | Self-contained (SCD) |
-|---|---|---|
-| Runtime | **required** on the target | **bundled** in the output |
-| Size | small (just your app) | large (app + runtime, ~70MB+) |
-| Updates | runtime patched by the host/OS | you ship runtime updates |
-| Portability | needs matching .NET installed | runs anywhere for that RID |
-| RID needed | no (portable) | yes (`-r linux-x64`, etc.) |
-
-- **Framework-dependent** is smaller and lets the host patch the runtime independently — ideal when you **control the environment** (a base image with the .NET runtime, a server with .NET installed).
-- **Self-contained** bundles the runtime so the app runs on a machine **without .NET** (or pins an exact runtime version) — at the cost of size, and you're responsible for shipping runtime security updates.
-
-For containers, FDD on a .NET runtime base image is common (small layers, runtime managed by the base image). For "xcopy to any machine," SCD avoids the "install .NET first" problem.
-
----
-
-## Runtime Identifier (RID)
-
-Self-contained, single-file, trimming, and AOT all require a **RID** — the target platform (`linux-x64`, `win-x64`, `linux-arm64`, `osx-arm64`, …). It tells the publisher which runtime to bundle and which native bits to produce. Framework-dependent **portable** builds don't need a RID (the installed runtime handles the platform). Match the RID to where the app runs (e.g., `linux-arm64` for ARM containers/cloud).
-
----
-
-## Single-file publish
-
-`PublishSingleFile=true` packs the app (and, if self-contained, the runtime) into **one executable** — easier to distribute and copy:
+## Single-file
 
 ```bash
-dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true
+dotnet publish -c Release -r win-x64 -p:PublishSingleFile=true --self-contained
 ```
 
-It's a packaging convenience (at runtime, parts may be extracted/loaded from the bundle). It pairs naturally with self-contained for "one file you can hand someone." Note some native libraries may still sit alongside, and certain assembly-loading patterns behave differently — test the single-file output.
+```xml
+<PublishSingleFile>true</PublishSingleFile>
+```
+
+Packs everything into **one executable**. At runtime, it extracts (or memory-maps) the bundled assemblies. Simplifies distribution (one file to copy).
+
+```xml
+<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+<EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>   <!-- compress, smaller, slightly slower start -->
+```
+
+Single-file is packaging, not AOT — the runtime/JIT is still present inside the bundle.
 
 ---
 
-## Trimming
-
-`PublishTrimmed=true` runs the **IL trimmer**, which removes assemblies/types/members your app doesn't use, shrinking self-contained output significantly ([07-Trimming.md](../16-InteropAOT/05-Trimming.md)):
+## ReadyToRun (R2R)
 
 ```bash
-dotnet publish -c Release -r linux-x64 --self-contained -p:PublishTrimmed=true
+dotnet publish -c Release -r win-x64 -p:PublishReadyToRun=true
 ```
 
-The catch: the trimmer analyzes static references, so code reached only via **reflection** (serialization, DI by name, plugins) can be trimmed away, causing runtime `MissingMethod`/type-load failures. The compiler emits **trim warnings** for unsafe patterns; you annotate (`[DynamicallyAccessedMembers]`, `[DynamicDependency]`) or avoid reflection to make code "trim-safe." Trimming is most valuable (and safest) for **AOT** and minimal-container scenarios where size matters and the code is trim-compatible.
+```xml
+<PublishReadyToRun>true</PublishReadyToRun>
+```
+
+R2R **pre-compiles IL to native code** at publish time (AOT compilation), but keeps the IL and JIT too. At startup, methods run from precompiled native code (no JIT warmup); the JIT can still re-optimize hot paths later (and combine with Dynamic PGO).
+
+| Pros | Cons |
+|---|---|
+| Faster startup (no cold JIT) | Larger output (native + IL) |
+| Keeps JIT for peak optimization | Per-RID build |
+| Good middle ground | Not as small/fast-start as AOT |
+
+Use for: long-running server apps where you want faster startup but also peak steady-state throughput (JIT + PGO).
 
 ---
 
 ## Native AOT
 
-`PublishAot=true` compiles your app **ahead-of-time to native code** ([06-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)) — no JIT, no IL at runtime:
+```bash
+dotnet publish -c Release -r linux-x64   # with <PublishAot>true</PublishAot>
+```
+
+Full native compilation — no JIT, no IL, smallest fastest-start self-contained binary. See [04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md) for the full treatment and limitations.
+
+| Pros | Cons |
+|---|---|
+| Fastest startup (~ms) | No reflection-heavy code / runtime codegen |
+| Smallest self-contained | Mandatory trimming |
+| Lowest memory | Per-RID; slower publish |
+| No runtime install | May lose steady-state throughput vs JIT+PGO |
+
+---
+
+## Comparison table
+
+| Mode | Runtime needed | Size (typical web API) | Startup | Steady-state | Reflection |
+|---|---|---|---|---|---|
+| Framework-dependent | Yes | ~hundreds KB | medium | full (JIT+PGO) | full |
+| Self-contained | No | ~70 MB | medium | full | full |
+| SC + trimmed | No | ~25 MB | medium | full | limited |
+| Single-file | No (SC) | ~70 MB (1 file) | medium | full | full |
+| ReadyToRun | depends | larger | fast | full (JIT+PGO) | full |
+| **Native AOT** | No | **~10-15 MB** | **fastest** | good (no PGO) | **limited** |
+
+---
+
+## Choosing per scenario
+
+| Scenario | Recommended mode |
+|---|---|
+| Server you control (Docker w/ .NET base image) | Framework-dependent |
+| Distribute to user machines | Self-contained + single-file + trimmed |
+| CLI tool | Native AOT (fast start, single binary) |
+| Serverless / Lambda (cold-start sensitive) | Native AOT |
+| Long-running high-throughput server | Framework-dependent + ReadyToRun (JIT+PGO at steady state) |
+| Container microservice (fast scale-up) | Native AOT or trimmed SC |
+| Plugin host / reflection-heavy app | Framework-dependent (avoid trimming/AOT) |
+| Desktop UI (WPF/WinForms) | Self-contained + ReadyToRun (AOT isn't supported) |
+
+The same decision as a quick flowchart:
+
+```
+Target already has the .NET runtime (base image / managed host)?   → framework-dependent
+Target may lack .NET, or you must pin an exact runtime version?    → self-contained (+ single-file)
+Smallest size & fastest startup, and the code is AOT-safe?          → Native AOT (console/server)
+Faster startup, but you need reflection / JIT / desktop UI?         → ReadyToRun
+```
+
+The modes compose: self-contained + trimmed + single-file, or framework-dependent + ReadyToRun. Native AOT already implies self-contained + trimmed. For containers, see [02-Docker.md](02-Docker.md) and [03-ChiseledImages.md](03-ChiseledImages.md).
+
+---
+
+## Publish profiles (`.pubxml`)
+
+For repeatable publishing, define a profile under `Properties/PublishProfiles/`:
+
+```xml
+<!-- Properties/PublishProfiles/Production.pubxml -->
+<Project>
+  <PropertyGroup>
+    <PublishProtocol>FileSystem</PublishProtocol>
+    <Configuration>Release</Configuration>
+    <RuntimeIdentifier>linux-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>true</PublishTrimmed>
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+</Project>
+```
 
 ```bash
-dotnet publish -c Release -r linux-x64 -p:PublishAot=true   # implies self-contained + trimming
+dotnet publish -p:PublishProfile=Production
 ```
 
-- **Pros**: **fast startup** (no JIT warmup — [Ch01 §02](../12-Runtime/02-JIT.md)), **low memory**, small self-contained native binary, no runtime needed — great for CLI tools, serverless/functions, and high-density microservices.
-- **Cons**: heavy **restrictions** — no runtime code generation (`Reflection.Emit`, dynamic), limited reflection (requires trim/AOT-safe code), no plugin loading, longer build, and **not supported for many UI frameworks** (WPF/WinUI — [Ch16 §07](../29-Desktop/07-Packaging.md)). AOT implies trimming, so it inherits trim constraints.
-
-AOT is the most aggressive mode — best for compatible console/server workloads where startup/memory/size matter; not a drop-in for reflection-heavy apps.
+Profiles keep deployment settings out of the main `.csproj` and let you maintain multiple targets (dev, staging, prod).
 
 ---
 
-## ReadyToRun (the middle ground)
+## Common bugs
 
-`PublishReadyToRun=true` precompiles IL to native **alongside** the IL ([08-ReadyToRun.md](06-ReadyToRun.md)) — improving **startup** (less JIT work) **without** AOT's restrictions:
+### Forgetting `-r` for self-contained
 
-```bash
-dotnet publish -c Release -r linux-x64 -p:PublishReadyToRun=true
-```
+Self-contained/single-file/R2R/AOT all need a RID. Without it you get a framework-dependent build or an error.
 
-R2R keeps full runtime/reflection/JIT capabilities (the JIT can still re-optimize hot paths), so it's a **safe startup optimization** for apps that can't go AOT (including UI apps). Larger output than IL-only, but no compatibility cost. It's the pragmatic choice when you want faster startup without rewriting for AOT.
+### Trimming breaks reflection at runtime
 
----
+Covered in [05-Trimming.md](../16-InteropAOT/05-Trimming.md). Test the trimmed output, not just the debug build.
 
-## Choosing a mode
+### Native libraries not bundled in single-file
 
-```
-Target has .NET runtime (controlled env / base image)?  → framework-dependent
-Target may lack .NET / want exact version?              → self-contained (+ single-file)
-Need smallest size & fastest startup, code is AOT-safe? → Native AOT (console/server)
-Want faster startup but need reflection/JIT/UI?         → ReadyToRun
-Container: small image + managed runtime?               → FDD on a runtime base image ([02-Docker.md])
-```
+By default some native libs extract separately. Set `IncludeNativeLibrariesForSelfExtract` if you need a truly single file.
 
-These compose: e.g., self-contained + trimmed + single-file, or AOT (which implies self-contained + trimmed). Pick based on environment, constraints, and compatibility.
+### Wrong RID for the target
 
----
+Publishing `win-x64` and deploying to ARM (or musl/Alpine Linux) fails. Match the RID to the actual target (`linux-musl-x64` for Alpine).
 
-## Common gotchas
+### Self-contained when the runtime is already there
 
-### Self-contained when the runtime is available
-
-Shipping the whole runtime to a target that already has .NET bloats size needlessly. Use framework-dependent in controlled environments (base images, managed hosts).
-
-### Trimming/AOT breaking reflection
-
-The trimmer/AOT removes code not statically referenced — reflection-based serialization/DI/plugins can fail at runtime. Heed **trim warnings**, annotate (`[DynamicallyAccessedMembers]`/`[DynamicDependency]`), or use source-generated alternatives (e.g., System.Text.Json source gen). Always test trimmed/AOT output.
-
-### Forgetting the RID
-
-Self-contained/single-file/trim/AOT need a RID (`-r linux-x64`). Omitting it (when required) fails or produces the wrong target. Match the RID to the deployment platform.
-
-### Expecting AOT for UI/reflection-heavy apps
-
-Native AOT generally **doesn't support** WPF/WinUI and reflection-heavy frameworks. Use **ReadyToRun** for startup gains there instead ([Ch16 §07](../29-Desktop/07-Packaging.md)).
+Shipping the whole runtime (~70 MB) to a host or base image that already has .NET bloats images and deployments. It also makes **you** responsible for shipping runtime security patches, because the host's patched runtime is no longer used. Prefer framework-dependent in controlled environments.
 
 ### Not testing the published artifact
 
-Behavior can differ between a `dotnet run` debug session and a trimmed/single-file/AOT Release artifact. Test the **actual published output** in a representative environment.
+`dotnet run` executes an untrimmed, JIT-compiled, multi-file Debug build. Trimming failures, single-file path differences (`Assembly.Location` returns an empty string in single-file apps; use `AppContext.BaseDirectory`), and AOT limitations only show up in the **published** output. Smoke-test the real artifact in CI.
+
+### Assuming AOT is always faster
+
+AOT wins startup but may lose steady-state throughput to JIT+PGO. Benchmark for your workload.
+
+---
+
+## Performance notes
+
+- **Startup ranking** (fastest→slowest): AOT < R2R < single-file/SC ≈ FDD.
+- **Steady-state throughput**: JIT + Dynamic PGO (FDD/SC/R2R) ≥ AOT for long-running servers.
+- **Size ranking** (smallest→largest self-contained): AOT < trimmed SC < SC.
+- Compression in single-file reduces size but adds a small extraction cost on start.
 
 ---
 
 ## Summary
 
-- `dotnet publish` packaging trades off **size, startup, runtime requirement, and compatibility** across four axes: **framework-dependent vs self-contained**, **single-file**, **trimming**, and **AOT**.
-- **Framework-dependent** (small, needs .NET installed — controlled envs/base images) vs **self-contained** (bundles the runtime, runs anywhere for a **RID**, larger, you ship runtime updates); **single-file** packs it into one executable.
-- **Trimming** shrinks self-contained output but can remove **reflection-reached** code (heed trim warnings; annotate); **Native AOT** compiles to native for **fast startup/low memory/no runtime** but imposes heavy **restrictions** (no dynamic codegen, limited reflection, no UI frameworks) and implies trimming.
-- **ReadyToRun** is the safe middle ground — precompiled native **alongside** IL for **faster startup without AOT's restrictions** (keeps reflection/JIT/UI support).
-- Choose by environment/constraints/compatibility; modes compose; always **test the published artifact**.
+- Choose **framework-dependent** when you control the runtime; **self-contained** when you don't.
+- Layer **single-file** (one artifact), **trimmed** (smaller), **ReadyToRun** (faster startup, keeps JIT), or **Native AOT** (fastest start, smallest, but limited reflection).
+- Self-contained/single-file/R2R/AOT require a RID (`-r`).
+- AOT for CLI/serverless/containers (startup-sensitive); R2R + FDD for long-running throughput servers; FDD for reflection-heavy apps.
+- Use `.pubxml` publish profiles for repeatable, multi-target deployments.
+- Always test trimmed/AOT output — debug builds hide trimming failures.
 
 → Next: [02-Docker.md](02-Docker.md)
