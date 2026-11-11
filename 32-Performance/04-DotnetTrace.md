@@ -18,7 +18,7 @@ dotnet-trace collect -p 1234 --providers Microsoft-DotNETCore-SampleProfiler
 
 - **Allocation events** — what's allocating and where (drives GC pressure — [10-CommonWins.md](10-CommonWins.md)).
 - **GC events** — collection timing/pauses.
-- **Exception events**, **JIT events**, **thread-pool events**, and **custom EventSource** events ([Ch12 §08](../14-BCL/03-Diagnostics.md)).
+- **Exception events**, **JIT events**, **thread-pool events**, and **custom EventSource** events ([Ch14 §03](../14-BCL/03-Diagnostics.md)).
 - **Provider presets** (`gc-verbose`, `cpu-sampling`, etc.) select what to record.
 
 CPU sampling is statistical (low overhead) — methods that appear in many samples are where the CPU time goes.

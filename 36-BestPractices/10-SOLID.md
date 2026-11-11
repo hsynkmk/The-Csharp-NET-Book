@@ -166,7 +166,7 @@ public class OrderService(IOrderRepository repo) {              // depends on ab
 }
 ```
 
-DIP is the foundation of dependency injection — the abstraction (`IOrderRepository`) is owned by the high-level module, and the concrete implementation is supplied from outside (the composition root). See [12-DependencyInjection.md](12-DependencyInjection.md). It's also what makes the code testable: inject a fake repository in tests (see [Chapter 16 §03](../31-Testing/03-Mocking.md)).
+DIP is the foundation of dependency injection — the abstraction (`IOrderRepository`) is owned by the high-level module, and the concrete implementation is supplied from outside (the composition root). See [12-DependencyInjection.md](12-DependencyInjection.md). It's also what makes the code testable: inject a fake repository in tests (see [Chapter 31 §03](../31-Testing/03-Mocking.md)).
 
 ---
 

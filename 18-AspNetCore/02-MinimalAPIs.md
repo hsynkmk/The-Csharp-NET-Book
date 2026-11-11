@@ -167,7 +167,7 @@ builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default));   // source-gen JSON
 ```
 
-This is a key reason Minimal APIs are favored for cloud-native/serverless .NET. (AOT: [Ch19](../34-Deployment/README.md), CSharpBook Ch14.)
+This is a key reason Minimal APIs are favored for cloud-native/serverless .NET. (AOT: [Ch34](../34-Deployment/README.md), Ch16.)
 
 ---
 
@@ -183,7 +183,7 @@ Returning `product` gives 200; to return 201/404/etc. use `Results`/`TypedResult
 
 ### Forgetting `CancellationToken`
 
-Accept and forward the request's `CancellationToken` to async calls so work stops when the client disconnects ([Ch01 §08](../08-Concurrency/18-ThreadPoolInternals.md)).
+Accept and forward the request's `CancellationToken` to async calls so work stops when the client disconnects ([Ch08 §18](../08-Concurrency/18-ThreadPoolInternals.md)).
 
 ### Not grouping / repeating concerns
 

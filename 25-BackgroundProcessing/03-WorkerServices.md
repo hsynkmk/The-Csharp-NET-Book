@@ -2,7 +2,7 @@
 
 ## Headless apps with no HTTP
 
-A **Worker Service** is a .NET app whose whole purpose is background processing — no web server, no HTTP endpoints, just hosted services running under the Generic Host. It's the project template for daemons: queue processors, scheduled jobs, message consumers, ETL pipelines, IoT gateways. Same DI/config/logging as a web app ([Ch03](../17-HostingDIConfig/README.md)), minus ASP.NET Core.
+A **Worker Service** is a .NET app whose whole purpose is background processing — no web server, no HTTP endpoints, just hosted services running under the Generic Host. It's the project template for daemons: queue processors, scheduled jobs, message consumers, ETL pipelines, IoT gateways. Same DI/config/logging as a web app ([Ch17](../17-HostingDIConfig/README.md)), minus ASP.NET Core.
 
 ```bash
 dotnet new worker -o MyWorker
@@ -17,7 +17,7 @@ var host = builder.Build();
 await host.RunAsync();
 ```
 
-The template gives you `Host.CreateApplicationBuilder` (not `WebApplication.CreateBuilder`) — the headless Generic Host — plus a sample `BackgroundService`. Everything from Chapter 03 applies (DI, `IOptions`, `ILogger`, lifetime); you just don't have HTTP.
+The template gives you `Host.CreateApplicationBuilder` (not `WebApplication.CreateBuilder`) — the headless Generic Host — plus a sample `BackgroundService`. Everything from Chapter 17 applies (DI, `IOptions`, `ILogger`, lifetime); you just don't have HTTP.
 
 ---
 
@@ -36,7 +36,7 @@ You can run `BackgroundService`s **inside** a web app *or* in a dedicated Worker
 - **In the web app** — simplest for light background work tied to the app (warm a cache, a low-volume queue consumer). One deployable, shared lifecycle.
 - **Dedicated Worker Service** — when background work needs to **scale independently** of the API (e.g., 2 API instances but 10 queue processors), have **failure isolation** (a crashing worker shouldn't take down the API), or has different resource needs. Separate deployable, separate scaling.
 
-A common architecture: an API for requests + a Worker Service for heavy/async processing, communicating via a queue or broker ([Ch07](../24-Messaging/README.md)).
+A common architecture: an API for requests + a Worker Service for heavy/async processing, communicating via a queue or broker ([Ch24](../24-Messaging/README.md)).
 
 ---
 
@@ -66,7 +66,7 @@ These adapters make the host behave correctly under the OS service manager — g
 | **Windows Service** | on-prem Windows servers |
 | **systemd daemon** | on-prem/VM Linux servers |
 | **Docker container** | cloud/Kubernetes (the common modern target) |
-| **Azure Functions / cloud jobs** | serverless/event-driven (different model — [Ch20](../35-Azure/README.md)) |
+| **Azure Functions / cloud jobs** | serverless/event-driven (different model — [Ch35](../35-Azure/README.md)) |
 
 For cloud-native deployments, a Worker Service runs as a **container** (no Windows-service/systemd adapter needed — the container runtime/orchestrator manages it). For serverless event-driven work, **Azure Functions** (or similar) is often a better fit than a long-running worker. Choose the host for your environment.
 
@@ -74,7 +74,7 @@ For cloud-native deployments, a Worker Service runs as a **container** (no Windo
 
 ## Scoped services in workers (recap)
 
-Like any hosted service, a worker's `BackgroundService` is a **singleton** — create a **scope per unit of work** for scoped services ([02-BackgroundService.md](02-BackgroundService.md), [Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)):
+Like any hosted service, a worker's `BackgroundService` is a **singleton** — create a **scope per unit of work** for scoped services ([02-BackgroundService.md](02-BackgroundService.md), [Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)):
 
 ```csharp
 public class QueueWorker(IServiceProvider services) : BackgroundService {
@@ -103,7 +103,7 @@ builder.Services.Configure<WorkerOptions>(builder.Configuration.GetSection("Work
 // ILogger<T> is available; route to console/Serilog/OTel as usual ([Ch12])
 ```
 
-No relearning — `IConfiguration`, `IOptions`, and `ILogger` work identically ([Ch03 §07-09](../17-HostingDIConfig/07-IConfiguration.md)). For containerized workers, configure via environment variables (the standard for containers).
+No relearning — `IConfiguration`, `IOptions`, and `ILogger` work identically ([Ch17 §07-09](../17-HostingDIConfig/07-IConfiguration.md)). For containerized workers, configure via environment variables (the standard for containers).
 
 ---
 

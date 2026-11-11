@@ -1,4 +1,4 @@
-# Chapter 16 — Desktop — Coding Problems
+# Chapter 29 — Desktop — Coding Problems
 
 Small exercises across WPF, WinUI 3, WinForms, and Avalonia. Each has a hidden solution — attempt it first.
 
@@ -29,7 +29,7 @@ public partial class MainViewModel : ObservableObject {
 public MainWindow() { InitializeComponent(); DataContext = new MainViewModel(); }
 ```
 
-Same MVVM/toolkit as MAUI ([Ch15 §06](../28-MAUI/06-MVVM.md)); WPF uses `DataContext` (vs MAUI's `BindingContext`).
+Same MVVM/toolkit as MAUI ([Ch28 §06](../28-MAUI/06-MVVM.md)); WPF uses `DataContext` (vs MAUI's `BindingContext`).
 </details>
 
 ---

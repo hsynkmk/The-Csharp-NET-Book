@@ -107,13 +107,13 @@ public class OrderSaga : MassTransitStateMachine<OrderState> {
 }
 ```
 
-Sagas implement distributed-transaction-like consistency **without** a distributed transaction (which you should avoid — [Ch05 §08](../19-EFCore/08-Transactions.md)): each step is a local action + a message, and the saga tracks state and triggers **compensating actions** on failure (eventual consistency). This is the right pattern for multi-service workflows where 2PC isn't viable. (Saga concepts also in [07-Patterns.md](07-Patterns.md).)
+Sagas implement distributed-transaction-like consistency **without** a distributed transaction (which you should avoid — [Ch19 §08](../19-EFCore/08-Transactions.md)): each step is a local action + a message, and the saga tracks state and triggers **compensating actions** on failure (eventual consistency). This is the right pattern for multi-service workflows where 2PC isn't viable. (Saga concepts also in [07-Patterns.md](07-Patterns.md).)
 
 ---
 
 ## The transactional outbox
 
-MassTransit integrates the **outbox pattern** with EF Core, solving the dual-write problem (you can't atomically write to a DB *and* publish to a broker — [Ch05 §08](../19-EFCore/08-Transactions.md)):
+MassTransit integrates the **outbox pattern** with EF Core, solving the dual-write problem (you can't atomically write to a DB *and* publish to a broker — [Ch19 §08](../19-EFCore/08-Transactions.md)):
 
 ```csharp
 x.AddEntityFrameworkOutbox<AppDbContext>(o => {

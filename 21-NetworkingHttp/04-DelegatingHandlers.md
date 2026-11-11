@@ -2,7 +2,7 @@
 
 ## Middleware for outbound HTTP
 
-A `DelegatingHandler` is a component in the **outbound HTTP pipeline** — the client-side equivalent of ASP.NET Core middleware ([Ch04 §05](../18-AspNetCore/05-Middleware.md)). Each handler wraps the next, so it can inspect/modify the request on the way out and the response on the way back. This is where cross-cutting concerns for outbound calls live: authentication, logging, metrics, retry, correlation headers.
+A `DelegatingHandler` is a component in the **outbound HTTP pipeline** — the client-side equivalent of ASP.NET Core middleware ([Ch18 §05](../18-AspNetCore/05-Middleware.md)). Each handler wraps the next, so it can inspect/modify the request on the way out and the response on the way back. This is where cross-cutting concerns for outbound calls live: authentication, logging, metrics, retry, correlation headers.
 
 ```csharp
 public class LoggingHandler(ILogger<LoggingHandler> log) : DelegatingHandler {
@@ -36,7 +36,7 @@ HttpClient.SendAsync
          ← response flows back out through each handler (in reverse)
 ```
 
-The pipeline ends in a **primary handler** (`SocketsHttpHandler`) that performs the actual network I/O. Delegating handlers wrap it, each running before and after the inner handlers — exactly the decorator/middleware pattern ([Ch03 §06](../17-HostingDIConfig/06-Decorate.md)). Order matters: register them in the order they should wrap (outermost first).
+The pipeline ends in a **primary handler** (`SocketsHttpHandler`) that performs the actual network I/O. Delegating handlers wrap it, each running before and after the inner handlers — exactly the decorator/middleware pattern ([Ch17 §06](../17-HostingDIConfig/06-Decorate.md)). Order matters: register them in the order they should wrap (outermost first).
 
 ```csharp
 builder.Services.AddHttpClient<ApiClient>()
@@ -75,7 +75,7 @@ public class CorrelationHandler(IHttpContextAccessor accessor) : DelegatingHandl
 }
 ```
 
-Propagating a correlation/trace id to downstream services ties distributed traces together ([Ch12 Observability](../26-Observability/README.md)). (The W3C `traceparent` header is propagated automatically when tracing is enabled — this is for custom correlation.)
+Propagating a correlation/trace id to downstream services ties distributed traces together ([Ch26 Observability](../26-Observability/README.md)). (The W3C `traceparent` header is propagated automatically when tracing is enabled — this is for custom correlation.)
 
 ### Metrics / instrumentation
 
@@ -92,16 +92,16 @@ public class MetricsHandler(Meter meter) : DelegatingHandler {
 }
 ```
 
-Record per-call metrics (duration, status, host) for outbound HTTP ([Ch02 §08](../14-BCL/03-Diagnostics.md)). (Much of this is built into the factory's telemetry, but custom handlers add domain-specific metrics.)
+Record per-call metrics (duration, status, host) for outbound HTTP ([Ch14 §03](../14-BCL/03-Diagnostics.md)). (Much of this is built into the factory's telemetry, but custom handlers add domain-specific metrics.)
 
 ---
 
 ## Handler lifetime and scope (the subtle part)
 
-Delegating handlers registered with `AddHttpMessageHandler` follow the **handler's lifetime**, not the request's. Because the factory **pools and rotates handlers** ([02-IHttpClientFactory.md](03-IHttpClientFactory.md)), a handler instance is reused across many requests for the duration of the handler's lifetime (~2 min default). This means:
+Delegating handlers registered with `AddHttpMessageHandler` follow the **handler's lifetime**, not the request's. Because the factory **pools and rotates handlers** ([03-IHttpClientFactory.md](03-IHttpClientFactory.md)), a handler instance is reused across many requests for the duration of the handler's lifetime (~2 min default). This means:
 
 - A handler that needs **per-request scoped state** (like the current user from `IHttpContextAccessor`) must access it carefully — the handler instance outlives a single request. `IHttpContextAccessor` works (it reads the *current* ambient context via `AsyncLocal`), but **injecting a scoped service directly into a handler can capture a stale scope**.
-- For scoped dependencies, the factory supports DI integration so handlers resolve correctly, but be aware of the lifetime mismatch (similar to middleware — [Ch04 §05](../18-AspNetCore/05-Middleware.md)). When in doubt, resolve per-request state via `IHttpContextAccessor` or a scope-aware mechanism, not a captured scoped field.
+- For scoped dependencies, the factory supports DI integration so handlers resolve correctly, but be aware of the lifetime mismatch (similar to middleware — [Ch18 §05](../18-AspNetCore/05-Middleware.md)). When in doubt, resolve per-request state via `IHttpContextAccessor` or a scope-aware mechanism, not a captured scoped field.
 
 This lifetime nuance is the main gotcha with handlers — they're long-lived (pooled), so don't assume per-request lifetime.
 
@@ -116,7 +116,7 @@ This lifetime nuance is the main gotcha with handlers — they're long-lived (po
 | Logging/metrics | ✓ | built-in factory telemetry + custom handler |
 | Correlation propagation | ✓ | automatic `traceparent` (for W3C) |
 
-For **resilience** specifically (retry, circuit breaker, timeout), don't hand-roll a `DelegatingHandler` — use the standard resilience handler ([04-Resilience.md](../22-Resilience/09-HttpResilience.md)), which is a well-tested Polly-based handler. Use custom delegating handlers for **auth, correlation, domain-specific logging/metrics, and request/response transformation**.
+For **resilience** specifically (retry, circuit breaker, timeout), don't hand-roll a `DelegatingHandler` — use the standard resilience handler ([09-HttpResilience.md](../22-Resilience/09-HttpResilience.md)), which is a well-tested Polly-based handler. Use custom delegating handlers for **auth, correlation, domain-specific logging/metrics, and request/response transformation**.
 
 ---
 
@@ -151,4 +151,4 @@ If a handler short-circuits (returns its own response), ensure the response is w
 - Handlers are **pooled and rotated** (long-lived, not per-request) — access per-request state via `IHttpContextAccessor`, not a captured scoped field (the main gotcha).
 - For **resilience** (retry/circuit breaker/timeout), prefer the **standard resilience handler** ([04](../22-Resilience/02-Polly.md)) over a hand-rolled handler; use custom handlers for auth/correlation/domain concerns.
 
-→ Next: [04-Resilience.md](../22-Resilience/09-HttpResilience.md)
+→ Next: [09-HttpResilience.md](../22-Resilience/09-HttpResilience.md)

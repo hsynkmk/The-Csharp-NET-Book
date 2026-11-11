@@ -1,4 +1,4 @@
-# Chapter 08 — Background Processing — Coding Problems
+# Chapter 25 — Background Processing — Coding Problems
 
 Build hosted services and background workers correctly: scope-per-item, graceful shutdown, scheduling without overlap, run-once-across-instances, and idempotency.
 
@@ -220,7 +220,7 @@ public async Task ProcessChargeAsync(Guid jobId, int orderId, decimal amount, Ca
 }
 ```
 
-Recording the processed `jobId` in the **same transaction** as the work ensures a retry sees "already processed" and skips — so a redelivered/retried job doesn't double-charge. Pair with a gateway idempotency key for the external call. ([08-ReliabilityAndScale.md](08-ReliabilityAndScale.md), [Ch07 §07](../24-Messaging/07-Patterns.md).)
+Recording the processed `jobId` in the **same transaction** as the work ensures a retry sees "already processed" and skips — so a redelivered/retried job doesn't double-charge. Pair with a gateway idempotency key for the external call. ([08-ReliabilityAndScale.md](08-ReliabilityAndScale.md), [Ch24 §07](../24-Messaging/07-Patterns.md).)
 
 </details>
 
@@ -299,7 +299,7 @@ For each, pick the approach and justify.
 
 1. **In-process queue (`Channel<T>`) + `BackgroundService`** — light, app-coupled, loss-on-restart acceptable. ([04-QueuedBackgroundWork.md](04-QueuedBackgroundWork.md).)
 2. **Hangfire (or Quartz) recurring job with shared storage**, or a **distributed-lock-guarded** `BackgroundService` — must run **once across replicas** and be **durable** (persisted, retried). A plain `BackgroundService` timer would run 5×. ([06](06-Hangfire.md)/[07](07-QuartzNet.md)/[08](08-ReliabilityAndScale.md).)
-3. **Dedicated Worker Service** consuming a **durable broker queue** with **competing consumers** — scale workers independently of the API; each job processed once. ([03](03-WorkerServices.md)/[Ch07](../24-Messaging/README.md).)
+3. **Dedicated Worker Service** consuming a **durable broker queue** with **competing consumers** — scale workers independently of the API; each job processed once. ([03](03-WorkerServices.md)/[Ch24](../24-Messaging/README.md).)
 4. **`BackgroundService` + `PeriodicTimer`** in the service — simple interval polling, single instance, no overlap. ([05-ScheduledTasks.md](05-ScheduledTasks.md).)
 
 The principle: in-process channel for light app-coupled offload; durable scheduler (Hangfire/Quartz) or distributed lock for run-once durable scheduled work; dedicated worker + broker for independently-scaling high-volume processing; `PeriodicTimer` for simple single-instance intervals.
@@ -310,4 +310,4 @@ The principle: in-process channel for light app-coupled offload; durable schedul
 
 You can now build correct, production-grade background processing: hosted services and `BackgroundService` loops with scope-per-item and resilient error handling, non-overlapping and cron scheduling, run-once-across-the-cluster coordination, idempotent processing, durable jobs with Hangfire, and graceful shutdown that drains in-flight work.
 
-→ Back to [Chapter 08 README](README.md) · Next chapter: [Chapter 09 — Networking & HTTP](../21-NetworkingHttp/README.md)
+→ Back to [Chapter 25 README](README.md) · Next chapter: [Chapter 21 — Networking & HTTP](../21-NetworkingHttp/README.md)

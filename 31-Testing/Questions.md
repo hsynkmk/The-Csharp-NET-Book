@@ -188,7 +188,7 @@ It starts/stops **real dependencies in Docker containers** (databases, Redis, Ra
 
 ### Q31. What is bUnit and what's it for?
 
-bUnit unit-tests Blazor components **in-memory** (no browser/server): render with `TestContext.RenderComponent<T>`, query markup, trigger events, inject fakes, assert with `MarkupMatches`. It tests component **logic**, not styling/real-browser behavior — pair with Playwright for E2E. (Depth in [Ch14 §12](../27-Blazor/12-Testing.md).)
+bUnit unit-tests Blazor components **in-memory** (no browser/server): render with `TestContext.RenderComponent<T>`, query markup, trigger events, inject fakes, assert with `MarkupMatches`. It tests component **logic**, not styling/real-browser behavior — pair with Playwright for E2E. (Depth in [Ch27 §12](../27-Blazor/12-Testing.md).)
 
 ---
 

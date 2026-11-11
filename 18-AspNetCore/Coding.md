@@ -1,4 +1,4 @@
-# Chapter 04 — ASP.NET Core — Coding Problems
+# Chapter 18 — ASP.NET Core — Coding Problems
 
 Build a production-shaped API: Minimal API CRUD, validation, error handling, OpenAPI, filters, rate limiting, output caching, and health checks.
 
@@ -223,7 +223,7 @@ app.MapPost("/products", async (CreateProduct dto, IProductStore store, IOutputC
 });
 ```
 
-Varies by `category` (separate cache entries), tags entries `products`, and evicts them on create — fresh data with cache benefits. Don't cache personalized responses without per-user keys. ([15-OutputCaching.md](../20-DataAndCaching/06-OutputCaching.md).)
+Varies by `category` (separate cache entries), tags entries `products`, and evicts them on create — fresh data with cache benefits. Don't cache personalized responses without per-user keys. ([06-OutputCaching.md](../20-DataAndCaching/06-OutputCaching.md).)
 
 </details>
 
@@ -249,7 +249,7 @@ app.MapHealthChecks("/health/live", new() { Predicate = c => c.Tags.Contains("li
 app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
 ```
 
-Liveness checks only the app (failing it restarts the container — must not depend on the DB); readiness checks dependencies (failing it stops traffic without restarting). Tags separate them. ([16-HealthChecks.md](../26-Observability/10-HealthChecks.md).)
+Liveness checks only the app (failing it restarts the container — must not depend on the DB); readiness checks dependencies (failing it stops traffic without restarting). Tags separate them. ([10-HealthChecks.md](../26-Observability/10-HealthChecks.md).)
 
 </details>
 
@@ -321,4 +321,4 @@ The canonical order: exception handler outermost, static files before routing, *
 
 You can now build a production-shaped HTTP API: CRUD with Minimal APIs, DTO binding (no over-posting), validation and global error handling as ProblemDetails, accurate OpenAPI, custom middleware with correct lifetimes, per-client rate limiting, output caching with invalidation, and liveness/readiness health checks in the right pipeline order.
 
-→ Back to [Chapter 04 README](README.md) · Next chapter: [Chapter 05 — Entity Framework Core](../19-EFCore/README.md)
+→ Back to [Chapter 18 README](README.md) · Next chapter: [Chapter 19 — Entity Framework Core](../19-EFCore/README.md)

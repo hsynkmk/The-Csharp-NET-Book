@@ -38,7 +38,7 @@ Aspire is GA since .NET 9 and matured in .NET 10 — increasingly the default wa
 
 This is crucial to avoid misunderstanding it:
 
-- **Not a runtime** — Aspire doesn't run your code; your services are ordinary ASP.NET Core/worker apps on the normal .NET runtime ([Ch01](../12-Runtime/README.md)). Aspire *composes and observes* them.
+- **Not a runtime** — Aspire doesn't run your code; your services are ordinary ASP.NET Core/worker apps on the normal .NET runtime ([Ch12](../12-Runtime/README.md)). Aspire *composes and observes* them.
 - **Not Kubernetes / not a production orchestrator** — the AppHost orchestrates your app **for local development**. In production, your services run on real platforms (Kubernetes, Azure Container Apps, App Service); Aspire *generates* the deployment artifacts but isn't the runtime orchestrator itself ([08-Deployment.md](08-Deployment.md)).
 - **Not a new framework** — you still write normal ASP.NET Core, EF Core, etc. Aspire is a thin composition/convention layer *over* the stack you already know, not a replacement for it.
 - **Not magic infrastructure** — it doesn't replace your database or message broker; it *wires you to* them (a real Postgres container locally, a managed Postgres in the cloud).

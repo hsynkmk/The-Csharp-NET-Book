@@ -130,4 +130,4 @@ A: Throwing is expensive (stack capture + unwind); a `try` block that does not t
 - **`ExceptionDispatchInfo.Capture(ex).Throw()`** rethrows an exception captured elsewhere (another thread, a stored task) while preserving the original stack trace — this is what `await` uses to give you clean traces instead of `AggregateException` ([10-AsyncAwait.md](10-AsyncAwait.md)).
 - **`ref readonly` and `in`** avoid copying large structs but cause **defensive copies** if the struct is not `readonly` — annotate structs `readonly` or the optimization backfires ([01-TypeSystem.md](01-TypeSystem.md)).
 
-→ Deeper: [`../01-Fundamentals/`](../01-Fundamentals/README.md) · Related: [07-Exceptions-Idioms.md](07-Exceptions-Idioms.md), [01-TypeSystem.md](01-TypeSystem.md)
+→ Deeper: [`01-Fundamentals`](../01-Fundamentals/README.md) · Related: [07-Exceptions-Idioms.md](07-Exceptions-Idioms.md), [01-TypeSystem.md](01-TypeSystem.md)

@@ -55,7 +55,7 @@ return ValidationProblem(ModelState);       // 400 ValidationProblemDetails
 
 ## Global exception handling
 
-The cardinal rule (CSharpBook Ch17 §13): **handle errors at a boundary, not in every handler.** `UseExceptionHandler` is that boundary — it catches any unhandled exception from the pipeline/endpoints and converts it to a ProblemDetails response:
+The cardinal rule (Ch36 §13): **handle errors at a boundary, not in every handler.** `UseExceptionHandler` is that boundary — it catches any unhandled exception from the pipeline/endpoints and converts it to a ProblemDetails response:
 
 ```csharp
 app.UseExceptionHandler();   // with AddProblemDetails(), unhandled exceptions → 500 problem+json
@@ -95,7 +95,7 @@ if (app.Environment.IsDevelopment()) {
 }
 ```
 
-In **development**, show full exception details (stack traces) to debug. In **production**, return a generic ProblemDetails — **never leak stack traces, exception types, or internal messages** to clients (information disclosure). The `traceId` (correlation/trace ID — [Ch02 §08](../14-BCL/03-Diagnostics.md)) lets you correlate the client's error to your logs without exposing internals.
+In **development**, show full exception details (stack traces) to debug. In **production**, return a generic ProblemDetails — **never leak stack traces, exception types, or internal messages** to clients (information disclosure). The `traceId` (correlation/trace ID — [Ch14 §03](../14-BCL/03-Diagnostics.md)) lets you correlate the client's error to your logs without exposing internals.
 
 ---
 

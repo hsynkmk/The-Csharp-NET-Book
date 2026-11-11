@@ -65,7 +65,7 @@ in it is public.
 - **`OnAfterRenderAsync` is the only safe place for JS/DOM interop** — the DOM doesn't exist
   before, and it doesn't run during prerendering. Guard with `firstRender`.
 - **`EditForm`** + `Input*` components + `<DataAnnotationsValidator />` gives you forms with the
-  *same* validation attributes as the server ([04](16-AspNetCore.md)); `EditContext` is the engine
+  *same* validation attributes as the server ([16](16-AspNetCore.md)); `EditContext` is the engine
   underneath.
 - **JS interop**: `IJSRuntime`, always **async**. Prefer **JS isolation** — load an ES module and
   hold an `IJSObjectReference`, then dispose it — over global `<script>` tags.
@@ -93,7 +93,7 @@ program the abstraction, handlers bridge to native at runtime, so you get native
 **single project** multi-targets (`net10.0-android`, `-ios`, `-maccatalyst`, `-windows`) with a
 `Platforms/` folder for per-OS code, and `MauiProgram.CreateMauiApp()` is the familiar host
 builder — same DI, configuration and logging as everywhere else
-([03](15-DI-Hosting-Config.md)).
+([15](15-DI-Hosting-Config.md)).
 
 **Blazor Hybrid** runs Blazor components in a WebView inside the native app — one component model
 for web and native.
@@ -231,7 +231,7 @@ source-generates it from `[ObservableProperty]` and `[RelayCommand]`.
 A: **bUnit** — renders components in-memory on a normal test runner, with strongly-typed
 parameters, CSS-selector queries, event triggering and fake services injected into `Services`. It
 tests component logic, not real-browser behavior, so pair it with a small Playwright suite for
-critical journeys ([17](28-Testing.md)).
+critical journeys ([28](28-Testing.md)).
 
 ---
 
@@ -257,9 +257,9 @@ critical journeys ([17](28-Testing.md)).
 - **The DI lifetime story differs by hosting model**, and it's the subtlest cross-cutting trap:
   scoped means per-circuit on Server, per-session in WebAssembly, and something else again in a
   Hybrid app. Any per-user state needs the lifetime checked against the render mode
-  ([03](15-DI-Hosting-Config.md)).
+  ([15](15-DI-Hosting-Config.md)).
 - **`IDbContextFactory` is the standard answer for EF Core in Blazor Server**, because components
-  are long-lived while a `DbContext` must not be ([05](17-EFCore.md)).
+  are long-lived while a `DbContext` must not be ([17](17-EFCore.md)).
 
-→ Deeper: [`../14-Blazor/`](../27-Blazor/README.md) · [`../15-MAUI/`](../28-MAUI/README.md) ·
-[`../16-Desktop/`](../29-Desktop/README.md)
+→ Deeper: [`27-Blazor`](../27-Blazor/README.md) · [`28-MAUI`](../28-MAUI/README.md) ·
+[`29-Desktop`](../29-Desktop/README.md)

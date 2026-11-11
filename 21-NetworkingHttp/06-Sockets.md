@@ -4,7 +4,7 @@
 
 Most networking uses HTTP (`HttpClient`) or higher-level protocols (gRPC, SignalR). But sometimes you need the raw transport: implementing a custom protocol, a game server, a proxy, a low-latency service, or talking to legacy/binary systems. `System.Net.Sockets` gives you TCP and UDP directly.
 
-> The BCL socket types and connection essentials are introduced in [Ch02 §10](01-SystemNet.md). This file covers building TCP/UDP services and **when** to drop below HTTP (rarely — and deliberately).
+> The BCL socket types and connection essentials are introduced in [Ch21 §01](01-SystemNet.md). This file covers building TCP/UDP services and **when** to drop below HTTP (rarely — and deliberately).
 
 ```csharp
 using System.Net.Sockets;
@@ -41,7 +41,7 @@ async Task HandleClientAsync(TcpClient conn, CancellationToken ct) {
 }
 ```
 
-The crucial detail: **TCP is a byte *stream*, not a message protocol.** `ReadAsync` may return any number of bytes — a single read might contain part of a message, a whole message, or several messages. You must implement **framing** (below) to recover message boundaries. This is the #1 raw-socket mistake (CSharpBook Ch13 §02, [Ch02 §10](01-SystemNet.md)).
+The crucial detail: **TCP is a byte *stream*, not a message protocol.** `ReadAsync` may return any number of bytes — a single read might contain part of a message, a whole message, or several messages. You must implement **framing** (below) to recover message boundaries. This is the #1 raw-socket mistake (Ch15 §02, [Ch21 §01](01-SystemNet.md)).
 
 ---
 
@@ -68,7 +68,7 @@ async Task<byte[]> ReadMessageAsync(NetworkStream s, CancellationToken ct) {
 }
 ```
 
-`ReadExactlyAsync` (.NET 7+) reads exactly N bytes (looping internally), which is what framing needs — vs raw `ReadAsync` which may return fewer. Use explicit endianness (`BinaryPrimitives` — [Ch02 §02](../14-BCL/01-Numerics.md)) for the length prefix so the protocol is portable. For high-throughput framing, **`System.IO.Pipelines`** ([10-Pipelines.md](../15-IO/03-Pipelines.md)) handles partial reads and buffering elegantly — it's what Kestrel uses.
+`ReadExactlyAsync` (.NET 7+) reads exactly N bytes (looping internally), which is what framing needs — vs raw `ReadAsync` which may return fewer. Use explicit endianness (`BinaryPrimitives` — [Ch14 §01](../14-BCL/01-Numerics.md)) for the length prefix so the protocol is portable. For high-throughput framing, **`System.IO.Pipelines`** ([03-Pipelines.md](../15-IO/03-Pipelines.md)) handles partial reads and buffering elegantly — it's what Kestrel uses.
 
 ---
 
@@ -97,7 +97,7 @@ int received = await socket.ReceiveAsync(memory, SocketFlags.None, ct);
 await socket.SendAsync(data, SocketFlags.None, ct);
 ```
 
-Use the `Memory`-based overloads (not the old `byte[], int, int` ones) and forward `CancellationToken`. For TLS over a raw socket, wrap the `NetworkStream` in an `SslStream` ([Ch02 §10](01-SystemNet.md)).
+Use the `Memory`-based overloads (not the old `byte[], int, int` ones) and forward `CancellationToken`. For TLS over a raw socket, wrap the `NetworkStream` in an `SslStream` ([Ch21 §01](01-SystemNet.md)).
 
 ---
 

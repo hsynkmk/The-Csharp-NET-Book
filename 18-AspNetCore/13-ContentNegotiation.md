@@ -69,7 +69,7 @@ builder.Services.ConfigureHttpJsonOptions(o => {
 });
 ```
 
-The defaults are web-friendly (camelCase, case-insensitive read). For AOT/perf, plug in a source-generated `JsonSerializerContext` ([02-MinimalAPIs.md](02-MinimalAPIs.md), [Ch02 §05](../15-IO/05-SystemTextJson.md)). JSON behavior (naming, converters, polymorphism, null handling) is all configured here.
+The defaults are web-friendly (camelCase, case-insensitive read). For AOT/perf, plug in a source-generated `JsonSerializerContext` ([02-MinimalAPIs.md](02-MinimalAPIs.md), [Ch15 §05](../15-IO/05-SystemTextJson.md)). JSON behavior (naming, converters, polymorphism, null handling) is all configured here.
 
 ---
 
@@ -97,7 +97,7 @@ return Results.File(stream, "text/csv", "report.csv");
 ```
 
 - **CSV / custom formats** — write a custom `OutputFormatter` (MVC) or return `Results.Stream`/`File` with the right content type.
-- **Protobuf / MessagePack** — for binary efficiency (often via gRPC instead — [Ch09](../21-NetworkingHttp/README.md)).
+- **Protobuf / MessagePack** — for binary efficiency (often via gRPC instead — [Ch21](../21-NetworkingHttp/README.md)).
 - **HTML** — that's server-rendered UI (Razor Pages/MVC views — [04-RazorPages.md](04-RazorPages.md)), not API content negotiation.
 
 Most APIs simply return JSON; reach for negotiation/other formats only for genuine multi-format requirements.

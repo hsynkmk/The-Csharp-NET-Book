@@ -442,7 +442,7 @@ You should NOT:
 - **PerfView** — comprehensive Windows profiler (still gold standard).
 - **JetBrains dotMemory** — UI-driven; great for finding leaks.
 
-[DotNetBook Chapter 19 — Performance & Tooling](../32-Performance/README.md) goes deep on these.
+[Chapter 32 — Performance & Tooling](../32-Performance/README.md) goes deep on these.
 
 ---
 

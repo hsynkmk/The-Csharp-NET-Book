@@ -36,7 +36,7 @@ Use Event Grid to **react to discrete things happening** (especially Azure resou
 
 ## Event Hubs — high-throughput streaming
 
-**Event Hubs** is a **big-data streaming** ingestion service designed for **massive volumes** — millions of events per second — like telemetry, application logs, IoT sensor data, and clickstreams. It's Azure's equivalent of **Apache Kafka** ([Ch07 §06](../24-Messaging/06-Kafka.md)) (and is Kafka-protocol compatible):
+**Event Hubs** is a **big-data streaming** ingestion service designed for **massive volumes** — millions of events per second — like telemetry, application logs, IoT sensor data, and clickstreams. It's Azure's equivalent of **Apache Kafka** ([Ch24 §06](../24-Messaging/06-Kafka.md)) (and is Kafka-protocol compatible):
 
 - **Partitioned log** — events are appended to partitions; **consumers read by offset** and can replay (events are retained for a window, not deleted on read — unlike a queue).
 - **Consumer groups** — multiple independent readers each track their own position over the same stream.
@@ -72,7 +72,7 @@ They also **compose**: e.g., Event Hubs ingests a telemetry stream; Event Grid n
 
 ## Relationship to the messaging chapter
 
-These map onto the general messaging concepts in [Ch07](../24-Messaging/README.md): **Service Bus ≈ RabbitMQ** ([Ch07 §03](../24-Messaging/03-RabbitMQ.md)) (enterprise broker), **Event Hubs ≈ Kafka** ([Ch07 §06](../24-Messaging/06-Kafka.md)) (partitioned streaming log with replay/consumer groups), and **Event Grid** is the cloud-native event-routing layer. The messaging **patterns** — idempotency, outbox, at-least-once delivery ([Ch07 §07](../24-Messaging/07-Patterns.md)) — apply to all three; choose the service by **semantics and scale**, then apply the patterns.
+These map onto the general messaging concepts in [Ch24](../24-Messaging/README.md): **Service Bus ≈ RabbitMQ** ([Ch24 §03](../24-Messaging/03-RabbitMQ.md)) (enterprise broker), **Event Hubs ≈ Kafka** ([Ch24 §06](../24-Messaging/06-Kafka.md)) (partitioned streaming log with replay/consumer groups), and **Event Grid** is the cloud-native event-routing layer. The messaging **patterns** — idempotency, outbox, at-least-once delivery ([Ch24 §07](../24-Messaging/07-Patterns.md)) — apply to all three; choose the service by **semantics and scale**, then apply the patterns.
 
 ---
 
@@ -96,7 +96,7 @@ Event Hubs **retains** events (read by offset, replayable, consumer groups); Ser
 
 ### Non-idempotent handlers
 
-All three deliver at-least-once (or with redelivery); handlers must be **idempotent** ([Ch07 §07](../24-Messaging/07-Patterns.md)) regardless of which service.
+All three deliver at-least-once (or with redelivery); handlers must be **idempotent** ([Ch24 §07](../24-Messaging/07-Patterns.md)) regardless of which service.
 
 ---
 
@@ -104,7 +104,7 @@ All three deliver at-least-once (or with redelivery); handlers must be **idempot
 
 - Azure has three easily-confused messaging/eventing services for **different** jobs: **Service Bus** (enterprise **messaging** — discrete reliable commands/work, ordering/sessions/dead-letter — [04-ServiceBus.md](04-ServiceBus.md)), **Event Grid** (**event notification/routing** — react to "X happened", especially Azure resource events, → serverless handlers), and **Event Hubs** (**event streaming** — millions/sec telemetry ingestion, Kafka-like).
 - **Event Grid**: lightweight push-based pub-sub with filtered subscriptions — the glue for **reactive** event-driven Azure (e.g., blob-uploaded → Function — [03-Functions.md](03-Functions.md)).
-- **Event Hubs**: a partitioned, **replayable streaming log** with **consumer groups** (Kafka-equivalent — [Ch07 §06](../24-Messaging/06-Kafka.md)) for **high-volume** ingestion feeding analytics.
-- **Choose by semantics and scale** (Service Bus = reliable commands, Event Grid = notifications, Event Hubs = streams); they **compose** in real systems, and messaging **patterns** (idempotency, at-least-once — [Ch07 §07](../24-Messaging/07-Patterns.md)) apply to all.
+- **Event Hubs**: a partitioned, **replayable streaming log** with **consumer groups** (Kafka-equivalent — [Ch24 §06](../24-Messaging/06-Kafka.md)) for **high-volume** ingestion feeding analytics.
+- **Choose by semantics and scale** (Service Bus = reliable commands, Event Grid = notifications, Event Hubs = streams); they **compose** in real systems, and messaging **patterns** (idempotency, at-least-once — [Ch24 §07](../24-Messaging/07-Patterns.md)) apply to all.
 
 → Next: [09-AppConfig.md](09-AppConfig.md)

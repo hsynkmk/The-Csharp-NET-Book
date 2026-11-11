@@ -1,8 +1,8 @@
-# Chapter 14 — Blazor
+# Chapter 27 — Blazor
 
 > Building interactive web UIs with C# instead of JavaScript. Server, WebAssembly, and Hybrid render modes — pick the right one for the workload.
 
-**Prerequisites**: Chapter 03 (Hosting & DI), Chapter 04 (ASP.NET Core).
+**Prerequisites**: Chapter 17 (Hosting & DI), Chapter 18 (ASP.NET Core).
 
 **Time to read**: ~10-12 hours.
 

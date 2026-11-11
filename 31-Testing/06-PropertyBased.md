@@ -207,4 +207,4 @@ A property depending on `DateTime.Now`/external state fails randomly. Properties
 - **Bogus** generates realistic fake data (use a fixed seed for reproducibility); it complements FsCheck's adversarial data.
 - Use property tests for parsers, algorithms, and invariant-rich code; example tests for specific business scenarios. Most projects use both.
 
-→ Next: [07-BenchmarkDotNet.md](../32-Performance/02-BenchmarkDotNet.md)
+→ Next: [02-BenchmarkDotNet.md](../32-Performance/02-BenchmarkDotNet.md)

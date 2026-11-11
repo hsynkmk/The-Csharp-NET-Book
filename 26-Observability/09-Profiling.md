@@ -4,7 +4,7 @@
 
 Observability (logs/metrics/traces) tells you *what* and *where*; **profiling and diagnostic tools** let you look inside a live or captured process to answer *why* at a deeper level — CPU hot spots, allocations, GC behavior, thread stalls, memory leaks. .NET's cross-platform **`dotnet-*` diagnostic tools** work in production (no debugger), and complement the always-on telemetry pillars.
 
-> These tools are covered in depth in **CSharpBook Chapter 15 §08** (profiling) and §07 (debugging/dumps). This file frames them as the **production-diagnostics** complement to observability and recaps the essentials.
+> These tools are covered in depth in **Chapter 32** (profiling) and §07 (debugging/dumps). This file frames them as the **production-diagnostics** complement to observability and recaps the essentials.
 
 ---
 
@@ -27,7 +27,7 @@ dotnet tool install -g dotnet-gcdump
 | **`dotnet-dump`** | full process dump + analysis (SOS) | crashes, hangs, deep state inspection |
 | **`dotnet-stack`** | print managed stacks of all threads | diagnose a hang/deadlock quickly |
 
-These read the runtime's **EventPipe** (cross-platform) — the same source the BCL's metrics/EventSource feed ([Ch02 §08](../14-BCL/03-Diagnostics.md)) — so they observe a process **without** attaching a debugger, safe to run against production.
+These read the runtime's **EventPipe** (cross-platform) — the same source the BCL's metrics/EventSource feed ([Ch14 §03](../14-BCL/03-Diagnostics.md)) — so they observe a process **without** attaching a debugger, safe to run against production.
 
 ---
 
@@ -44,7 +44,7 @@ Observability and diagnostics work together:
 4. Fix, verify with a benchmark (BenchmarkDotNet), re-measure in production
 ```
 
-`dotnet-counters` is the **first** tool — it tells you whether the problem is CPU, GC pressure, thread-pool starvation ([Ch01 §08](../08-Concurrency/18-ThreadPoolInternals.md)), or an exception storm, pointing you to the right deeper tool. (Full workflow + commands: CSharpBook Ch15 §08.)
+`dotnet-counters` is the **first** tool — it tells you whether the problem is CPU, GC pressure, thread-pool starvation ([Ch08 §18](../08-Concurrency/18-ThreadPoolInternals.md)), or an exception storm, pointing you to the right deeper tool. (Full workflow + commands: Ch32.)
 
 ---
 
@@ -61,7 +61,7 @@ dotnet-dump analyze core_dump
   > gcroot <address>          # WHY is this object still alive? (the rooting reference)
 ```
 
-`dotnet-gcdump` (lightweight) + comparing snapshots over time reveals what's **growing** (the leak); `dumpheap -stat` + `gcroot` finds **what keeps objects alive** (an unintended root — a static event, a never-evicting cache — [Ch01 §04](../09-MemoryPerformance/02-GarbageCollection.md), CSharpBook Ch09 §13). This is the standard production memory-leak investigation.
+`dotnet-gcdump` (lightweight) + comparing snapshots over time reveals what's **growing** (the leak); `dumpheap -stat` + `gcroot` finds **what keeps objects alive** (an unintended root — a static event, a never-evicting cache — [Ch09 §02](../09-MemoryPerformance/02-GarbageCollection.md), Ch09 §13). This is the standard production memory-leak investigation.
 
 ---
 
@@ -72,7 +72,7 @@ dotnet-trace collect -p <pid> --profile cpu-sampling   # low-overhead CPU sampli
 # → .nettrace, view in PerfView (Windows), Visual Studio, or convert for speedscope.app
 ```
 
-`dotnet-trace` samples call stacks to show where CPU time goes (flame-graph-style in the viewers), revealing hot methods. **PerfView** (deep, free, Windows/ETW) and Visual Studio's profiler give richer analysis (CPU stacks, allocation stacks, GC stats). Use these when metrics show a CPU-bound problem and you need to find the hot path. (PerfView/VS profiler details: CSharpBook Ch15 §08.)
+`dotnet-trace` samples call stacks to show where CPU time goes (flame-graph-style in the viewers), revealing hot methods. **PerfView** (deep, free, Windows/ETW) and Visual Studio's profiler give richer analysis (CPU stacks, allocation stacks, GC stats). Use these when metrics show a CPU-bound problem and you need to find the hot path. (PerfView/VS profiler details: Ch32.)
 
 ---
 
@@ -96,7 +96,7 @@ Continuous profiling is the production complement to on-demand `dotnet-trace`: i
 | Answers | what/where/which service | why (CPU/memory/GC/threads) at code level |
 | Tools | OTel + backend | `dotnet-*`, PerfView, VS, continuous profiler |
 
-Telemetry detects and localizes (this route is slow, this service, memory is climbing); profiling/diagnostics drill into the *code-level cause* (this method burns CPU, these objects leak, this thread is blocked). You need both: observability for the broad, always-on view; diagnostics for deep root-cause. **Measure, don't guess** (CSharpBook Ch15 §08) — profile to find the real hot path before optimizing.
+Telemetry detects and localizes (this route is slow, this service, memory is climbing); profiling/diagnostics drill into the *code-level cause* (this method burns CPU, these objects leak, this thread is blocked). You need both: observability for the broad, always-on view; diagnostics for deep root-cause. **Measure, don't guess** (Ch32) — profile to find the real hot path before optimizing.
 
 ---
 
@@ -112,7 +112,7 @@ Some modes (full instrumentation) add overhead. Prefer low-overhead **sampling**
 
 ### Profiling a Debug build
 
-Debug builds aren't optimized — numbers are meaningless. Profile/benchmark in **Release** (CSharpBook Ch15 §08, Ch16 §07).
+Debug builds aren't optimized — numbers are meaningless. Profile/benchmark in **Release** (Ch32, Ch29 §07).
 
 ### Confusing diagnostics with observability
 
@@ -130,6 +130,6 @@ Tools like `dotnet-dump` are on-demand deep dives, not a substitute for always-o
 - The cross-platform **`dotnet-*` tools** (production-safe, EventPipe-based): **`dotnet-counters`** (live metrics — first triage), **`dotnet-trace`** (CPU/event traces → hot stacks), **`dotnet-gcdump`** (heap snapshots → leaks), **`dotnet-dump`**/**`dotnet-stack`** (crashes/hangs/state).
 - Workflow: metrics alert → `dotnet-counters` triage (CPU/GC/thread-pool/exceptions) → the right deep tool (`-trace`/`-gcdump`/`-dump`) → fix → verify. Leak hunt = `gcdump` snapshots + `gcroot`.
 - **PerfView/VS profiler** for deep CPU/allocation analysis; **continuous profilers** (App Insights/Datadog/Pyroscope) for always-on production profiling.
-- Profiling (code-level *why*) complements observability (operation-level *what/where*) — **measure, don't guess**; profile in Release. Full coverage: CSharpBook Ch15 §08.
+- Profiling (code-level *why*) complements observability (operation-level *what/where*) — **measure, don't guess**; profile in Release. Full coverage: Ch32.
 
 → Next: [10-HealthChecks.md](10-HealthChecks.md)

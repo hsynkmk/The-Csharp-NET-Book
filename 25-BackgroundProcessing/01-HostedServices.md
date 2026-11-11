@@ -20,7 +20,7 @@ public class StartupTasks(IServiceProvider services, ILogger<StartupTasks> log) 
 builder.Services.AddHostedService<StartupTasks>();
 ```
 
-> Introduced in [Ch03 §01](../17-HostingDIConfig/01-GenericHost.md); this chapter goes deep on background work patterns. `IHostedService` is the foundation everything else here builds on.
+> Introduced in [Ch17 §01](../17-HostingDIConfig/01-GenericHost.md); this chapter goes deep on background work patterns. `IHostedService` is the foundation everything else here builds on.
 
 ---
 
@@ -77,9 +77,9 @@ public class MigrationHostedService(IServiceProvider services) : IHostedService 
 }
 ```
 
-This works for a **single instance**, but auto-migrating on startup across **multiple instances** is dangerous (instances race to apply migrations, and a bad migration takes down all instances) — see [Ch05 §05](../19-EFCore/05-Migrations.md). For production, prefer applying migrations as a controlled deploy step. The pattern illustrates `StartAsync` for startup work, but choose where you run migrations carefully.
+This works for a **single instance**, but auto-migrating on startup across **multiple instances** is dangerous (instances race to apply migrations, and a bad migration takes down all instances) — see [Ch19 §05](../19-EFCore/05-Migrations.md). For production, prefer applying migrations as a controlled deploy step. The pattern illustrates `StartAsync` for startup work, but choose where you run migrations carefully.
 
-Note the **scope-per-operation**: a hosted service is a singleton, so it can't inject a scoped `DbContext` — create a scope (`CreateAsyncScope`) and resolve from it ([03-WorkerServices.md](03-WorkerServices.md), [Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)).
+Note the **scope-per-operation**: a hosted service is a singleton, so it can't inject a scoped `DbContext` — create a scope (`CreateAsyncScope`) and resolve from it ([03-WorkerServices.md](03-WorkerServices.md), [Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)).
 
 ---
 
@@ -119,7 +119,7 @@ It's a singleton — injecting a scoped `DbContext` is a captive dependency. Cre
 
 ### Auto-migrating across multiple instances
 
-Instances race; a bad migration kills them all. Apply migrations as a controlled deploy step, not in `StartAsync` across replicas ([Ch05 §05](../19-EFCore/05-Migrations.md)).
+Instances race; a bad migration kills them all. Apply migrations as a controlled deploy step, not in `StartAsync` across replicas ([Ch19 §05](../19-EFCore/05-Migrations.md)).
 
 ### Not handling `StartAsync` exceptions
 
@@ -137,6 +137,6 @@ An unhandled exception stops the host (app fails to start). Fine for fail-fast; 
 - **`StartAsync` blocks startup until it returns** — keep it fast (kick off work, don't do long-running work there); long loops belong in **`BackgroundService`** ([02](02-BackgroundService.md)).
 - Use raw `IHostedService` for **explicit start/stop hooks** (one-time startup work, resource setup/teardown); it's a **singleton** (create a scope for scoped services).
 - An exception in `StartAsync` **stops the host** (fail-fast) — handle it if the app should start anyway.
-- Startup migrations illustrate the pattern but need care across multiple instances (apply as a controlled deploy step instead — [Ch05 §05](../19-EFCore/05-Migrations.md)).
+- Startup migrations illustrate the pattern but need care across multiple instances (apply as a controlled deploy step instead — [Ch19 §05](../19-EFCore/05-Migrations.md)).
 
 → Next: [02-BackgroundService.md](02-BackgroundService.md)

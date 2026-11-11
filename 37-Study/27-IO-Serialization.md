@@ -141,4 +141,4 @@ A: Stream it — `StreamReader.ReadLineAsync` or `File.ReadLinesAsync` — never
 - **`ArrayPool<byte>`-backed reads**: `stream.ReadAsync(Memory<byte>)` with a pooled buffer avoids per-read allocations in high-throughput paths — pair with `ArrayPool<T>.Shared.Rent`/`Return` in a `finally` ([13-MemoryAndGC.md](13-MemoryAndGC.md)).
 - **`FileShare` and file locking differ across platforms** — Windows enforces sharing modes, Unix largely advisory. Cross-platform code should not rely on the OS to serialize writers.
 
-→ Deeper: [`../13-IO/`](../15-IO/README.md) · Related: [25-Fundamentals-Strings.md](25-Fundamentals-Strings.md), [26-Reflection-Metaprogramming.md](26-Reflection-Metaprogramming.md)
+→ Deeper: [`15-IO`](../15-IO/README.md) · Related: [25-Fundamentals-Strings.md](25-Fundamentals-Strings.md), [26-Reflection-Metaprogramming.md](26-Reflection-Metaprogramming.md)

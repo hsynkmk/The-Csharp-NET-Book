@@ -80,7 +80,7 @@ TimeZoneInfo userZone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 DateTimeOffset userLocal = TimeZoneInfo.ConvertTime(order.CreatedAt, userZone);
 ```
 
-- Persist as **ISO 8601 ("O")** with **`InvariantCulture`** — sortable, unambiguous, locale-independent (CSharpBook Ch13 §08).
+- Persist as **ISO 8601 ("O")** with **`InvariantCulture`** — sortable, unambiguous, locale-independent (Ch15 §08).
 - Databases: prefer columns that store the instant/offset (`timestamptz` in Postgres, `datetimeoffset` in SQL Server).
 - Convert to a user's zone **only at the presentation layer**.
 
@@ -163,7 +163,7 @@ Assert.True(svc2.IsExpired(expiredToken));
 fake.Advance(TimeSpan.FromHours(1));   // move time forward deterministically
 ```
 
-`TimeProvider` also abstracts timers (`CreateTimer`) and `Task.Delay`, so time-dependent async code becomes testable too. This is the modern replacement for static-clock mocking (CSharpBook Ch16 §03).
+`TimeProvider` also abstracts timers (`CreateTimer`) and `Task.Delay`, so time-dependent async code becomes testable too. This is the modern replacement for static-clock mocking (Ch31 §03).
 
 ---
 
@@ -203,4 +203,4 @@ Adding hours to a local `DateTime` across a DST boundary gives wrong results. Do
 - Use **`UtcNow`**, not `Now`, for logic/timestamps.
 - Inject **`TimeProvider`** (with `FakeTimeProvider` in tests) instead of calling `DateTime.Now` — the modern, testable way to handle time.
 
-→ Next: [07-Globalization.md](../15-IO/08-Globalization.md)
+→ Next: [08-Globalization.md](../15-IO/08-Globalization.md)

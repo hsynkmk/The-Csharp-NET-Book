@@ -41,7 +41,7 @@ nameTextBox.DataBindings.Add("Text", binding, nameof(Product.Name));
 
 ## Modern .NET WinForms
 
-On modern .NET, WinForms gains improvements over the old .NET Framework version: better high-DPI support, performance gains, and you can use the **Generic Host / DI** ([Ch03](../17-HostingDIConfig/README.md)) to bootstrap services and resolve forms from the container — bringing dependency injection to WinForms:
+On modern .NET, WinForms gains improvements over the old .NET Framework version: better high-DPI support, performance gains, and you can use the **Generic Host / DI** ([Ch17](../17-HostingDIConfig/README.md)) to bootstrap services and resolve forms from the container — bringing dependency injection to WinForms:
 
 ```csharp
 var host = Host.CreateApplicationBuilder().Build();   // configure services first
@@ -66,7 +66,7 @@ It's *not* the choice for modern consumer-facing apps (no Fluent design, dated l
 
 ## Applying MVVM-ish patterns (optional)
 
-Although WinForms is event-centric, you *can* improve testability by pushing logic out of event handlers into separate classes (a "presenter" / view-model), keeping the form thin. Full MVVM with binding is possible but less natural than in WPF/WinUI. For small tools, the straightforward event model is fine; for larger WinForms apps, separating logic into presenters (the MVP pattern) aids maintainability and testing ([Ch17 Testing](../31-Testing/README.md)).
+Although WinForms is event-centric, you *can* improve testability by pushing logic out of event handlers into separate classes (a "presenter" / view-model), keeping the form thin. Full MVVM with binding is possible but less natural than in WPF/WinUI. For small tools, the straightforward event model is fine; for larger WinForms apps, separating logic into presenters (the MVP pattern) aids maintainability and testing ([Ch31 Testing](../31-Testing/README.md)).
 
 ---
 

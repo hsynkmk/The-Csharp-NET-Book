@@ -100,4 +100,4 @@ A: No — `Nullable<int>` is a struct (HasValue + value). Boxing it does allocat
 - **Escape analysis (.NET 10)**: the JIT can stack-allocate some objects that provably don't escape — reducing heap pressure without code changes.
 - Generic specialization: the JIT shares one machine-code body for all **reference-type** `T` (references are uniform) but generates a **separate** specialized body per **value-type** `T` (so `List<int>` is monomorphized and box-free).
 
-→ Deeper: [`../03-TypeSystem/`](../03-TypeSystem/README.md), [`../09-MemoryPerformance/`](../09-MemoryPerformance/README.md)
+→ Deeper: [`03-TypeSystem`](../03-TypeSystem/README.md), [`09-MemoryPerformance`](../09-MemoryPerformance/README.md)

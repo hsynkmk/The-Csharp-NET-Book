@@ -195,7 +195,7 @@ public partial class Parser {
 }
 ```
 
-`[GeneratedRegex]` compiles the pattern at build time — faster than `new Regex(...)` and trimming/AOT-safe. See [Chapter 12 §05](../13-Reflection/05-SourceGenerators.md).
+`[GeneratedRegex]` compiles the pattern at build time — faster than `new Regex(...)` and trimming/AOT-safe. See [Chapter 13 §05](../13-Reflection/05-SourceGenerators.md).
 
 For simple cases, `string` methods (`Split`, `IndexOf`, `StartsWith`, `Span`-based parsing) are faster than regex.
 

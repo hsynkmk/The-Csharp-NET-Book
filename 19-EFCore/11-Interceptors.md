@@ -99,7 +99,7 @@ public class SlowQueryInterceptor(ILogger<SlowQueryInterceptor> log) : DbCommand
 }
 ```
 
-Useful for slow-query logging, adding query hints, or correlating SQL with traces ([Ch12 Observability](../26-Observability/README.md)). For ordinary SQL logging, EF's built-in `LogTo` ([09-Performance.md](09-Performance.md)) is simpler — use a command interceptor when you need to *act* on commands (timing thresholds, rewriting), not just log them.
+Useful for slow-query logging, adding query hints, or correlating SQL with traces ([Ch26 Observability](../26-Observability/README.md)). For ordinary SQL logging, EF's built-in `LogTo` ([09-Performance.md](09-Performance.md)) is simpler — use a command interceptor when you need to *act* on commands (timing thresholds, rewriting), not just log them.
 
 ---
 

@@ -102,4 +102,4 @@ A: (STAR) Resolving a technical question with data/a prototype, staying respectf
 - **Observability as a requirement**: how you'd detect/debug the system in prod (3 pillars, health checks, alerting) — seniors design for operability ([20b](20b-Messaging.md)).
 - **Behavioral depth**: senior stories should show **scope and influence** (cross-team decisions, mentoring, architecture calls, owning incidents/postmortems), with quantified business impact and a blameless tone.
 
-→ Deeper: [`../36-BestPractices/`](../36-BestPractices/README.md) (architecture files 15–25), [`../22-Resilience/`](../22-Resilience/README.md), [`../26-Observability/`](../26-Observability/README.md)
+→ Deeper: [`36-BestPractices`](../36-BestPractices/README.md) (architecture files 15–25), [`22-Resilience`](../22-Resilience/README.md), [`26-Observability`](../26-Observability/README.md)

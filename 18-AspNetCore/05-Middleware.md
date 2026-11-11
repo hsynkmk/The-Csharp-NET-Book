@@ -2,7 +2,7 @@
 
 ## The request pipeline
 
-Middleware are the components that process every HTTP request in sequence — the **request pipeline**. Each middleware can inspect/modify the request, short-circuit (return early), or call the next middleware, then act on the response on the way back out. It's a **decorator chain** ([Ch03 §06](../17-HostingDIConfig/06-Decorate.md)) over the request: nested, with each layer wrapping the rest.
+Middleware are the components that process every HTTP request in sequence — the **request pipeline**. Each middleware can inspect/modify the request, short-circuit (return early), or call the next middleware, then act on the response on the way back out. It's a **decorator chain** ([Ch17 §06](../17-HostingDIConfig/06-Decorate.md)) over the request: nested, with each layer wrapping the rest.
 
 ```
 Request  →  [Exception handler] → [HTTPS] → [Static files] → [Routing] → [Auth] → [Endpoint]
@@ -141,7 +141,7 @@ public async Task InvokeAsync(HttpContext context, IScopedService scoped) {  // 
 }
 ```
 
-This is the **key middleware lifetime rule**: constructor = singleton-scoped deps; `InvokeAsync` parameters = per-request (scoped) deps. Injecting a scoped service into the constructor is a captive-dependency bug ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)).
+This is the **key middleware lifetime rule**: constructor = singleton-scoped deps; `InvokeAsync` parameters = per-request (scoped) deps. Injecting a scoped service into the constructor is a captive-dependency bug ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)).
 
 ---
 
@@ -168,7 +168,7 @@ app.UseMiddleware<FactoryMiddleware>();
 | `UseStaticFiles` | serve `wwwroot` | [11](11-StaticFiles.md) |
 | `UseRouting` / endpoints | match & run endpoints | [06](06-Routing.md) |
 | `UseCors` | cross-origin requests | — |
-| `UseAuthentication` / `UseAuthorization` | identity & access | [Ch09](../23-Security/README.md) |
+| `UseAuthentication` / `UseAuthorization` | identity & access | [Ch23](../23-Security/README.md) |
 | `UseRateLimiter` | throttle | [14](14-RateLimiting.md) |
 | `UseOutputCache` | cache responses | [15](../20-DataAndCaching/06-OutputCaching.md) |
 | `UseResponseCompression` | gzip/brotli | — |

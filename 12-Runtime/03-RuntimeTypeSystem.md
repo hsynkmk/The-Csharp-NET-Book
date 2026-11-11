@@ -68,7 +68,7 @@ object o = x;        // BOXING: heap alloc, header + MT(Int32) + the 42
 int y = (int)o;      // UNBOXING: read the value back out
 ```
 
-Boxing is a heap allocation + copy — a classic hidden cost. Generics avoid it (the JIT specializes value-type instantiations — below). See CSharpBook Ch03 §07.
+Boxing is a heap allocation + copy — a classic hidden cost. Generics avoid it (the JIT specializes value-type instantiations — below). See Ch03 §07.
 
 ---
 
@@ -84,9 +84,9 @@ List<int> ints = [];        // specialized: stores 4-byte ints inline, no boxing
 List<string> strs = [];     // shared code with List<object> etc. (T is a pointer)
 ```
 
-This shared-vs-specialized model is why .NET generics give you **both** type safety and value-type performance — unlike Java's type-erased generics (which box) or C++ templates (which specialize everything, bloating code). Generic math (`INumber<T>`, CSharpBook Ch04) leans on value-type specialization for zero-overhead numeric generics.
+This shared-vs-specialized model is why .NET generics give you **both** type safety and value-type performance — unlike Java's type-erased generics (which box) or C++ templates (which specialize everything, bloating code). Generic math (`INumber<T>`, Ch04) leans on value-type specialization for zero-overhead numeric generics.
 
-`MakeGenericType`/`MakeGenericMethod` create instantiations at runtime via reflection — which is why Native AOT (no JIT) struggles with instantiations it didn't see at build ([03-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
+`MakeGenericType`/`MakeGenericMethod` create instantiations at runtime via reflection — which is why Native AOT (no JIT) struggles with instantiations it didn't see at build ([04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
 
 ---
 
@@ -114,7 +114,7 @@ Static fields aren't in instances — they live in storage referenced by the MT 
 
 ### Boxing in disguise
 
-Passing a struct to an `object`/non-generic-interface parameter, putting it in a non-generic collection, or string-formatting it can box. Use generics and `Span<T>` to stay unboxed. (CSharpBook Ch03 §07, Ch17 §03.)
+Passing a struct to an `object`/non-generic-interface parameter, putting it in a non-generic collection, or string-formatting it can box. Use generics and `Span<T>` to stay unboxed. (Ch03 §07, Ch31 §03.)
 
 ### Interface calls on structs box (sometimes)
 
@@ -139,4 +139,4 @@ Millions of tiny reference objects each pay the 16-byte header. For dense data, 
 - Casts/`is`/`as` consult the MT (pointer compare or base/interface walk); `sealed` enables faster checks and devirtualization.
 - Inspect with `dumpmt`/`dumpobj` in `dotnet-dump`.
 
-→ Next: [06-Assemblies.md](04-Assemblies.md)
+→ Next: [04-Assemblies.md](04-Assemblies.md)

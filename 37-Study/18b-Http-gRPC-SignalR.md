@@ -175,7 +175,7 @@ delimiter). Treating one `Read` as one message is the classic socket bug.
 - **Reusing an `HttpRequestMessage`** — it's single-use. Retrying with the same instance throws;
   clone it.
 - **A scoped service captured in a `DelegatingHandler` field** — handlers are pooled and
-  long-lived, so it's a captive dependency ([03](15-DI-Hosting-Config.md)).
+  long-lived, so it's a captive dependency ([15](15-DI-Hosting-Config.md)).
 - **Retrying non-idempotent requests** — a POST that times out may well have succeeded. Retrying
   creates the order twice. Use an idempotency key, or don't retry.
 - **Retry without jitter** — every client retries at the same moment after an outage and
@@ -312,7 +312,7 @@ A: `AddHttpClient<T>().AddStandardResilienceHandler()` — a pre-tuned Polly pip
   API shape around that if a browser is ever a client.
 - **Azure SignalR Service moves connection handling out of your app**, which changes your scaling
   math entirely: your instances stop being connection-bound and you no longer need sticky sessions
-  or a backplane ([20](33-Azure.md)).
+  or a backplane ([33](33-Azure.md)).
 - **Correlation headers belong in a `DelegatingHandler`**, not at call sites — it's the only way
   to guarantee every outbound request carries them, and it's how the trace survives the hop
   ([20a](20a-Observability.md)).

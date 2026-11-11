@@ -189,7 +189,7 @@ public List<Order>? GetOrders() => _orders.Count > 0 ? _orders : null;
 
 **Why bad**: Adds complexity and bugs for gains that don't matter; obscures intent; you usually optimize the wrong thing without profiling.
 
-**Fix**: Write clear code first; **profile** to find real hot spots; optimize only those (see [03-PerformanceIdioms.md](03-PerformanceIdioms.md), [Chapter 15 §08](../32-Performance/README.md)).
+**Fix**: Write clear code first; **profile** to find real hot spots; optimize only those (see [03-PerformanceIdioms.md](03-PerformanceIdioms.md), [Chapter 32](../32-Performance/README.md)).
 
 ---
 
@@ -255,7 +255,7 @@ void Read(Stream s) { using var r = new StreamReader(s); ... }   // closes s!
 void Call() { var c = new HttpClient(); ... }                     // socket exhaustion
 ```
 
-**Fix**: Use `leaveOpen: true` when you don't own a resource; use `IHttpClientFactory` / a shared `HttpClient`; `using`/`await using` for resources you do own. See [Chapter 09 §03](../09-MemoryPerformance/03-IDisposable.md), [Chapter 13 §02](../15-IO/02-Streams.md).
+**Fix**: Use `leaveOpen: true` when you don't own a resource; use `IHttpClientFactory` / a shared `HttpClient`; `using`/`await using` for resources you do own. See [Chapter 09 §03](../09-MemoryPerformance/03-IDisposable.md), [Chapter 15 §02](../15-IO/02-Streams.md).
 
 ---
 

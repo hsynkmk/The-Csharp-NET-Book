@@ -1,6 +1,6 @@
 # 15 — Interop & Native
 
-> Maps to C# [14-InteropAOT](../16-InteropAOT/README.md). P/Invoke becomes **JNI + the Foreign Function & Memory (FFM) API**, and Native AOT becomes **GraalVM Native Image**.
+> Maps to C# [16-InteropAOT](../16-InteropAOT/README.md). P/Invoke becomes **JNI + the Foreign Function & Memory (FFM) API**, and Native AOT becomes **GraalVM Native Image**.
 
 ---
 

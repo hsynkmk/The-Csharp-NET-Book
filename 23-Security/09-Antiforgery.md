@@ -119,4 +119,4 @@ CSRF (forged cross-site requests) and XSS (injecting scripts) are different atta
 - **`SameSite` cookies** (`Lax`/`Strict`) are a browser-level complement that blocks cross-site cookie sending — use **alongside** antiforgery tokens (defense in depth).
 - **Cookie auth needs CSRF protection; bearer-token APIs don't** (header isn't auto-sent). Cookie-authenticated SPAs/APIs need header-based antiforgery.
 
-→ Next: [10-Cryptography.md](../14-BCL/04-Cryptography.md)
+→ Next: [04-Cryptography.md](../14-BCL/04-Cryptography.md)

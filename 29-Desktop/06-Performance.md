@@ -28,7 +28,7 @@ private async void Load_Click(object s, EventArgs e) {
 - Use **`Task.Run`** for CPU-bound work, then update the UI on completion (the await marshals back).
 - **Marshal cross-thread updates**: touching a control from a background thread throws. Use the dispatcher (`Dispatcher.Invoke` in WPF/WinUI/Avalonia, `Control.Invoke` in WinForms) — or just `await`, which returns to the UI context automatically.
 
-This is the same async model as everywhere in .NET (CSharpBook async chapter) — desktop just makes thread-affinity violations crash visibly.
+This is the same async model as everywhere in .NET ([Chapter 08](../08-Concurrency/README.md)) — desktop just makes thread-affinity violations crash visibly.
 
 ---
 
@@ -36,7 +36,7 @@ This is the same async model as everywhere in .NET (CSharpBook async chapter) �
 
 Rendering thousands of rows of UI is slow and memory-heavy. **UI virtualization** renders only the items currently visible (plus a buffer), recycling containers as you scroll — the single biggest win for data-heavy desktop apps:
 
-- **WPF**: `VirtualizingStackPanel` is the default for `ListBox`/`ListView`/`DataGrid`; ensure `VirtualizingPanel.IsVirtualizing="True"` and use **container recycling** (`VirtualizationMode=Recycling`). **Don't** put an `ItemsControl` in a `ScrollViewer` that gives it infinite height — that disables virtualization (same trap as MAUI — [Ch15 §03](../28-MAUI/03-Layouts.md)).
+- **WPF**: `VirtualizingStackPanel` is the default for `ListBox`/`ListView`/`DataGrid`; ensure `VirtualizingPanel.IsVirtualizing="True"` and use **container recycling** (`VirtualizationMode=Recycling`). **Don't** put an `ItemsControl` in a `ScrollViewer` that gives it infinite height — that disables virtualization (same trap as MAUI — [Ch28 §03](../28-MAUI/03-Layouts.md)).
 - **WinUI 3 / Avalonia**: virtualizing list panels similarly render only visible items.
 - **WinForms**: `DataGridView` is efficient for large grids; for huge data use **virtual mode** (`VirtualMode = true`, supply cells on demand via `CellValueNeeded`) so it doesn't hold every row in memory.
 
@@ -52,7 +52,7 @@ Rendering thousands of rows of UI is slow and memory-heavy. **UI virtualization*
 
 The layout and visual tree cost real time on every change:
 
-- **Minimize visual-tree depth**: deeply nested panels multiply measure/arrange passes. Prefer a `Grid` over nested `StackPanel`s for structure (WPF/WinUI/Avalonia) — same principle as MAUI ([Ch15 §03](../28-MAUI/03-Layouts.md)).
+- **Minimize visual-tree depth**: deeply nested panels multiply measure/arrange passes. Prefer a `Grid` over nested `StackPanel`s for structure (WPF/WinUI/Avalonia) — same principle as MAUI ([Ch28 §03](../28-MAUI/03-Layouts.md)).
 - **Avoid layout thrash**: changing properties that trigger a full re-layout in a tight loop (or per-frame) is expensive. Batch updates; freeze collections during bulk changes.
 - **Freeze immutable resources** (WPF): `Freezable` objects (brushes, geometries) that won't change can be **`Freeze()`d** so WPF skips change tracking and can share them across threads — a cheap perf win for shared brushes/pens.
 - **Compiled bindings** (`{x:Bind}` in WinUI, `x:DataType` in WPF/Avalonia) avoid per-binding reflection — faster and compile-checked ([03-WinUI3.md](03-WinUI3.md)).
@@ -69,7 +69,7 @@ WPF, WinUI 3, and Avalonia render via the GPU (DirectX/Skia) — most rendering 
 ## Startup and memory
 
 - **Startup**: defer non-essential initialization; don't construct a huge object/DI graph or do blocking I/O before the first window shows. Show the window fast, load data after.
-- **Images**: like mobile ([Ch15 §10](../28-MAUI/10-Performance.md)), decode images to display size — full-resolution bitmaps in a list spike memory. WPF: set `BitmapImage.DecodePixelWidth`/`Height`.
+- **Images**: like mobile ([Ch28 §10](../28-MAUI/10-Performance.md)), decode images to display size — full-resolution bitmaps in a list spike memory. WPF: set `BitmapImage.DecodePixelWidth`/`Height`.
 - **Leaks**: a common desktop leak is **event-handler retention** — subscribing to a long-lived object's event from a short-lived view without unsubscribing keeps the view alive. Unsubscribe (or use weak events — WPF's `WeakEventManager`).
 
 ---

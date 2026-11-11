@@ -51,7 +51,7 @@ OAuth has several grant types ("flows"); the modern, secure choice for almost al
 | Flow | Use |
 |---|---|
 | **Authorization Code + PKCE** | **the default** — web apps, SPAs, mobile, native apps |
-| **Client Credentials** | service-to-service (no user — [Ch09 §05](../21-NetworkingHttp/05-Authentication.md)) |
+| **Client Credentials** | service-to-service (no user — [Ch21 §05](../21-NetworkingHttp/05-Authentication.md)) |
 | **Device Code** | input-constrained devices (TVs, CLI) |
 | ~~Implicit~~ | **deprecated** (token in URL — insecure) |
 | ~~Resource Owner Password~~ | **deprecated** (app handles the password — defeats the point) |

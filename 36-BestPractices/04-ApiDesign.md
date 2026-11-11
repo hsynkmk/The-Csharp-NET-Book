@@ -157,7 +157,7 @@ A change is **breaking** if it can break a consumer at compile time or runtime:
 
 \*Adding to an interface breaks implementers — unless you provide a **default interface method** (C# 8+), which lets you extend an interface without breaking existing implementers.
 
-Follow **SemVer** (see [Chapter 15 §03](../30-BuildTooling/03-NuGet.md)): breaking changes → major version bump. Use `[Obsolete]` to deprecate before removing:
+Follow **SemVer** (see [Chapter 30 §03](../30-BuildTooling/03-NuGet.md)): breaking changes → major version bump. Use `[Obsolete]` to deprecate before removing:
 
 ```csharp
 [Obsolete("Use ProcessAsync instead. Will be removed in v3.0.")]

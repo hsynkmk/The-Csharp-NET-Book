@@ -26,7 +26,7 @@ Blazor's form story centers on **`EditForm`**, which binds to a model object, tr
 
 ## Validation with DataAnnotations
 
-The most common validation approach: annotate the model with DataAnnotations attributes ([Ch03 §10](../17-HostingDIConfig/12-OptionsValidation.md) uses the same attributes for options) and drop a `<DataAnnotationsValidator />` inside the form. Blazor validates on field change and on submit:
+The most common validation approach: annotate the model with DataAnnotations attributes ([Ch17 §12](../17-HostingDIConfig/12-OptionsValidation.md) uses the same attributes for options) and drop a `<DataAnnotationsValidator />` inside the form. Blazor validates on field change and on submit:
 
 ```csharp
 public class Person {
@@ -41,7 +41,7 @@ public class Person {
 - **`<ValidationSummary />`** shows all errors.
 - `OnValidSubmit` fires only when validation passes; `OnInvalidSubmit` when it doesn't.
 
-This shares the same attribute vocabulary as server-side model validation ([Ch04 §08](../18-AspNetCore/08-Validation.md)) — and you can reuse the *same model class* on client and server, a Blazor advantage.
+This shares the same attribute vocabulary as server-side model validation ([Ch18 §08](../18-AspNetCore/08-Validation.md)) — and you can reuse the *same model class* on client and server, a Blazor advantage.
 
 ---
 
@@ -88,7 +88,7 @@ Deriving from `InputBase<T>` means your custom input participates in the form's 
 
 ## Server-side form handling (static SSR)
 
-In static SSR (no interactivity — [02-RenderModes.md](02-RenderModes.md)), modern Blazor supports **standard HTTP form posts** with model binding via `[SupplyParameterFromForm]`, plus built-in antiforgery protection ([Ch10 §09](../23-Security/09-Antiforgery.md)):
+In static SSR (no interactivity — [02-RenderModes.md](02-RenderModes.md)), modern Blazor supports **standard HTTP form posts** with model binding via `[SupplyParameterFromForm]`, plus built-in antiforgery protection ([Ch23 §09](../23-Security/09-Antiforgery.md)):
 
 ```razor
 @page "/contact"

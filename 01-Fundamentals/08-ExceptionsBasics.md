@@ -297,7 +297,7 @@ Two schools of thought:
 
 `int.TryParse` returns false because parsing user input often fails; `int.Parse` throws because if you're sure it's an int, failure is a bug.
 
-For complex flows, **Result types** (a `(bool ok, T value, string error)` style record) work well — see [Chapter 17 §08 (DefensiveProgramming)](../36-BestPractices/08-DefensiveProgramming.md).
+For complex flows, **Result types** (a `(bool ok, T value, string error)` style record) work well — see [Chapter 36 §08 (DefensiveProgramming)](../36-BestPractices/08-DefensiveProgramming.md).
 
 ---
 
@@ -383,6 +383,6 @@ This file covered the mechanics. For more:
 
 - **`IDisposable` and resource cleanup** — [Chapter 09 §03](../09-MemoryPerformance/03-IDisposable.md).
 - **Async exception handling** — [Chapter 08 §02](../08-Concurrency/02-AsyncAwaitFundamentals.md) and [Chapter 08 §17](../08-Concurrency/17-CommonAsyncBugs.md).
-- **Exception design guidelines** — [Chapter 17 §04 (API Design)](../36-BestPractices/04-ApiDesign.md) and [Chapter 17 §08 (Defensive Programming)](../36-BestPractices/08-DefensiveProgramming.md).
+- **Exception design guidelines** — [Chapter 36 §04 (API Design)](../36-BestPractices/04-ApiDesign.md) and [Chapter 36 §08 (Defensive Programming)](../36-BestPractices/08-DefensiveProgramming.md).
 
 → Next: [09-CommentsAndXmlDocs.md](09-CommentsAndXmlDocs.md)

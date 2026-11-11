@@ -22,13 +22,13 @@ That `builder` exposes `Services` (DI), `Configuration`, `Logging`, and `Environ
 
 ## Why a host exists
 
-Before the Generic Host, console apps, web apps, and services each had their own ad-hoc startup. The host unifies them: **the same DI container, config system, and logging** power all app types. A web app is just `WebApplication.CreateBuilder` (a host specialized for HTTP — [Ch04](../18-AspNetCore/README.md)); a worker is `Host.CreateApplicationBuilder`. The skills transfer completely.
+Before the Generic Host, console apps, web apps, and services each had their own ad-hoc startup. The host unifies them: **the same DI container, config system, and logging** power all app types. A web app is just `WebApplication.CreateBuilder` (a host specialized for HTTP — [Ch18](../18-AspNetCore/README.md)); a worker is `Host.CreateApplicationBuilder`. The skills transfer completely.
 
 The host also provides:
 - **Composition root** — one place to register all services ([02-DependencyInjection.md](02-DependencyInjection.md)).
 - **Graceful startup/shutdown** — ordered start, ordered stop, cancellation on Ctrl+C/SIGTERM.
-- **Configuration layering** — appsettings, env vars, secrets, command line, merged with precedence ([07-Configuration.md](07-IConfiguration.md)).
-- **Logging** — `ILogger` configured and injectable everywhere ([09-LoggingPrimer.md](14-LoggingPrimer.md)).
+- **Configuration layering** — appsettings, env vars, secrets, command line, merged with precedence ([07-IConfiguration.md](07-IConfiguration.md)).
+- **Logging** — `ILogger` configured and injectable everywhere ([14-LoggingPrimer.md](14-LoggingPrimer.md)).
 
 ---
 
@@ -95,7 +95,7 @@ public class Worker(ILogger<Worker> logger) : BackgroundService {
 builder.Services.AddHostedService<Worker>();
 ```
 
-`BackgroundService` wraps `IHostedService` with an `ExecuteAsync(stoppingToken)` long-running loop — the standard base for background work. The `stoppingToken` is signaled on shutdown; honor it to stop promptly. This chapter introduces it; **Chapter 08 (Background Processing)** covers hosted services, queued work, scheduling, and reliability in depth.
+`BackgroundService` wraps `IHostedService` with an `ExecuteAsync(stoppingToken)` long-running loop — the standard base for background work. The `stoppingToken` is signaled on shutdown; honor it to stop promptly. This chapter introduces it; **Chapter 25 (Background Processing)** covers hosted services, queued work, scheduling, and reliability in depth.
 
 > Critical: `StartAsync` blocks the host's startup until it returns. Long work belongs in `ExecuteAsync` (which runs *after* startup), not in `StartAsync` — a slow `StartAsync` delays the whole app coming up. And an unhandled exception in `ExecuteAsync` stops the host by default (.NET 6+ `BackgroundServiceExceptionBehavior`).
 
@@ -117,7 +117,7 @@ public class GracefulWorker(IHostApplicationLifetime lifetime, ILogger<GracefulW
 }
 ```
 
-`IHostApplicationLifetime` exposes `ApplicationStarted`, `ApplicationStopping`, `ApplicationStopped` tokens and `StopApplication()`. The host gives hosted services a **shutdown timeout** (default 30s, configurable via `HostOptions.ShutdownTimeout`) to finish — honor cancellation so you drain in-flight work cleanly (vital for zero-downtime deploys and Kubernetes pod termination). Covered fully in [Ch08 §08](../25-BackgroundProcessing/README.md).
+`IHostApplicationLifetime` exposes `ApplicationStarted`, `ApplicationStopping`, `ApplicationStopped` tokens and `StopApplication()`. The host gives hosted services a **shutdown timeout** (default 30s, configurable via `HostOptions.ShutdownTimeout`) to finish — honor cancellation so you drain in-flight work cleanly (vital for zero-downtime deploys and Kubernetes pod termination). Covered fully in [Ch25](../25-BackgroundProcessing/README.md).
 
 ---
 
@@ -192,6 +192,6 @@ By default (.NET 6+) an unhandled exception in `ExecuteAsync` **stops the host**
 - `builder` exposes **`Services`, `Configuration`, `Logging`, `Environment`**; `Build()` → `IHost`; `RunAsync()` starts, runs, and shuts down gracefully.
 - **Hosted services** start in registration order, stop in **reverse**; **`BackgroundService.ExecuteAsync(stoppingToken)`** is the standard long-running-loop base (honor the token).
 - Keep `StartAsync` fast (it blocks startup); handle `ExecuteAsync` exceptions; create a **scope per work item** to use scoped services in a (singleton) hosted service.
-- **`IHostApplicationLifetime`** + a shutdown timeout enable graceful drain — essential for zero-downtime deploys. Background work in depth: [Chapter 08](../25-BackgroundProcessing/README.md).
+- **`IHostApplicationLifetime`** + a shutdown timeout enable graceful drain — essential for zero-downtime deploys. Background work in depth: [Chapter 25](../25-BackgroundProcessing/README.md).
 
 → Next: [02-DependencyInjection.md](02-DependencyInjection.md)

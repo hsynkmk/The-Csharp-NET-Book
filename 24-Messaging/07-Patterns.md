@@ -65,7 +65,7 @@ x.AddEntityFrameworkOutbox<AppDbContext>(o => { o.UsePostgres(); o.UseBusOutbox(
 // Publish inside a SaveChanges transaction → message goes to the outbox table atomically, relayed later
 ```
 
-The outbox guarantees the DB change and the message publish are **effectively atomic** (both or neither) — no lost messages, no phantom messages. It's the standard solution to "save to the DB and reliably publish an event," and the reason you **don't** need distributed transactions ([Ch05 §08](../19-EFCore/08-Transactions.md)). (The receiving side can use an **inbox** — dedup incoming message ids in the same transaction as processing — for idempotency.)
+The outbox guarantees the DB change and the message publish are **effectively atomic** (both or neither) — no lost messages, no phantom messages. It's the standard solution to "save to the DB and reliably publish an event," and the reason you **don't** need distributed transactions ([Ch19 §08](../19-EFCore/08-Transactions.md)). (The receiving side can use an **inbox** — dedup incoming message ids in the same transaction as processing — for idempotency.)
 
 ---
 
@@ -118,7 +118,7 @@ Saving to the DB then publishing (or vice versa) risks lost or phantom messages 
 
 ### Distributed transactions for cross-service consistency
 
-2PC across DB + broker (or multiple services) is fragile and poorly supported ([Ch05 §08](../19-EFCore/08-Transactions.md)). Use **outbox + sagas + idempotency** for eventual consistency instead.
+2PC across DB + broker (or multiple services) is fragile and poorly supported ([Ch19 §08](../19-EFCore/08-Transactions.md)). Use **outbox + sagas + idempotency** for eventual consistency instead.
 
 ### Assuming ordering
 

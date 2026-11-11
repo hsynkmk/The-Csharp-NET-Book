@@ -30,7 +30,7 @@ The frameworks emit standardized metrics ([05-Metrics.md](05-Metrics.md))) — m
 | **Runtime** (`System.Runtime`) | GC heap size, gen-0/1/2 counts, time-in-GC, thread-pool queue length, exception count |
 | **EF Core / SqlClient** | query duration, active connections |
 
-So **request rate, error rate, and latency percentiles per route** — the core service SLIs — come for free, dimensioned by **route template** (`/orders/{id}`, low-cardinality — [05-Metrics.md](05-Metrics.md)), status, and method. The runtime metrics surface GC pressure and thread-pool saturation ([Ch01](../12-Runtime/README.md)) — early-warning signals for cascading failure ([Ch11 §01](../22-Resilience/01-WhyResilience.md)). View them live with `dotnet-counters` ([09-Profiling.md](09-Profiling.md)) or export via OTel.
+So **request rate, error rate, and latency percentiles per route** — the core service SLIs — come for free, dimensioned by **route template** (`/orders/{id}`, low-cardinality — [05-Metrics.md](05-Metrics.md)), status, and method. The runtime metrics surface GC pressure and thread-pool saturation ([Ch12](../12-Runtime/README.md)) — early-warning signals for cascading failure ([Ch22 §01](../22-Resilience/01-WhyResilience.md)). View them live with `dotnet-counters` ([09-Profiling.md](09-Profiling.md)) or export via OTel.
 
 ---
 
@@ -113,7 +113,7 @@ The built-ins cover HTTP/DB/runtime, not your domain. Add business metrics/spans
 
 ### Ignoring runtime metrics
 
-GC time and thread-pool queue length are early-warning signals for the cascading failures from [Ch11 §01](../22-Resilience/01-WhyResilience.md). Watch them.
+GC time and thread-pool queue length are early-warning signals for the cascading failures from [Ch22 §01](../22-Resilience/01-WhyResilience.md). Watch them.
 
 ### High-cardinality enrichment
 

@@ -628,7 +628,7 @@ public class Order {
 }
 ```
 
-Encapsulated collection, private setters, state changes via methods that enforce rules — invalid states are unreachable ([02-DomainPersistence.md](16-DomainPersistence.md)).
+Encapsulated collection, private setters, state changes via methods that enforce rules — invalid states are unreachable ([16-DomainPersistence.md](16-DomainPersistence.md)).
 </details>
 
 ---
@@ -658,7 +658,7 @@ public class OrderService(IOrderRepository repo, IEmailSender email) {
 }
 ```
 
-Dependencies are now visible in the constructor and trivially faked in tests — no container needed ([10-AntiPatterns.md](24-ArchitectureAntiPatterns.md), [Ch03 §02](../17-HostingDIConfig/02-DependencyInjection.md)).
+Dependencies are now visible in the constructor and trivially faked in tests — no container needed ([24-ArchitectureAntiPatterns.md](24-ArchitectureAntiPatterns.md), [Ch17 §02](../17-HostingDIConfig/02-DependencyInjection.md)).
 </details>
 
 ---
@@ -685,7 +685,7 @@ public class PlaceOrderHandler(AppDbContext db) : IRequestHandler<PlaceOrderComm
 app.MapPost("/orders", (PlaceOrderCommand cmd, ISender m) => m.Send(cmd));
 ```
 
-The controller is thin (delegates to the handler); business logic lives in the handler/domain ([04-CQRS.md](18-CQRS.md)).
+The controller is thin (delegates to the handler); business logic lives in the handler/domain ([18-CQRS.md](18-CQRS.md)).
 </details>
 
 ---
@@ -709,7 +709,7 @@ public class GetOrderSummaryHandler(AppDbContext db) : IRequestHandler<GetOrderS
 }
 ```
 
-Reads **project to a DTO** (no domain model, no loading whole aggregates) — optimized for the view, unlike writes which go through the domain ([04-CQRS.md](18-CQRS.md)).
+Reads **project to a DTO** (no domain model, no loading whole aggregates) — optimized for the view, unlike writes which go through the domain ([18-CQRS.md](18-CQRS.md)).
 </details>
 
 ---
@@ -739,7 +739,7 @@ public class SendConfirmation : IDomainEventHandler<OrderPlaced> {
 // Infrastructure dispatches events after SaveChanges (e.g., a SaveChanges interceptor).
 ```
 
-The aggregate records the event; infrastructure dispatches after persistence; one handler per reaction ([05-DomainEvents.md](19-DomainEvents.md)).
+The aggregate records the event; infrastructure dispatches after persistence; one handler per reaction ([19-DomainEvents.md](19-DomainEvents.md)).
 </details>
 
 ---
@@ -759,7 +759,7 @@ Features/PlaceOrder/
 └── PlaceOrderResponse.cs
 ```
 
-Everything for "place order" lives together — changing the feature is localized to this folder; it's independent of other slices. The slice shares the **domain** (`Order`) and infrastructure (DbContext) but not application glue ([06-VerticalSlices.md](20-VerticalSlices.md)).
+Everything for "place order" lives together — changing the feature is localized to this folder; it's independent of other slices. The slice shares the **domain** (`Order`) and infrastructure (DbContext) but not application glue ([20-VerticalSlices.md](20-VerticalSlices.md)).
 </details>
 
 ---
@@ -779,7 +779,7 @@ public class AppDbContext(ITenantContext tenant) : DbContext {
 }
 ```
 
-The **global query filter** ([Ch05 §13](../19-EFCore/13-GlobalQueryFilters.md)) scopes *every* query to the tenant, so a forgotten manual `WHERE TenantId` can't leak data. Resolve `ITenantContext` from the authenticated identity, not client input ([07-MultiTenancy.md](21-MultiTenancy.md)).
+The **global query filter** ([Ch19 §13](../19-EFCore/13-GlobalQueryFilters.md)) scopes *every* query to the tenant, so a forgotten manual `WHERE TenantId` can't leak data. Resolve `ITenantContext` from the authenticated identity, not client input ([21-MultiTenancy.md](21-MultiTenancy.md)).
 </details>
 
 ---
@@ -801,7 +801,7 @@ public class PricingService(IFeatureManager features) {
 }
 ```
 
-The flag toggles at runtime (no redeploy) when backed by App Configuration — decoupling release from deployment; remove the flag once fully rolled out ([08-FeatureFlags.md](22-FeatureFlags.md), [Ch20 §09](../35-Azure/09-AppConfig.md)).
+The flag toggles at runtime (no redeploy) when backed by App Configuration — decoupling release from deployment; remove the flag once fully rolled out ([22-FeatureFlags.md](22-FeatureFlags.md), [Ch35 §09](../35-Azure/09-AppConfig.md)).
 </details>
 
 ---
@@ -828,7 +828,7 @@ public class OrdersController : ControllerBase {
 }
 ```
 
-`/api/v1/orders` and `/api/v2/orders` coexist; introduce breaking changes in v2 without breaking v1; deprecate v1 with notice before retiring ([09-Versioning.md](23-Versioning.md)).
+`/api/v1/orders` and `/api/v2/orders` coexist; introduce breaking changes in v2 without breaking v1; deprecate v1 with notice before retiring ([23-Versioning.md](23-Versioning.md)).
 </details>
 
 ---
@@ -848,7 +848,7 @@ public async Task<string> GetConfigAsync(string key, CancellationToken ct = defa
     await _httpClient.GetStringAsync($"/config/{key}", ct).ConfigureAwait(false);
 ```
 
-Make it async (no `.Result` → no starvation/deadlock), **accept and pass a `CancellationToken`**, and use **`ConfigureAwait(false)`** because it's library code that doesn't need the caller's context ([12-AsyncIdiomsAtScale.md](05-AsyncIdioms.md), [10-AntiPatterns.md](24-ArchitectureAntiPatterns.md)).
+Make it async (no `.Result` → no starvation/deadlock), **accept and pass a `CancellationToken`**, and use **`ConfigureAwait(false)`** because it's library code that doesn't need the caller's context ([05-AsyncIdioms.md](05-AsyncIdioms.md), [24-ArchitectureAntiPatterns.md](24-ArchitectureAntiPatterns.md)).
 </details>
 
 ---
@@ -871,7 +871,7 @@ await db.SaveChangesAsync(ct);   // order + outbox row commit atomically
 //    and marks them sent (at-least-once; consumers are idempotent).
 ```
 
-The DB change and the outbox row commit together, so the event is published **iff** the order was saved — no dual-write race ([05-DomainEvents.md](19-DomainEvents.md), [Ch07 §07](../24-Messaging/07-Patterns.md)).
+The DB change and the outbox row commit together, so the event is published **iff** the order was saved — no dual-write race ([19-DomainEvents.md](19-DomainEvents.md), [Ch24 §07](../24-Messaging/07-Patterns.md)).
 </details>
 
 ---
@@ -893,7 +893,7 @@ internal class FieldMapper { }      // implementation detail — was public
 [assembly: InternalsVisibleTo("MyApp.Utils.Tests")]
 ```
 
-Default to **`internal`**; expose only the deliberate public contract; use `[InternalsVisibleTo]` for tests rather than making everything public ([11-CodeOrganization.md](25-CodeOrganization.md)).
+Default to **`internal`**; expose only the deliberate public contract; use `[InternalsVisibleTo]` for tests rather than making everything public ([25-CodeOrganization.md](25-CodeOrganization.md)).
 </details>
 
 ---
@@ -907,7 +907,7 @@ You're building a CRUD admin panel over EF Core. A teammate proposes a generic `
 
 **Against (and the decision)**: `DbContext`/`DbSet<T>` is already a Unit of Work + repository. A generic `Repository<T>` would duplicate it, likely **leak `IQueryable`** (no real abstraction) or **hide EF Core's power** (projections, `AsNoTracking`, `Include` — risking N+1/over-fetch). For a CRUD panel, use **`DbContext`/`DbSet` directly** (or CQRS handlers using EF Core).
 
-**When you'd reconsider**: if the domain must not reference EF Core (Clean architecture) or you have complex repeated queries for an aggregate, introduce a **specific** `IOrderRepository` with intention-revealing methods — not a generic wrapper ([03-RepositoryUnitOfWork.md](17-RepositoryUnitOfWork.md)).
+**When you'd reconsider**: if the domain must not reference EF Core (Clean architecture) or you have complex repeated queries for an aggregate, introduce a **specific** `IOrderRepository` with intention-revealing methods — not a generic wrapper ([17-RepositoryUnitOfWork.md](17-RepositoryUnitOfWork.md)).
 </details>
 
 ---
@@ -936,7 +936,7 @@ public class CacheWarmer(IServiceScopeFactory scopeFactory) {
 }
 ```
 
-Match lifetimes; use `IServiceScopeFactory` to create a scope for scoped dependencies inside a singleton ([10-AntiPatterns.md](24-ArchitectureAntiPatterns.md), [Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)).
+Match lifetimes; use `IServiceScopeFactory` to create a scope for scoped dependencies inside a singleton ([24-ArchitectureAntiPatterns.md](24-ArchitectureAntiPatterns.md), [Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)).
 </details>
 
 ---
@@ -948,12 +948,12 @@ A startup is building a new SaaS product: small team, evolving requirements, a h
 <details>
 <summary>Solution</summary>
 
-**Start with a modular monolith** ([01-SolutionLayout.md](15-SolutionLayout.md)):
+**Start with a modular monolith** ([15-SolutionLayout.md](15-SolutionLayout.md)):
 
-- **One deployable** — simplest to build/test/deploy for a small team and evolving requirements (no distributed-systems tax — [10-AntiPatterns.md](24-ArchitectureAntiPatterns.md) warns against premature microservices).
-- **Strong module boundaries** — `Orders`, `Billing`, `Catalog` as modules with public contracts and `internal` internals, communicating via interfaces/domain events ([05-DomainEvents.md](19-DomainEvents.md)) — microservice-like boundaries **without** the complexity, and **easy to extract** a module into a service later if scaling/team needs justify it.
-- **Within modules**: vertical slices ([06-VerticalSlices.md](20-VerticalSlices.md)) + lightweight CQRS ([04-CQRS.md](18-CQRS.md)) for change-locality; rich domain models where there's real complexity (billing), anemic/CRUD where there isn't (catalog admin).
-- **Multi-tenancy** via per-row + global query filters initially ([07-MultiTenancy.md](21-MultiTenancy.md)), feature flags for safe rollout ([08-FeatureFlags.md](22-FeatureFlags.md)), and Aspire ([Ch18](../33-Aspire/README.md)) to compose it on Azure.
+- **One deployable** — simplest to build/test/deploy for a small team and evolving requirements (no distributed-systems tax — [24-ArchitectureAntiPatterns.md](24-ArchitectureAntiPatterns.md) warns against premature microservices).
+- **Strong module boundaries** — `Orders`, `Billing`, `Catalog` as modules with public contracts and `internal` internals, communicating via interfaces/domain events ([19-DomainEvents.md](19-DomainEvents.md)) — microservice-like boundaries **without** the complexity, and **easy to extract** a module into a service later if scaling/team needs justify it.
+- **Within modules**: vertical slices ([20-VerticalSlices.md](20-VerticalSlices.md)) + lightweight CQRS ([18-CQRS.md](18-CQRS.md)) for change-locality; rich domain models where there's real complexity (billing), anemic/CRUD where there isn't (catalog admin).
+- **Multi-tenancy** via per-row + global query filters initially ([21-MultiTenancy.md](21-MultiTenancy.md)), feature flags for safe rollout ([22-FeatureFlags.md](22-FeatureFlags.md)), and Aspire ([Ch33](../33-Aspire/README.md)) to compose it on Azure.
 
 Defer microservices until a concrete need (independent scaling, separate team cadence) appears — the modular monolith preserves that option cheaply.
 </details>
@@ -962,4 +962,4 @@ Defer microservices until a concrete need (independent scaling, separate team ca
 
 These problems exercise the design layer: applying OCP, composing with decorators, choosing results over exceptions, getting equality right, and inverting dependencies. Together with problems 1–10, you can now recognize *and reflexively fix* the full spectrum of C# design and idiom issues — the mark of an expert.
 
-→ Back to [Chapter 17 README](README.md) · [Book Home](../README.md)
+→ Back to [Chapter 36 README](README.md) · [Book Home](../README.md)

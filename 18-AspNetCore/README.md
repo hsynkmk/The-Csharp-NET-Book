@@ -1,8 +1,8 @@
-# Chapter 04 — ASP.NET Core
+# Chapter 18 — ASP.NET Core
 
 > The framework for HTTP-based applications: Minimal APIs, MVC, Razor Pages, middleware, routing, model binding. .NET's flagship web framework.
 
-**Prerequisites**: Chapter 03 (Hosting & DI). Comfortable with HTTP basics.
+**Prerequisites**: Chapter 17 (Hosting & DI). Comfortable with HTTP basics.
 
 **Time to read**: ~12-16 hours.
 

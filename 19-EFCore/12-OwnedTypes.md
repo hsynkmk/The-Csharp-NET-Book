@@ -57,7 +57,7 @@ public class Order {
 b.Entity<Order>().OwnsOne(o => o.Total);                 // → Total_Amount, Total_Currency columns
 ```
 
-Records ([CSharpBook Ch03 §03]) are perfect value objects (immutable, value equality). Modeling `Money`/`Address`/`DateRange` as owned value objects keeps the domain expressive (`order.Total.Currency`) while persisting cleanly. Value objects encapsulate validation and behavior (a `Money` can reject negative amounts, do currency-checked arithmetic).
+Records ([Ch03 §03]) are perfect value objects (immutable, value equality). Modeling `Money`/`Address`/`DateRange` as owned value objects keeps the domain expressive (`order.Total.Currency`) while persisting cleanly. Value objects encapsulate validation and behavior (a `Money` can reject negative amounts, do currency-checked arithmetic).
 
 ---
 

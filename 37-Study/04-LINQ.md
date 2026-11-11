@@ -103,4 +103,4 @@ A: `Select` projects 1→1 (can yield nested sequences); `SelectMany` flattens 1
 - **Performance**: LINQ allocates iterators/closures per operator — fine generally, but in hot inner loops a plain `for`/`foreach` avoids the allocations ([21a-Aspire-Deployment.md](21a-Aspire-Deployment.md)). Measure first.
 - **EF translation pitfalls**: client-eval was made to throw by default; `AsSplitQuery` avoids cartesian explosion on multiple `Include`s; projecting to DTOs (`Select`) fetches only needed columns ([17-EFCore.md](17-EFCore.md)).
 
-→ Deeper: [`../06-LINQ/`](../06-LINQ/README.md)
+→ Deeper: [`06-LINQ`](../06-LINQ/README.md)

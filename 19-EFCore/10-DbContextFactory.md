@@ -53,11 +53,11 @@ private async Task LoadAsync() {
 }
 ```
 
-This is the **recommended EF pattern for Blazor Server** ([Ch14](../27-Blazor/README.md)) — a fresh, short-lived context per data operation, not a long-lived injected one.
+This is the **recommended EF pattern for Blazor Server** ([Ch27](../27-Blazor/README.md)) — a fresh, short-lived context per data operation, not a long-lived injected one.
 
 ### 3. Singletons & background services
 
-A singleton or `BackgroundService` ([Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)) can't inject a scoped `DbContext` (captive dependency — [Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)). Two options: create a DI scope per work item (`IServiceScopeFactory`), or inject `IDbContextFactory` and create a context per operation:
+A singleton or `BackgroundService` ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)) can't inject a scoped `DbContext` (captive dependency — [Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)). Two options: create a DI scope per work item (`IServiceScopeFactory`), or inject `IDbContextFactory` and create a context per operation:
 
 ```csharp
 public class CleanupWorker(IDbContextFactory<AppDbContext> factory) : BackgroundService {

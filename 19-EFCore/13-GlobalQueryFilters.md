@@ -58,7 +58,7 @@ public class AppDbContext(DbContextOptions o, ITenantContext tenant) : DbContext
 var orders = await db.Orders.ToListAsync(ct);   // → WHERE TenantId = @currentTenant
 ```
 
-The filter references a field captured from the (scoped) context's tenant context, so each request's `DbContext` filters to that request's tenant. This is the safest row-level multi-tenancy approach: a developer **can't accidentally** query across tenants because the filter is always applied. (Multi-tenancy strategies — per-row/per-schema/per-database — in [Ch22 §07](../36-BestPractices/README.md).) Pair with a `SaveChanges` interceptor that stamps `TenantId` on inserts so writes are tenant-scoped too.
+The filter references a field captured from the (scoped) context's tenant context, so each request's `DbContext` filters to that request's tenant. This is the safest row-level multi-tenancy approach: a developer **can't accidentally** query across tenants because the filter is always applied. (Multi-tenancy strategies — per-row/per-schema/per-database — in [Ch36](../36-BestPractices/README.md).) Pair with a `SaveChanges` interceptor that stamps `TenantId` on inserts so writes are tenant-scoped too.
 
 ---
 

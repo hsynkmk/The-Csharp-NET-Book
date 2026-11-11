@@ -108,7 +108,7 @@ try {
 } catch { await tx.RollbackAsync(ct); throw; }
 ```
 
-Commands must be enlisted in the transaction (`cmd.Transaction = tx`). Same atomic-unit principle as EF's transactions ([Ch05 §08](../19-EFCore/08-Transactions.md)) — commit all or roll back all; keep transactions short.
+Commands must be enlisted in the transaction (`cmd.Transaction = tx`). Same atomic-unit principle as EF's transactions ([Ch19 §08](../19-EFCore/08-Transactions.md)) — commit all or roll back all; keep transactions short.
 
 ---
 
@@ -120,7 +120,7 @@ Almost never directly in application code — Dapper gives you the same control 
 - **Provider-specific features** not exposed by Dapper/EF.
 - **Writing a library** (like Dapper) on top of it.
 
-For everyday queries, use **Dapper** ([01-Dapper.md](01-Dapper.md)) or **EF Core** ([Ch05](../19-EFCore/README.md)). Understanding ADO.NET matters mainly so you grasp pooling, parameterization, and what those libraries do underneath.
+For everyday queries, use **Dapper** ([01-Dapper.md](01-Dapper.md)) or **EF Core** ([Ch19](../19-EFCore/README.md)). Understanding ADO.NET matters mainly so you grasp pooling, parameterization, and what those libraries do underneath.
 
 ---
 

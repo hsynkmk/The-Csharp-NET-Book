@@ -68,7 +68,7 @@ The cadence settled into a predictable pattern:
 - **Odd versions (7, 9, 11)** → **STS (Standard-Term Support)**, ~18 months.
 - One major release every **November**.
 
-**Rule of thumb**: production projects target the latest **LTS** (today, .NET 10). Adopt STS only if you need a specific feature and can keep upgrading. See [04-WhatsInTheBox.md](09-WhatsInTheBox.md) for picking versions.
+**Rule of thumb**: production projects target the latest **LTS** (today, .NET 10). Adopt STS only if you need a specific feature and can keep upgrading. See [09-WhatsInTheBox.md](09-WhatsInTheBox.md) for picking versions.
 
 ---
 
@@ -81,7 +81,7 @@ A library targeting netstandard2.0 can be consumed by:
 .NET Framework 4.6.1+   .NET Core 2.0+   Mono   Xamarin   Unity
 ```
 
-Since unification, you can mostly just target `net10.0` (or multi-target). **.NET Standard is now legacy** — still useful for libraries that must support .NET Framework consumers, but for new code targeting modern .NET only, target the version directly. `netstandard2.0` remains the lowest common denominator for maximum reach. (See CSharpBook Chapter 15 on target frameworks.)
+Since unification, you can mostly just target `net10.0` (or multi-target). **.NET Standard is now legacy** — still useful for libraries that must support .NET Framework consumers, but for new code targeting modern .NET only, target the version directly. `netstandard2.0` remains the lowest common denominator for maximum reach. (See Chapter 30 on target frameworks.)
 
 ---
 
@@ -108,7 +108,7 @@ The original Framework couldn't evolve fast enough: Windows-only blocked cloud/L
 - **Cross-platform** (cloud and containers need Linux).
 - **Side-by-side / self-contained** deployment (no global version conflicts).
 - **Open source** (community trust and contribution).
-- **Performance** (each release is measurably faster; see [Chapter 21](../32-Performance/README.md)).
+- **Performance** (each release is measurably faster; see [Chapter 32](../32-Performance/README.md)).
 - **Yearly cadence** (predictable, fast feature delivery).
 
 ---
@@ -122,4 +122,4 @@ The original Framework couldn't evolve fast enough: Windows-only blocked cloud/L
 - **.NET Standard** was a compatibility spec for the split era; now legacy except for libraries needing Framework reach.
 - Prefer the modern stack (ASP.NET Core, EF Core, System.Text.Json, `IHttpClientFactory`, `AssemblyLoadContext`) over Framework-era equivalents.
 
-→ Next: [03-Runtimes.md](08-RuntimesAndSDKs.md)
+→ Next: [08-RuntimesAndSDKs.md](08-RuntimesAndSDKs.md)

@@ -44,7 +44,7 @@ Use static SSR by default; add interactivity only where you actually need it.
 
 ## Interactive Server
 
-The component runs **on the server**, and interactivity flows over a persistent **SignalR WebSocket** ([Ch09 §08](../21-NetworkingHttp/08-SignalR.md)) called a **circuit**. A click in the browser sends the event to the server, your C# runs server-side, the render diff is computed, and the **DOM diff** is sent back over the wire.
+The component runs **on the server**, and interactivity flows over a persistent **SignalR WebSocket** ([Ch21 §08](../21-NetworkingHttp/08-SignalR.md)) called a **circuit**. A click in the browser sends the event to the server, your C# runs server-side, the render diff is computed, and the **DOM diff** is sent back over the wire.
 
 - **Pros**: tiny download (no .NET runtime in the browser), fast startup, full server capabilities (direct DB access, secrets, full BCL), code never ships to the client.
 - **Cons**: every interaction is a **network round-trip** (latency-sensitive; bad on poor connections), the server holds **per-user state** (a "circuit" — memory cost scales with concurrent users), and it **doesn't work offline** or survive a dropped connection gracefully.
@@ -58,7 +58,7 @@ Best for internal/line-of-business apps on reliable networks, where low latency 
 The component's C# is compiled to run on the **.NET WebAssembly runtime in the browser**. After an initial download of the runtime + your assemblies, interactions run **entirely client-side** — no server round-trip per click.
 
 - **Pros**: works **offline**, no per-interaction latency, minimal server load after download, true client app (PWA-capable).
-- **Cons**: **larger initial download** (the .NET runtime + app DLLs — mitigated by AOT, trimming, and caching), slower first interactivity, runs in the browser sandbox (no direct DB/file/secret access — must call APIs ([Ch09](../21-NetworkingHttp/README.md))), and your code ships to the client (don't embed secrets).
+- **Cons**: **larger initial download** (the .NET runtime + app DLLs — mitigated by AOT, trimming, and caching), slower first interactivity, runs in the browser sandbox (no direct DB/file/secret access — must call APIs ([Ch21](../21-NetworkingHttp/README.md))), and your code ships to the client (don't embed secrets).
 
 Best for public-facing apps needing offline support, or to offload work from the server to clients.
 

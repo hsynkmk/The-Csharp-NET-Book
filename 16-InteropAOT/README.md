@@ -21,6 +21,6 @@
 | [Questions.md](Questions.md) | ~15 questions. |
 | [Coding.md](Coding.md) | ~10 problems: write a `LibraryImport` wrapper, build an AOT console app, fix trim warnings. |
 
-Publishing modes (framework-dependent, self-contained, single-file, ReadyToRun, AOT) are in [Chapter 34 — Deployment](../34-Deployment/01-PublishModes.md).
+Publishing modes (framework-dependent, self-contained, single-file, ReadyToRun, AOT) are in [Chapter 34 §01 — Deployment](../34-Deployment/01-PublishModes.md).
 
 → Begin: [01-PInvoke.md](01-PInvoke.md)

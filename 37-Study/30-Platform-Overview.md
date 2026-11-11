@@ -52,21 +52,21 @@ your C#  →  Roslyn  →  IL + metadata (an assembly)  →  CoreCLR: JIT → na
 You usually don't *pick* a runtime — the **workload selects it**. You only opt into AOT
 explicitly. Code is largely portable across all three; the chief exception is Native AOT's
 reflection and codegen restrictions, mitigated by source generators
-([01](14-Runtime-CLR-JIT.md)).
+([14](14-Runtime-CLR-JIT.md)).
 
 ### The ecosystem map
 
 | Area | Pieces |
 |---|---|
-| Web & services | ASP.NET Core, gRPC, SignalR ([04](16-AspNetCore.md), [18b](18b-Http-gRPC-SignalR.md)) |
-| Data | EF Core, Dapper, caching ([05](17-EFCore.md), [18a](18a-DataAccess-Caching.md)) |
+| Web & services | ASP.NET Core, gRPC, SignalR ([16](16-AspNetCore.md), [18b](18b-Http-gRPC-SignalR.md)) |
+| Data | EF Core, Dapper, caching ([17](17-EFCore.md), [18a](18a-DataAccess-Caching.md)) |
 | Background & messaging | hosted services, Channels, brokers ([20b](20b-Messaging.md), [20c](20c-BackgroundProcessing.md)) |
 | Client UI | Blazor, MAUI, WPF/WinUI ([14–16](32-ClientSide.md)) |
-| Cross-cutting | resilience, observability, configuration ([18c](18c-Resilience.md), [20a](20a-Observability.md), [03](15-DI-Hosting-Config.md)) |
+| Cross-cutting | resilience, observability, configuration ([18c](18c-Resilience.md), [20a](20a-Observability.md), [15](15-DI-Hosting-Config.md)) |
 | Composition | **.NET Aspire** ([21a](21a-Aspire-Deployment.md)) |
 
 The **Generic Host** (DI + configuration + logging) is the shared backbone underneath essentially
-all of it — which is why [03](15-DI-Hosting-Config.md) is the highest-leverage file in this set.
+all of it — which is why [15](15-DI-Hosting-Config.md) is the highest-leverage file in this set.
 
 ---
 
@@ -158,4 +158,4 @@ consumers.
   compile-time generation. That's what makes AOT and trimming viable, and it's a good thing to name
   when asked "what's changed recently in .NET?"
 
-→ Deeper: [`../00-Overview/`](../00-Introduction/README.md)
+→ Deeper: [`00-Introduction`](../00-Introduction/README.md)

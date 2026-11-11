@@ -25,7 +25,7 @@ How it runs your code:
 4. Applies **Dynamic PGO** (Profile-Guided Optimization, default in .NET 8+): it observes which branches/types are hot at runtime and re-optimizes accordingly — often matching or beating C++ on hot paths.
 5. Manages memory with a **generational, concurrent garbage collector** (with DATAS adaptive sizing in .NET 9+).
 
-**Strengths**: peak steady-state throughput (the JIT keeps optimizing), mature GC, full feature set. **Trade-off**: JIT warmup means slower cold start than AOT, and it carries the runtime. Deep internals: [Chapter 01](../12-Runtime/README.md).
+**Strengths**: peak steady-state throughput (the JIT keeps optimizing), mature GC, full feature set. **Trade-off**: JIT warmup means slower cold start than AOT, and it carries the runtime. Deep internals: [Chapter 12](../12-Runtime/README.md).
 
 ---
 
@@ -60,7 +60,7 @@ dotnet publish -r linux-x64 -c Release   # with <PublishAot>true</PublishAot>
 - **Per-platform builds** (one per RID).
 - May lose **steady-state throughput** to CoreCLR's JIT+PGO on long-running servers.
 
-Full treatment in CSharpBook Chapter 14 and DotNetBook [Chapter 19](../34-Deployment/README.md).
+Full treatment in [Chapter 16](../16-InteropAOT/04-NativeAOT.md) and [Chapter 34](../34-Deployment/README.md).
 
 ---
 
@@ -102,4 +102,4 @@ The main portability caveat is **Native AOT's restrictions** (no runtime codegen
 - You usually don't pick a runtime — the **workload selects it**; you only opt into AOT explicitly.
 - Your code is largely **portable across runtimes**; the chief exception is Native AOT's reflection/JIT restrictions, mitigated by source generators.
 
-→ Next: [04-WhatsInTheBox.md](09-WhatsInTheBox.md)
+→ Next: [09-WhatsInTheBox.md](09-WhatsInTheBox.md)

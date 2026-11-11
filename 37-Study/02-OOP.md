@@ -102,4 +102,4 @@ A: Encapsulation, inheritance, polymorphism, abstraction.
 - **Static abstract interface members** (C# 11) enable **generic math** (`INumber<T>`) — operators/static factory methods constrained generically.
 - **Covariance/contravariance** of interfaces (`out`/`in`) interacts with polymorphism — see [03a](03a-Generics.md).
 
-→ Deeper: [`../02-OOP/`](../02-OOP/README.md)
+→ Deeper: [`02-OOP`](../02-OOP/README.md)

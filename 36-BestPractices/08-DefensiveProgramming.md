@@ -22,7 +22,7 @@ public Order CreateOrder(Customer customer, IReadOnlyList<LineItem> items, decim
 }
 ```
 
-Guard clauses replace deep `if (x != null) { if (...) { ... } }` pyramids (see [Chapter 17 §02](02-CodingGuidelines.md)).
+Guard clauses replace deep `if (x != null) { if (...) { ... } }` pyramids (see [Chapter 36 §02](02-CodingGuidelines.md)).
 
 ---
 
@@ -105,7 +105,7 @@ public bool TryParse(string input, out int value);                    // routine
 public Result<Order> PlaceOrder(OrderRequest req);                    // result type
 ```
 
-**Exceptions are for exceptional conditions**, not routine control flow (they're expensive and noisy). For expected failures (validation, parsing, "not found"), prefer the Try-pattern or a result type. See [Chapter 17 §04](04-ApiDesign.md).
+**Exceptions are for exceptional conditions**, not routine control flow (they're expensive and noisy). For expected failures (validation, parsing, "not found"), prefer the Try-pattern or a result type. See [Chapter 36 §04](04-ApiDesign.md).
 
 ---
 

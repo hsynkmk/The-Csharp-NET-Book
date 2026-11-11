@@ -18,11 +18,11 @@ Tools: CPU Usage | .NET Object Allocation | Memory Usage | Database | Events | .
 | **CPU Usage** | hot methods/call trees (where time goes) — flame graph, call tree, hot path |
 | **.NET Object Allocation Tracking** | what allocates and where (GC pressure — [10-CommonWins.md](10-CommonWins.md)) |
 | **Memory Usage** | heap **snapshots** you compare to find growth/leaks ([05-DotnetDump.md](05-DotnetDump.md)) |
-| **Database** | slow/excessive EF Core/ADO.NET queries (N+1! — [Ch05 §02](../19-EFCore/02-Querying.md)) |
+| **Database** | slow/excessive EF Core/ADO.NET queries (N+1! — [Ch19 §02](../19-EFCore/02-Querying.md)) |
 | **Instrumentation** | precise call counts/timing (vs sampling) |
 | **.NET Async** | async/await timing, awaits, and gaps |
 
-You select tools for a session; CPU Usage and allocation tracking are the most-used. The standout for data apps is the **Database** tool — it surfaces every query a request runs, instantly exposing **N+1 query** problems and slow SQL ([Ch05 §09](../19-EFCore/09-Performance.md)) that are otherwise invisible.
+You select tools for a session; CPU Usage and allocation tracking are the most-used. The standout for data apps is the **Database** tool — it surfaces every query a request runs, instantly exposing **N+1 query** problems and slow SQL ([Ch19 §09](../19-EFCore/09-Performance.md)) that are otherwise invisible.
 
 ---
 
@@ -34,7 +34,7 @@ The **CPU Usage** tool samples call stacks and presents a **call tree** and **fl
 
 ## Memory and allocation analysis
 
-- **.NET Object Allocation Tracking** records allocations with their stacks — see which types allocate most and *where*, the targets for reducing GC pressure ([Ch01 §04](../09-MemoryPerformance/02-GarbageCollection.md)).
+- **.NET Object Allocation Tracking** records allocations with their stacks — see which types allocate most and *where*, the targets for reducing GC pressure ([Ch09 §02](../09-MemoryPerformance/02-GarbageCollection.md)).
 - **Memory Usage** takes **heap snapshots** you can **diff** — capture before and after an operation to see what grew (and didn't get collected), surfacing leaks. Click a type to see instances and **paths to root** (what's keeping them alive — like `gcroot` — [05-DotnetDump.md](05-DotnetDump.md)).
 
 These give a GUI-driven version of the heap analysis you'd otherwise do with dotnet-dump/PerfView — friendlier for everyday use, though less deep than PerfView for the hardest cases.
@@ -66,7 +66,7 @@ Debug disables optimizations and skews results. Profile **Release** for accurate
 
 ### Ignoring the Database tool for data apps
 
-CPU/memory profiling won't obviously reveal an **N+1 query** — the **Database** tool will (a flood of tiny queries per request). Use it for EF Core/ADO.NET apps ([Ch05 §02](../19-EFCore/02-Querying.md)).
+CPU/memory profiling won't obviously reveal an **N+1 query** — the **Database** tool will (a flood of tiny queries per request). Use it for EF Core/ADO.NET apps ([Ch19 §02](../19-EFCore/02-Querying.md)).
 
 ### Confusing live Diagnostic Tools with real profiling
 
@@ -84,7 +84,7 @@ The VS profiler is convenient but less deep than PerfView for GC/allocation inte
 
 ## Summary
 
-- The **Visual Studio Profiler** is the **integrated**, in-IDE performance experience with **click-to-source** — bundling **CPU Usage** (hot paths, flame graph), **.NET Object Allocation** (GC pressure), **Memory Usage** (snapshot diffing + paths-to-root for leaks), and the **Database** tool (surfaces **N+1**/slow queries — [Ch05 §09](../19-EFCore/09-Performance.md)).
+- The **Visual Studio Profiler** is the **integrated**, in-IDE performance experience with **click-to-source** — bundling **CPU Usage** (hot paths, flame graph), **.NET Object Allocation** (GC pressure), **Memory Usage** (snapshot diffing + paths-to-root for leaks), and the **Database** tool (surfaces **N+1**/slow queries — [Ch19 §09](../19-EFCore/09-Performance.md)).
 - Its advantage is the **tight loop**: profile → jump to the hot method in source → fix → re-profile, all in the IDE — the most convenient profiler for everyday dev-time work on Windows.
 - A separate **Diagnostic Tools** window profiles **during debugging** (quick live checks), but accurate numbers require profiling a **Release** build via the Performance Profiler.
 - It's **convenient but less deep** than **PerfView** (escalate for GC internals) and Windows/IDE-bound (use **dotnet-trace/dump** for cross-platform/production); JetBrains tools ([08](08-JetBrainsTools.md)) are a polished alternative.

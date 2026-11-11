@@ -2,7 +2,7 @@
 
 ## The first rule
 
-**Measure before optimizing.** Most code doesn't need to be fast — it needs to be correct and clear. Profile (see [Chapter 15 §08](../32-Performance/README.md)) to find the actual hot path, then apply these idioms there. Premature micro-optimization sacrifices readability for gains that don't matter. The idioms below are for the proven-hot 5% of code.
+**Measure before optimizing.** Most code doesn't need to be fast — it needs to be correct and clear. Profile (see [Chapter 32](../32-Performance/README.md)) to find the actual hot path, then apply these idioms there. Premature micro-optimization sacrifices readability for gains that don't matter. The idioms below are for the proven-hot 5% of code.
 
 ---
 

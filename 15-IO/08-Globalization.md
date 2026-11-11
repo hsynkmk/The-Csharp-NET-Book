@@ -175,7 +175,7 @@ string saved = dt.ToString("O", CultureInfo.InvariantCulture);   // unambiguous,
 DateTime back = DateTime.Parse(saved, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
 ```
 
-Prefer `DateTimeOffset` over `DateTime` for storage — it carries the offset and avoids `DateTimeKind` ambiguity. See [DotNetBook / Chapter on date-time] for the full DateTime vs DateTimeOffset discussion.
+Prefer `DateTimeOffset` over `DateTime` for storage — it carries the offset and avoids `DateTimeKind` ambiguity. See [14-BCL/02-DateTimeAndTime.md](../14-BCL/02-DateTimeAndTime.md) for the full DateTime vs DateTimeOffset discussion.
 
 ---
 

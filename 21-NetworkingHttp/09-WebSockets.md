@@ -77,7 +77,7 @@ app.UseWebSockets(new WebSocketOptions {
 - **`UseWebSockets`** middleware enables WebSocket support; check `IsWebSocketRequest` before accepting.
 - **Keep-alive pings** detect dead connections (a TCP connection can silently die; pings surface it).
 - **Connection lifetime** — each accepted socket holds a request thread/connection for its entire (long) lifetime. Manage the number of concurrent connections; a WebSocket server holds many long-lived connections (memory/resource planning).
-- **Authentication** — the WebSocket upgrade request carries cookies/headers, so standard auth applies at accept time; but tokens can't be sent in headers from browser WebSocket APIs easily (often passed via query string or a first message) — handle auth at the upgrade ([Ch10](../23-Security/README.md)).
+- **Authentication** — the WebSocket upgrade request carries cookies/headers, so standard auth applies at accept time; but tokens can't be sent in headers from browser WebSocket APIs easily (often passed via query string or a first message) — handle auth at the upgrade ([Ch23](../23-Security/README.md)).
 
 ---
 
@@ -122,4 +122,4 @@ Raw WebSockets are instance-bound — multi-instance broadcast needs your own ba
 - **Prefer SignalR** for real-time app features — it adds reconnection, transport fallback, group/user targeting, and **scale-out** (backplane) that raw WebSockets make you build yourself.
 - Use **raw WebSockets** only for specific sub-protocols, minimal-dependency/full-control needs, or non-SignalR servers; mind connection lifetime/limits and that scale-out (instance-bound connections) is your responsibility without a backplane.
 
-→ Next: [10-Pipelines.md](../15-IO/03-Pipelines.md)
+→ Next: [03-Pipelines.md](../15-IO/03-Pipelines.md)

@@ -2,13 +2,13 @@
 
 ## Picking up config changes at runtime
 
-Some configuration can change while the app runs — a tuning value, a feature flag, a log level. Configuration **reload** lets the app observe these changes **without a restart**. It's driven by **change tokens** under the hood, and surfaced cleanly through **`IOptionsMonitor<T>`** ([05-Options.md](11-Options.md)). Not all sources reload, and reload has subtleties worth understanding.
+Some configuration can change while the app runs — a tuning value, a feature flag, a log level. Configuration **reload** lets the app observe these changes **without a restart**. It's driven by **change tokens** under the hood, and surfaced cleanly through **`IOptionsMonitor<T>`** ([11-Options.md](11-Options.md)). Not all sources reload, and reload has subtleties worth understanding.
 
 ```csharp
 builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);  // watch the file
 ```
 
-> Reload and `IOptionsMonitor` are introduced in [Ch03 §07–08](07-IConfiguration.md). This file goes deeper on the change-token mechanism and what reloads (vs not).
+> Reload and `IOptionsMonitor` are introduced in [Ch17 §07–08](07-IConfiguration.md). This file goes deeper on the change-token mechanism and what reloads (vs not).
 
 ---
 
@@ -17,7 +17,7 @@ builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnC
 | Source | Reloads at runtime? |
 |---|---|
 | **JSON files** (`reloadOnChange: true`) | **yes** — re-read when the file changes on disk |
-| **Azure App Configuration / Key Vault** | yes — via polling/refresh ([02-Providers.md](08-ConfigProviders.md)) |
+| **Azure App Configuration / Key Vault** | yes — via polling/refresh ([08-ConfigProviders.md](08-ConfigProviders.md)) |
 | **Environment variables** | **no** — read once at startup |
 | **Command-line arguments** | **no** — read once at startup |
 
@@ -42,7 +42,7 @@ A `reloadOnChange: true` JSON provider watches the file (via a file-system watch
 
 ## Consuming reloaded config: `IOptionsMonitor<T>`
 
-The clean way to react to config changes is `IOptionsMonitor<T>` ([05-Options.md](11-Options.md)) — it gives the **current** (live-reloaded) value and an `OnChange` callback:
+The clean way to react to config changes is `IOptionsMonitor<T>` ([11-Options.md](11-Options.md)) — it gives the **current** (live-reloaded) value and an `OnChange` callback:
 
 ```csharp
 public class PollingWorker(IOptionsMonitor<WorkerOptions> monitor) : BackgroundService {
@@ -57,7 +57,7 @@ public class PollingWorker(IOptionsMonitor<WorkerOptions> monitor) : BackgroundS
 }
 ```
 
-`IOptionsMonitor<T>.CurrentValue` returns the freshest bound value (re-bound on reload), and `OnChange` fires when config changes — so a singleton/background service ([Ch08](../25-BackgroundProcessing/README.md)) picks up new settings without a restart. This is the correct accessor for **singletons** that need live config; `IOptionsSnapshot<T>` (scoped) reflects reloads per request, and `IOptions<T>` (singleton, read once) **never** reloads ([05-Options.md](11-Options.md)).
+`IOptionsMonitor<T>.CurrentValue` returns the freshest bound value (re-bound on reload), and `OnChange` fires when config changes — so a singleton/background service ([Ch25](../25-BackgroundProcessing/README.md)) picks up new settings without a restart. This is the correct accessor for **singletons** that need live config; `IOptionsSnapshot<T>` (scoped) reflects reloads per request, and `IOptions<T>` (singleton, read once) **never** reloads ([11-Options.md](11-Options.md)).
 
 ---
 
@@ -81,11 +81,11 @@ They're read **once at startup** and never change. A setting that must change at
 
 ### Using `IOptions<T>` and expecting reload
 
-`IOptions<T>` is computed once and never updates. For reload, use `IOptionsMonitor<T>` (singletons) or `IOptionsSnapshot<T>` (per request) ([05-Options.md](11-Options.md)).
+`IOptions<T>` is computed once and never updates. For reload, use `IOptionsMonitor<T>` (singletons) or `IOptionsSnapshot<T>` (per request) ([11-Options.md](11-Options.md)).
 
 ### Injecting `IOptionsSnapshot` into a singleton
 
-`IOptionsSnapshot` is scoped — a captive-dependency bug in a singleton. Use `IOptionsMonitor` in singletons/background services ([Ch03 §08](11-Options.md)).
+`IOptionsSnapshot` is scoped — a captive-dependency bug in a singleton. Use `IOptionsMonitor` in singletons/background services ([Ch17 §11](11-Options.md)).
 
 ### Inconsistent reads within an operation
 
@@ -97,7 +97,7 @@ Changing a connection string in config doesn't re-open existing connections; som
 
 ### Custom provider without change-token support
 
-A custom reloadable source must raise change tokens, or reload won't trigger ([02-Providers.md](08-ConfigProviders.md)).
+A custom reloadable source must raise change tokens, or reload won't trigger ([08-ConfigProviders.md](08-ConfigProviders.md)).
 
 ---
 
@@ -108,4 +108,4 @@ A custom reloadable source must raise change tokens, or reload won't trigger ([0
 - Consume reloaded config via **`IOptionsMonitor<T>`** (`CurrentValue` + `OnChange`) for singletons/background services; `IOptionsSnapshot<T>` per request; **`IOptions<T>` never reloads**.
 - Use reload for **log levels, feature flags, non-critical tuning**; be careful with mid-operation consistency and changes needing re-initialization. In containers, prefer **immutable config per deployment** for most settings, reload for genuinely dynamic ones.
 
-→ Next: [05-Options.md](11-Options.md)
+→ Next: [11-Options.md](11-Options.md)

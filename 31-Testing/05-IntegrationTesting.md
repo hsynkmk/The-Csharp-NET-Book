@@ -242,7 +242,7 @@ A `:memory:` SQLite DB exists only while a connection is open. Closing the conne
 
 ### Tests interfering via shared DB state
 
-Parallel integration tests hitting the same database race. Use per-test isolation (Respawn, unique data, or serialize via a collection fixture). See [Chapter 16 §01](01-xUnit.md).
+Parallel integration tests hitting the same database race. Use per-test isolation (Respawn, unique data, or serialize via a collection fixture). See [Chapter 31 §01](01-xUnit.md).
 
 ### Slow tests from per-test container startup
 

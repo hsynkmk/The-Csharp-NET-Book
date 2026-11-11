@@ -93,4 +93,4 @@ A: Does it remove a class of bug (NRT, `required`), remove real boilerplate (rec
 - **Dynamic PGO** (default since .NET 8) instruments tier-0 code and re-JITs hot methods with real profile data — guarded devirtualization of interface calls is the big win, and it is why microbenchmarks must warm up.
 - **LTS cadence**: even-numbered releases are LTS (3 years); odd are STS (18 months). .NET 10 is the current LTS — a practical answer when asked what you would target.
 
-→ Deeper: [`../11-ModernFeatures/`](../11-ModernFeatures/README.md) · Related: [08a-AdvancedLanguage.md](08a-AdvancedLanguage.md), [14-Runtime-CLR-JIT.md](14-Runtime-CLR-JIT.md)
+→ Deeper: [`11-ModernFeatures`](../11-ModernFeatures/README.md) · Related: [08a-AdvancedLanguage.md](08a-AdvancedLanguage.md), [14-Runtime-CLR-JIT.md](14-Runtime-CLR-JIT.md)

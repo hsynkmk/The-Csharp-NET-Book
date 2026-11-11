@@ -195,7 +195,7 @@ var cs = builder.Configuration.GetConnectionString("Default");
 //   export ConnectionStrings__Default="Server=prod;..."   (note __ for hierarchy)
 ```
 
-Later providers win, so the env var overrides the JSON. `__` is the env-var hierarchy separator. Secrets come from env/Key Vault, never `appsettings.json`. ([07-Configuration.md](07-IConfiguration.md).)
+Later providers win, so the env var overrides the JSON. `__` is the env-var hierarchy separator. Secrets come from env/Key Vault, never `appsettings.json`. ([07-IConfiguration.md](07-IConfiguration.md).)
 
 </details>
 
@@ -225,7 +225,7 @@ public class EmailSender(IOptions<SmtpOptions> options) {
 }
 ```
 
-`ValidateOnStart()` turns bad config into a clear startup failure (caught by CI/health checks) instead of a cryptic runtime error. ([08-Options.md](11-Options.md), [10-Validation.md](12-OptionsValidation.md).)
+`ValidateOnStart()` turns bad config into a clear startup failure (caught by CI/health checks) instead of a cryptic runtime error. ([11-Options.md](11-Options.md), [12-OptionsValidation.md](12-OptionsValidation.md).)
 
 </details>
 
@@ -254,7 +254,7 @@ public class PollingWorker(IOptionsMonitor<PollingOptions> monitor, ILogger<Poll
 }
 ```
 
-`IOptionsMonitor<T>` (singleton, live `CurrentValue` + `OnChange`) is correct for a singleton/background service. `IOptionsSnapshot<T>` would be a captive dependency (it's scoped); `IOptions<T>` never reloads. ([08-Options.md](11-Options.md).)
+`IOptionsMonitor<T>` (singleton, live `CurrentValue` + `OnChange`) is correct for a singleton/background service. `IOptionsSnapshot<T>` would be a captive dependency (it's scoped); `IOptions<T>` never reloads. ([11-Options.md](11-Options.md).)
 
 </details>
 
@@ -282,7 +282,7 @@ public partial class OrderService(ILogger<OrderService> logger) {
 }
 ```
 
-`BeginScope` attaches correlation context to all logs in the operation (flows across awaits); `[LoggerMessage]` gives a fast, structured, AOT-friendly log call. Message templates (not interpolation) keep fields queryable. ([09-LoggingPrimer.md](14-LoggingPrimer.md).)
+`BeginScope` attaches correlation context to all logs in the operation (flows across awaits); `[LoggerMessage]` gives a fast, structured, AOT-friendly log call. Message templates (not interpolation) keep fields queryable. ([14-LoggingPrimer.md](14-LoggingPrimer.md).)
 
 </details>
 
@@ -614,4 +614,4 @@ public void Sends_using_configured_host() {
 
 You can now stand up a production-shaped host: correct lifetimes, scope-per-work-item for scoped services, open generics and keyed services, decoration, layered config, validated typed options, and structured logging. This backbone underlies every chapter that follows.
 
-→ Back to [Chapter 03 README](README.md) · Next chapter: [Chapter 04 — ASP.NET Core](../18-AspNetCore/README.md)
+→ Back to [Chapter 17 README](README.md) · Next chapter: [Chapter 18 — ASP.NET Core](../18-AspNetCore/README.md)

@@ -32,7 +32,7 @@ A modern refinement (popularized for systems with rich integration concerns) shi
         ▬         Static analysis (compiler, nullable, analyzers — the base)
 ```
 
-The argument: **integration tests give the most confidence per test** because they exercise real wiring (the bugs that actually bite are often in the seams between units, not within them), and modern tooling (`WebApplicationFactory` + Testcontainers — [05-IntegrationTests.md](05-IntegrationTesting.md), [06-TestContainers.md](08-TestContainers.md)) makes them fast enough to write many. Static analysis (the compiler, **nullable reference types**, Roslyn analyzers) forms the free base layer — it catches whole bug classes before any test runs.
+The argument: **integration tests give the most confidence per test** because they exercise real wiring (the bugs that actually bite are often in the seams between units, not within them), and modern tooling (`WebApplicationFactory` + Testcontainers — [05-IntegrationTesting.md](05-IntegrationTesting.md), [08-TestContainers.md](08-TestContainers.md)) makes them fast enough to write many. Static analysis (the compiler, **nullable reference types**, Roslyn analyzers) forms the free base layer — it catches whole bug classes before any test runs.
 
 Pyramid vs trophy isn't a contradiction — both say "few E2E," "static analysis is free," and "balance fast-isolated against realistic." The trophy just weights integration higher for app/service code where the seams matter most.
 
@@ -40,8 +40,8 @@ Pyramid vs trophy isn't a contradiction — both say "few E2E," "static analysis
 
 ## What to unit-test vs integration-test
 
-- **Unit test** (isolated, mocked) — **logic-rich** code: domain rules, calculations, algorithms, parsers, validation, state machines. These have many branches/edge cases best covered cheaply in isolation ([01-xUnitDeep.md](01-xUnit.md), [03-Mocking.md](03-Mocking.md)).
-- **Integration test** (real wiring) — **the seams**: does the endpoint route, bind, validate, authorize, hit the database, and serialize correctly end-to-end? Does the EF query actually run? Does DI resolve? These catch wiring bugs unit tests can't ([05-IntegrationTests.md](05-IntegrationTesting.md)).
+- **Unit test** (isolated, mocked) — **logic-rich** code: domain rules, calculations, algorithms, parsers, validation, state machines. These have many branches/edge cases best covered cheaply in isolation ([01-xUnit.md](01-xUnit.md), [03-Mocking.md](03-Mocking.md)).
+- **Integration test** (real wiring) — **the seams**: does the endpoint route, bind, validate, authorize, hit the database, and serialize correctly end-to-end? Does the EF query actually run? Does DI resolve? These catch wiring bugs unit tests can't ([05-IntegrationTesting.md](05-IntegrationTesting.md)).
 - **E2E** (real browser/app) — a few **critical user journeys** (login → checkout → confirmation) in a real environment, via Playwright/Selenium.
 
 A useful heuristic: **test behavior, not implementation.** Tests coupled to *how* code works (over-mocking, asserting internal calls) break on refactors; tests coupled to *what* it does (inputs → outputs/effects) survive refactors and document intent.
@@ -68,9 +68,9 @@ Match this to the level ([03-Mocking.md](03-Mocking.md)):
 ## Making the suite trustworthy and fast
 
 - **Fast**: keep the broad base (unit + fast integration) quick so developers run it constantly; isolate slow container/E2E suites into a separate CI stage.
-- **Reliable**: no flaky tests — eliminate nondeterminism (time, randomness, ordering, shared state — [01-xUnitDeep.md](01-xUnit.md)). A flaky suite gets ignored, defeating its purpose.
-- **Independent**: tests shouldn't depend on order or shared mutable state; reset data between integration tests ([05-IntegrationTests.md](05-IntegrationTesting.md)).
-- **Maintainable**: test behavior over implementation; use builders/Bogus ([09-PropertyBased.md](06-PropertyBased.md)) for test data; keep tests readable (FluentAssertions — [04-FluentAssertions.md](04-Assertions.md)).
+- **Reliable**: no flaky tests — eliminate nondeterminism (time, randomness, ordering, shared state — [01-xUnit.md](01-xUnit.md)). A flaky suite gets ignored, defeating its purpose.
+- **Independent**: tests shouldn't depend on order or shared mutable state; reset data between integration tests ([05-IntegrationTesting.md](05-IntegrationTesting.md)).
+- **Maintainable**: test behavior over implementation; use builders/Bogus ([06-PropertyBased.md](06-PropertyBased.md)) for test data; keep tests readable (FluentAssertions — [04-Assertions.md](04-Assertions.md)).
 
 ---
 

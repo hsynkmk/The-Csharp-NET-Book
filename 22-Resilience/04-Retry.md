@@ -55,7 +55,7 @@ So:
 - **Idempotent operations** (GET, PUT-by-id, "set status to X", `DELETE`) are **safe to retry** — repeating them has the same effect.
 - **Non-idempotent operations** (POST that creates, "increment", "charge") are **dangerous to retry** — they can duplicate.
 
-For non-idempotent operations, either **don't retry**, or make them idempotent with an **idempotency key**: the client sends a unique key; the server dedupes retries (records the key, ignores repeats) so a retried charge is processed once ([Ch07 §07](../24-Messaging/07-Patterns.md)). This is the correct way to retry a payment. Retrying without idempotency is a classic production bug — double charges, duplicate orders.
+For non-idempotent operations, either **don't retry**, or make them idempotent with an **idempotency key**: the client sends a unique key; the server dedupes retries (records the key, ignores repeats) so a retried charge is processed once ([Ch24 §07](../24-Messaging/07-Patterns.md)). This is the correct way to retry a payment. Retrying without idempotency is a classic production bug — double charges, duplicate orders.
 
 ---
 

@@ -87,7 +87,7 @@ public class QueueWorker(IServiceProvider services, ILogger<QueueWorker> log) : 
 }
 ```
 
-`IServiceScopeFactory` / `IServiceProvider.CreateScope()` / `CreateAsyncScope()` give you a scope on demand. This is the **correct pattern** for using `DbContext` (and other scoped services) inside a singleton hosted service — covered again in [Ch08 Background Processing](../25-BackgroundProcessing/README.md). Inject `IServiceProvider`/`IServiceScopeFactory` here (a legitimate framework-edge use), not the scoped service directly.
+`IServiceScopeFactory` / `IServiceProvider.CreateScope()` / `CreateAsyncScope()` give you a scope on demand. This is the **correct pattern** for using `DbContext` (and other scoped services) inside a singleton hosted service — covered again in [Ch25 Background Processing](../25-BackgroundProcessing/README.md). Inject `IServiceProvider`/`IServiceScopeFactory` here (a legitimate framework-edge use), not the scoped service directly.
 
 ---
 
@@ -102,7 +102,7 @@ Is it stateless or immutable, and thread-safe?
 ```
 
 - **Default to Singleton** for stateless services — fewer allocations, no per-request churn — but only if thread-safe (singletons are accessed concurrently!).
-- **Scoped** for anything carrying per-request state, especially `DbContext` (EF Core registers it scoped — [Ch05](../19-EFCore/README.md)).
+- **Scoped** for anything carrying per-request state, especially `DbContext` (EF Core registers it scoped — [Ch19](../19-EFCore/README.md)).
 - **Transient** when you want a fresh, isolated instance each time and there's no shared state to worry about.
 
 ---
@@ -124,7 +124,7 @@ public class Counter {
 }
 ```
 
-If a singleton has mutable state, protect it (`Interlocked`, `lock`, concurrent collections — [Ch02 §12](../08-Concurrency/README.md)). Stateless/immutable singletons are inherently safe. Scoped/transient services are usually used on one thread at a time (one request), so they typically don't need synchronization.
+If a singleton has mutable state, protect it (`Interlocked`, `lock`, concurrent collections — [Ch08](../08-Concurrency/README.md)). Stateless/immutable singletons are inherently safe. Scoped/transient services are usually used on one thread at a time (one request), so they typically don't need synchronization.
 
 ---
 

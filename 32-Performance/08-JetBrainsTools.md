@@ -17,7 +17,7 @@ JetBrains' **dotTrace** (performance/CPU profiler) and **dotMemory** (memory pro
 | **Line-by-line** | per-line timing within methods (highest detail) |
 | **Timeline** | time-correlated view of threads, async, I/O, GC, lock contention |
 
-The **Timeline** mode is a standout — it shows activity over time across threads, making **async/await** flow, **lock contention**, **thread-pool starvation**, and I/O waits visible in a way pure call-tree profilers don't. Combined with strong call-tree/flame-graph views and source navigation, dotTrace is excellent for diagnosing both CPU hot spots and *concurrency*/latency issues ([CSharpBook Ch08](../08-Concurrency/README.md)).
+The **Timeline** mode is a standout — it shows activity over time across threads, making **async/await** flow, **lock contention**, **thread-pool starvation**, and I/O waits visible in a way pure call-tree profilers don't. Combined with strong call-tree/flame-graph views and source navigation, dotTrace is excellent for diagnosing both CPU hot spots and *concurrency*/latency issues ([Ch08](../08-Concurrency/README.md)).
 
 ---
 
@@ -27,7 +27,7 @@ The **Timeline** mode is a standout — it shows activity over time across threa
 
 - **Snapshot comparison** — diff two snapshots to see exactly what grew between them (the leak-hunting workflow — [05-DotnetDump.md](05-DotnetDump.md)).
 - **Retention paths** — for any object, see *what's keeping it alive* (the chain to the GC root — the `gcroot` equivalent, but graphical) — the key to finding *why* something leaks.
-- **Automatic inspections** — it flags common problems: objects rooted by **event handlers** (un-unsubscribed — [CSharpBook Ch05](../05-DelegatesEvents/README.md)), strings/duplicates, sparse arrays, leaked disposables.
+- **Automatic inspections** — it flags common problems: objects rooted by **event handlers** (un-unsubscribed — [Ch05](../05-DelegatesEvents/README.md)), strings/duplicates, sparse arrays, leaked disposables.
 - **Allocation profiling** — what allocates and where, to cut GC pressure ([10-CommonWins.md](10-CommonWins.md)).
 
 Its graphical retention-path analysis and automatic leak inspections make memory investigations much faster than command-line SOS ([05-DotnetDump.md](05-DotnetDump.md)) for most developers.

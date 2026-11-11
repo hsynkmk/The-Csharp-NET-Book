@@ -113,7 +113,7 @@ Without a misfire instruction, a missed fire (during downtime) follows the defau
 
 ### Non-idempotent jobs
 
-Clustering + recovery + misfire-fire-now can run a job more than once in edge cases. Make jobs idempotent ([Ch07 §07](../24-Messaging/07-Patterns.md)).
+Clustering + recovery + misfire-fire-now can run a job more than once in edge cases. Make jobs idempotent ([Ch24 §07](../24-Messaging/07-Patterns.md)).
 
 ### Long jobs vs `WaitForJobsToComplete`
 
@@ -121,7 +121,7 @@ On shutdown, `WaitForJobsToComplete = true` waits for running jobs — good for 
 
 ### Scheduling in local time across DST
 
-Quartz cron triggers run in a configured time zone; local-time schedules across DST can skip/double-fire. Be explicit about the time zone (UTC where possible) — [Ch02 §06](../14-BCL/02-DateTimeAndTime.md).
+Quartz cron triggers run in a configured time zone; local-time schedules across DST can skip/double-fire. Be explicit about the time zone (UTC where possible) — [Ch14 §02](../14-BCL/02-DateTimeAndTime.md).
 
 ---
 

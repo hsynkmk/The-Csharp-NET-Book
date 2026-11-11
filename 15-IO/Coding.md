@@ -1,4 +1,4 @@
-# Chapter 13 — I/O & Serialization — Coding Problems
+# Chapter 15 — I/O & Serialization — Coding Problems
 
 ---
 
@@ -370,4 +370,4 @@ Single pass through the source, writing to two destinations. `ArrayPool` avoids 
 
 These problems cover the I/O essentials: lazy reading, atomic writes, the stream Read contract, composition, modern JSON (streaming + source-gen), XML namespaces, and the culture-formatting trap.
 
-→ Back to [Chapter 13 README](README.md). Next chapter: [Chapter 14 — Interop & AOT](../16-InteropAOT/README.md).
+→ Back to [Chapter 15 README](README.md). Next chapter: [Chapter 16 — Interop & AOT](../16-InteropAOT/README.md).

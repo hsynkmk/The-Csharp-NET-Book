@@ -16,7 +16,7 @@ Software changes, but **consumers depend on its current shape** — other servic
 | **MINOR** | new functionality, **backward-compatible** | safe to upgrade; new features available |
 | **PATCH** | backward-compatible **bug fix** | safe to upgrade |
 
-The contract: bumping **MAJOR** signals "this may break you"; MINOR/PATCH promise backward compatibility. This lets consumers (and NuGet version ranges) upgrade safely within a major version and treat major bumps with care. **What counts as breaking** for a library: removing/renaming public members, changing signatures/behavior, altering serialization — anything a dependent's code or runtime relies on ([CSharpBook Ch17 API Design](README.md)). Honoring SemVer is a *promise*; violating it (a breaking change in a minor bump) erodes trust and breaks builds.
+The contract: bumping **MAJOR** signals "this may break you"; MINOR/PATCH promise backward compatibility. This lets consumers (and NuGet version ranges) upgrade safely within a major version and treat major bumps with care. **What counts as breaking** for a library: removing/renaming public members, changing signatures/behavior, altering serialization — anything a dependent's code or runtime relies on ([Ch36 API Design](README.md)). Honoring SemVer is a *promise*; violating it (a breaking change in a minor bump) erodes trust and breaks builds.
 
 ```xml
 <!-- In the .csproj for a NuGet package: -->
@@ -49,7 +49,7 @@ Common strategies for a client to specify the version:
 | **URL path** | `/api/v1/orders`, `/api/v2/orders` | most explicit/visible; common |
 | **Query string** | `/api/orders?api-version=2.0` | easy, less RESTful-purist |
 | **Header** | `api-version: 2.0` | clean URLs; less discoverable |
-| **Media type** | `Accept: application/json;v=2.0` | content negotiation ([Ch04 §13](../18-AspNetCore/13-ContentNegotiation.md)) |
+| **Media type** | `Accept: application/json;v=2.0` | content negotiation ([Ch18 §13](../18-AspNetCore/13-ContentNegotiation.md)) |
 
 ```csharp
 [ApiVersion("1.0")] [ApiVersion("2.0")]
@@ -59,7 +59,7 @@ public class OrdersController : ControllerBase {
 }
 ```
 
-Whichever strategy, the goal is the same: **old and new versions coexist**, clients pick a version, and you can introduce a breaking change in `v2` without breaking `v1` consumers — then **deprecate** v1 with notice and eventually retire it. Integrate with **OpenAPI** ([Ch04 §10](../18-AspNetCore/10-OpenAPI.md)) so each version is documented.
+Whichever strategy, the goal is the same: **old and new versions coexist**, clients pick a version, and you can introduce a breaking change in `v2` without breaking `v1` consumers — then **deprecate** v1 with notice and eventually retire it. Integrate with **OpenAPI** ([Ch18 §10](../18-AspNetCore/10-OpenAPI.md)) so each version is documented.
 
 ---
 
@@ -69,7 +69,7 @@ The strategy for both APIs and libraries is to **avoid breaking changes when pos
 
 - **Add, don't change/remove** — adding an optional property/endpoint/overload is backward-compatible (MINOR); removing/renaming/changing is breaking (MAJOR/new API version).
 - **Deprecate before removing** — mark old members `[Obsolete]` (libraries) or advertise deprecation headers (`Sunset` — APIs), give consumers time/notice, *then* remove in the next major/version.
-- **Tolerant readers** — clients that ignore unknown fields tolerate additive server changes (a serialization best practice — [Ch02 §05](../15-IO/05-SystemTextJson.md)).
+- **Tolerant readers** — clients that ignore unknown fields tolerate additive server changes (a serialization best practice — [Ch15 §05](../15-IO/05-SystemTextJson.md)).
 - **Document the change** — changelogs/release notes; for APIs, advertise supported/deprecated versions (`ReportApiVersions`).
 
 The discipline is treating the public surface (API or library) as a **contract** and changing it responsibly.
@@ -96,15 +96,15 @@ Over-versioning (a new version for every tiny change) explodes the surface to ma
 
 ### Forgetting OpenAPI/docs per version
 
-Multiple API versions without per-version docs confuse consumers. Wire API versioning into OpenAPI ([Ch04 §10](../18-AspNetCore/10-OpenAPI.md)) so each version is discoverable.
+Multiple API versions without per-version docs confuse consumers. Wire API versioning into OpenAPI ([Ch18 §10](../18-AspNetCore/10-OpenAPI.md)) so each version is discoverable.
 
 ---
 
 ## Summary
 
 - **Versioning** evolves software without breaking dependents; a **breaking change is a contract violation** — version it explicitly, don't break callers silently.
-- **SemVer** (`MAJOR.MINOR.PATCH`) for libraries/NuGet communicates change nature: **MAJOR** = breaking (upgrade deliberately), **MINOR** = backward-compatible features, **PATCH** = compatible fixes — honoring it lets consumers upgrade safely; breaking what counts as the public surface ([CSharpBook Ch17](README.md)) requires a MAJOR bump.
-- **API versioning** (**`Asp.Versioning`**) serves **multiple versions simultaneously** (via URL path/query/header/media type) so clients migrate on their own schedule — introduce breaking changes in a new version without breaking old consumers; integrate with **OpenAPI** ([Ch04 §10](../18-AspNetCore/10-OpenAPI.md)).
+- **SemVer** (`MAJOR.MINOR.PATCH`) for libraries/NuGet communicates change nature: **MAJOR** = breaking (upgrade deliberately), **MINOR** = backward-compatible features, **PATCH** = compatible fixes — honoring it lets consumers upgrade safely; breaking what counts as the public surface ([Ch36](README.md)) requires a MAJOR bump.
+- **API versioning** (**`Asp.Versioning`**) serves **multiple versions simultaneously** (via URL path/query/header/media type) so clients migrate on their own schedule — introduce breaking changes in a new version without breaking old consumers; integrate with **OpenAPI** ([Ch18 §10](../18-AspNetCore/10-OpenAPI.md)).
 - Manage change by **adding rather than removing/changing**, **deprecating before removing** (`[Obsolete]`/sunset headers with notice), using **tolerant readers**, and documenting — version when there's a **breaking** change, not for every tweak.
 
-→ Next: [10-AntiPatterns.md](24-ArchitectureAntiPatterns.md)
+→ Next: [24-ArchitectureAntiPatterns.md](24-ArchitectureAntiPatterns.md)

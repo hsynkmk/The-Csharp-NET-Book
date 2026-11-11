@@ -84,7 +84,7 @@ cache.Set(key, value, new MemoryCacheEntryOptions()
 ```
 
 - **Post-eviction callbacks** let you react when an entry is removed (log, refresh, clean up).
-- **Change tokens** (`IChangeToken`) expire an entry when an external source changes — e.g., a config-file change token expires cached config (this is how `IOptionsMonitor` reloads work — [Ch03 §08](../17-HostingDIConfig/11-Options.md)). Use them to tie cache lifetime to a source of truth rather than only time.
+- **Change tokens** (`IChangeToken`) expire an entry when an external source changes — e.g., a config-file change token expires cached config (this is how `IOptionsMonitor` reloads work — [Ch17 §11](../17-HostingDIConfig/11-Options.md)). Use them to tie cache lifetime to a source of truth rather than only time.
 
 ---
 

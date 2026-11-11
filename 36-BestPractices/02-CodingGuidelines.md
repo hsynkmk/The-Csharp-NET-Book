@@ -216,7 +216,7 @@ A 300-line method doing everything. Extract cohesive helpers; aim for methods th
 
 ### Ignoring analyzer/style warnings
 
-They encode these guidelines. Treat curated warnings as errors (see [Chapter 15 §05](../30-BuildTooling/05-RoslynAnalyzers.md)).
+They encode these guidelines. Treat curated warnings as errors (see [Chapter 30 §05](../30-BuildTooling/05-RoslynAnalyzers.md)).
 
 ---
 

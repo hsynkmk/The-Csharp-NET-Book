@@ -136,7 +136,7 @@ public Customer? Customer { get; set; }            // optional navigation
 public int? CustomerId { get; set; }               // optional FK (nullable)
 ```
 
-With Nullable Reference Types ([CSharpBook Ch10 §01]), a non-nullable navigation/FK = required; nullable = optional. This drives schema (NULL/NOT NULL columns) and delete behavior. Keep NRT on so the model's intent is explicit.
+With Nullable Reference Types ([Ch10 §01]), a non-nullable navigation/FK = required; nullable = optional. This drives schema (NULL/NOT NULL columns) and delete behavior. Keep NRT on so the model's intent is explicit.
 
 ---
 

@@ -73,8 +73,8 @@ While this chapter focuses on tools (Polly, the resilience pipeline — [02](02-
 - **Bound everything** — every outbound call has a timeout; every queue/pool has a limit. Unbounded waits and resources are how cascades happen.
 - **Isolate failures** — bulkheads, separate pools, circuit breakers per dependency, so one failure doesn't sink everything.
 - **Degrade gracefully** — decide per dependency what happens when it's down (fallback, cached data, partial response, or fail — a payment can't fall back, a recommendations widget can).
-- **Design for at-least-once / idempotency** — retries and redeliveries mean operations run more than once ([Ch07 §07](../24-Messaging/07-Patterns.md), [Ch08 §08](../25-BackgroundProcessing/08-ReliabilityAndScale.md)).
-- **Health checks + graceful shutdown** — let orchestrators route around and recover failed instances ([Ch04 §16](../26-Observability/10-HealthChecks.md)).
+- **Design for at-least-once / idempotency** — retries and redeliveries mean operations run more than once ([Ch24 §07](../24-Messaging/07-Patterns.md), [Ch25 §08](../25-BackgroundProcessing/08-ReliabilityAndScale.md)).
+- **Health checks + graceful shutdown** — let orchestrators route around and recover failed instances ([Ch26 §10](../26-Observability/10-HealthChecks.md)).
 
 The libraries implement the patterns; you must apply them deliberately across the system.
 

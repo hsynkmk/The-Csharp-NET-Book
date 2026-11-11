@@ -161,7 +161,7 @@ public class HomeController : Controller {
 }
 ```
 
-For page-centric server-rendered UI, **Razor Pages** ([04-RazorPages.md](04-RazorPages.md)) is usually a better fit than MVC views. For interactive UI, **Blazor** ([Ch14](../27-Blazor/README.md)). MVC views remain common in existing apps.
+For page-centric server-rendered UI, **Razor Pages** ([04-RazorPages.md](04-RazorPages.md)) is usually a better fit than MVC views. For interactive UI, **Blazor** ([Ch27](../27-Blazor/README.md)). MVC views remain common in existing apps.
 
 ---
 
@@ -177,7 +177,7 @@ Both are required — register MVC services and map the controllers. Missing eit
 
 ### Fat controllers
 
-Controllers should be thin: bind → call a service → return a result. Business logic belongs in services (avoid the "fat controller" anti-pattern — [Ch22](../36-BestPractices/README.md)).
+Controllers should be thin: bind → call a service → return a result. Business logic belongs in services (avoid the "fat controller" anti-pattern — [Ch36](../36-BestPractices/README.md)).
 
 ### Using MVC where Minimal APIs fit (and AOT)
 

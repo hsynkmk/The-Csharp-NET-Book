@@ -36,13 +36,13 @@ spec:
 | **Secret** | sensitive configuration (base64-encoded), injected like ConfigMaps |
 | **Ingress** | HTTP routing from outside the cluster to Services |
 
-You rarely create Pods directly — you declare a **Deployment** (desired replica count + the Pod template), and K8s continuously reconciles reality to match (restarting crashed Pods, replacing them on node failure). A **Service** gives those Pods a stable name/IP so other services reach them (the platform-level analog of service discovery — [Ch18 §04](../33-Aspire/04-ServiceDiscovery.md)).
+You rarely create Pods directly — you declare a **Deployment** (desired replica count + the Pod template), and K8s continuously reconciles reality to match (restarting crashed Pods, replacing them on node failure). A **Service** gives those Pods a stable name/IP so other services reach them (the platform-level analog of service discovery — [Ch33 §04](../33-Aspire/04-ServiceDiscovery.md)).
 
 ---
 
 ## Probes — liveness and readiness
 
-This is where your app's health checks ([Ch04 §16](../26-Observability/10-HealthChecks.md)) meet the platform. K8s uses two probes, and the distinction matters:
+This is where your app's health checks ([Ch26 §10](../26-Observability/10-HealthChecks.md)) meet the platform. K8s uses two probes, and the distinction matters:
 
 ```yaml
 livenessProbe:  { httpGet: { path: /alive,  port: 8080 }, periodSeconds: 10 }
@@ -54,13 +54,13 @@ startupProbe:   { httpGet: { path: /alive,  port: 8080 }, failureThreshold: 30 }
 - **Readiness** (`/health`) — "can it serve traffic *right now*?" If it fails, K8s **stops routing** to the Pod (but doesn't restart it). Map it to dependency health — when the DB is unreachable, stop taking traffic until it recovers.
 - **Startup** — gives slow-starting apps time to boot before liveness kicks in (avoids killing a still-initializing app).
 
-Wiring these to ASP.NET Core's `/alive` (liveness) and `/health` (readiness) endpoints (which Aspire's `MapDefaultEndpoints` provides — [Ch18 §03](../33-Aspire/03-ServiceDefaults.md)) lets K8s manage your app correctly.
+Wiring these to ASP.NET Core's `/alive` (liveness) and `/health` (readiness) endpoints (which Aspire's `MapDefaultEndpoints` provides — [Ch33 §03](../33-Aspire/03-ServiceDefaults.md)) lets K8s manage your app correctly.
 
 ---
 
 ## Configuration and secrets
 
-K8s injects configuration into containers, which .NET reads via the environment-variable provider ([Ch13 §02](../17-HostingDIConfig/08-ConfigProviders.md)):
+K8s injects configuration into containers, which .NET reads via the environment-variable provider ([Ch17 §08](../17-HostingDIConfig/08-ConfigProviders.md)):
 
 ```yaml
 envFrom:
@@ -71,8 +71,8 @@ env:
     valueFrom: { secretKeyRef: { name: orderapi-secrets, key: db-connection } }
 ```
 
-- **ConfigMaps** hold non-secret settings (feature flags, URLs); **Secrets** hold sensitive values (connection strings, API keys — [Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
-- Use `__` (double underscore) in env var names to express nested config keys (`ConnectionStrings__Db` → `ConnectionStrings:Db`) ([Ch13 §03](../17-HostingDIConfig/09-ConfigLayering.md)).
+- **ConfigMaps** hold non-secret settings (feature flags, URLs); **Secrets** hold sensitive values (connection strings, API keys — [Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
+- Use `__` (double underscore) in env var names to express nested config keys (`ConnectionStrings__Db` → `ConnectionStrings:Db`) ([Ch17 §09](../17-HostingDIConfig/09-ConfigLayering.md)).
 - K8s Secrets are only **base64-encoded** (not encrypted by default) — enable encryption-at-rest and/or use an external secret store (Key Vault via CSI, sealed secrets) for real protection.
 
 This is why .NET apps need **no Kubernetes-specific config code** — they read env vars; K8s supplies them from ConfigMaps/Secrets.
@@ -82,13 +82,13 @@ This is why .NET apps need **no Kubernetes-specific config code** — they read 
 ## Rolling updates and scaling
 
 - **Rolling update**: change the Deployment's image tag and K8s **gradually** replaces old Pods with new ones (respecting readiness probes so traffic only goes to ready Pods) — zero-downtime deploys. It can **roll back** if the new version fails.
-- **Scaling**: `replicas: N` or a **HorizontalPodAutoscaler** scales Pods by CPU/memory/custom metrics. Your app should be **stateless** (or externalize state to a DB/cache/distributed cache — [Ch06](../20-DataAndCaching/README.md)) so any replica can handle any request — a key design constraint for K8s.
+- **Scaling**: `replicas: N` or a **HorizontalPodAutoscaler** scales Pods by CPU/memory/custom metrics. Your app should be **stateless** (or externalize state to a DB/cache/distributed cache — [Ch20](../20-DataAndCaching/README.md)) so any replica can handle any request — a key design constraint for K8s.
 
 ---
 
 ## Graceful shutdown
 
-On update/scale-down, K8s sends **SIGTERM**, waits a grace period, then **SIGKILL**. The .NET Generic Host ([Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)) handles SIGTERM by triggering graceful shutdown — stopping new work and draining in-flight requests via the `ApplicationStopping` token. Ensure long operations respect **cancellation** so they finish or stop cleanly within the grace period; otherwise K8s kills them mid-flight. Set `terminationGracePeriodSeconds` to accommodate your drain time.
+On update/scale-down, K8s sends **SIGTERM**, waits a grace period, then **SIGKILL**. The .NET Generic Host ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)) handles SIGTERM by triggering graceful shutdown — stopping new work and draining in-flight requests via the `ApplicationStopping` token. Ensure long operations respect **cancellation** so they finish or stop cleanly within the grace period; otherwise K8s kills them mid-flight. Set `terminationGracePeriodSeconds` to accommodate your drain time.
 
 ---
 
@@ -100,11 +100,11 @@ A liveness check failing because the database is down causes K8s to **restart** 
 
 ### Stateful app + scaling
 
-In-memory state (sessions, caches) breaks when requests hit different replicas. Externalize state (distributed cache/DB — [Ch06](../20-DataAndCaching/README.md)); design stateless services for horizontal scaling.
+In-memory state (sessions, caches) breaks when requests hit different replicas. Externalize state (distributed cache/DB — [Ch20](../20-DataAndCaching/README.md)); design stateless services for horizontal scaling.
 
 ### Secrets assumed encrypted
 
-K8s Secrets are base64, not encrypted by default. Enable encryption-at-rest or use an external secret store (Key Vault CSI driver) for sensitive data ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
+K8s Secrets are base64, not encrypted by default. Enable encryption-at-rest or use an external secret store (Key Vault CSI driver) for sensitive data ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
 
 ### Ignoring graceful shutdown
 
@@ -112,14 +112,14 @@ Not honoring SIGTERM/cancellation means in-flight requests are killed on deploy/
 
 ### Missing/incorrect resource limits
 
-Without CPU/memory requests/limits, Pods can be scheduled poorly or OOM-killed unpredictably. Set `resources.requests`/`limits` based on profiling ([Ch21 Performance](../32-Performance/README.md)).
+Without CPU/memory requests/limits, Pods can be scheduled poorly or OOM-killed unpredictably. Set `resources.requests`/`limits` based on profiling ([Ch32 Performance](../32-Performance/README.md)).
 
 ---
 
 ## Summary
 
 - **Kubernetes** runs your containers at scale — scheduling, self-healing, scaling, load-balancing, rolling updates. Your app maps to **Deployment** (replicas + Pod template, self-healing), **Service** (stable load-balanced endpoint), **ConfigMap/Secret** (config injection), and **Ingress** (external routing).
-- **Probes** connect to your health checks: **liveness** (`/alive`, cheap — failing **restarts**), **readiness** (`/health`, dependency-aware — failing **stops routing**), **startup** (grace for slow boot) — wired to ASP.NET Core's endpoints ([Ch04 §16](../26-Observability/10-HealthChecks.md)).
+- **Probes** connect to your health checks: **liveness** (`/alive`, cheap — failing **restarts**), **readiness** (`/health`, dependency-aware — failing **stops routing**), **startup** (grace for slow boot) — wired to ASP.NET Core's endpoints ([Ch26 §10](../26-Observability/10-HealthChecks.md)).
 - **Config/secrets** are injected as env vars (use `__` for nested keys); .NET reads them via the env provider — no K8s-specific code. K8s **Secrets are base64, not encrypted** — add encryption/an external store.
 - **Rolling updates** give zero-downtime deploys (gated by readiness, with rollback); **scaling** requires **stateless** apps (externalize state); honor **SIGTERM/cancellation** for graceful shutdown and set **resource limits**.
 

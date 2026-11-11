@@ -186,7 +186,7 @@ Reading a property 10 million times:
 
 The lesson: caching the `MemberInfo` removes lookup cost but **not boxing**. To approach direct-call speed you must compile to a **typed** delegate (avoiding the `object` boxing on args/return) or use source generation.
 
-Always measure with **BenchmarkDotNet** — micro-optimizing reflection without measurement is guesswork. See [Chapter 16 §07](../32-Performance/02-BenchmarkDotNet.md).
+Always measure with **BenchmarkDotNet** — micro-optimizing reflection without measurement is guesswork. See [Chapter 32 §02](../32-Performance/02-BenchmarkDotNet.md).
 
 ---
 

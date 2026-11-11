@@ -474,7 +474,7 @@ public void IsExpired_true_after_expiry() {
 }
 ```
 
-Inject **`TimeProvider`** (not `DateTime.UtcNow`) and use `FakeTimeProvider` (Microsoft.Extensions.TimeProvider.Testing) to control "now" — deterministic ([Ch02 §06](../14-BCL/02-DateTimeAndTime.md)).
+Inject **`TimeProvider`** (not `DateTime.UtcNow`) and use `FakeTimeProvider` (Microsoft.Extensions.TimeProvider.Testing) to control "now" — deterministic ([Ch14 §02](../14-BCL/02-DateTimeAndTime.md)).
 </details>
 
 ---
@@ -492,7 +492,7 @@ actual.Should().BeEquivalentTo(new CustomerDto {
 }, opts => opts.Excluding(c => c.LastSeenAt));   // exclude a volatile field
 ```
 
-`BeEquivalentTo` compares **structurally** (member-by-member), with `Excluding` for volatile fields (timestamps) — one line instead of many asserts ([04-FluentAssertions.md](04-Assertions.md)).
+`BeEquivalentTo` compares **structurally** (member-by-member), with `Excluding` for volatile fields (timestamps) — one line instead of many asserts ([04-Assertions.md](04-Assertions.md)).
 </details>
 
 ---
@@ -520,7 +520,7 @@ public class ProductApiTests : IClassFixture<WebApplicationFactory<Program>> {
 // Ensure Program is accessible: add `public partial class Program { }` in the app.
 ```
 
-Requests traverse the full production pipeline in-memory ([05-IntegrationTests.md](05-IntegrationTesting.md)).
+Requests traverse the full production pipeline in-memory ([05-IntegrationTesting.md](05-IntegrationTesting.md)).
 </details>
 
 ---
@@ -574,7 +574,7 @@ public class OrderRepoTests : IAsyncLifetime {
 }
 ```
 
-A real DB validates SQL, constraints, and migrations — fidelity the InMemory provider can't give ([06-TestContainers.md](08-TestContainers.md)).
+A real DB validates SQL, constraints, and migrations — fidelity the InMemory provider can't give ([08-TestContainers.md](08-TestContainers.md)).
 </details>
 
 ---
@@ -597,7 +597,7 @@ public class CounterTests : TestContext {
 }
 ```
 
-In-memory render; `Click()` runs the handler and re-renders; `MarkupMatches` asserts semantically ([07-Bunit.md](09-bUnit.md), [Ch14 §12](../27-Blazor/12-Testing.md)).
+In-memory render; `Click()` runs the handler and re-renders; `MarkupMatches` asserts semantically ([09-bUnit.md](09-bUnit.md), [Ch27 §12](../27-Blazor/12-Testing.md)).
 </details>
 
 ---
@@ -631,7 +631,7 @@ public class ConcatBenchmarks {
 // Program.cs (Release): BenchmarkRunner.Run<ConcatBenchmarks>();
 ```
 
-`[MemoryDiagnoser]` reports allocations (the real story — `+=` is O(n²) allocations). Return the result to avoid elimination; run Release, not attached ([08-BenchmarkDotNet.md](../32-Performance/02-BenchmarkDotNet.md)).
+`[MemoryDiagnoser]` reports allocations (the real story — `+=` is O(n²) allocations). Return the result to avoid elimination; run Release, not attached ([02-BenchmarkDotNet.md](../32-Performance/02-BenchmarkDotNet.md)).
 </details>
 
 ---
@@ -652,7 +652,7 @@ public Property Json_roundtrips(Order order) {
 }
 ```
 
-FsCheck generates ~100 random orders (including edge cases) and shrinks any failure to the minimal counterexample ([09-PropertyBased.md](06-PropertyBased.md)). Round-trip is a classic property.
+FsCheck generates ~100 random orders (including edge cases) and shrinks any failure to the minimal counterexample ([06-PropertyBased.md](06-PropertyBased.md)). Round-trip is a classic property.
 </details>
 
 ---
@@ -675,7 +675,7 @@ var faker = new Faker<Customer>()
 var customers = faker.Generate(50);
 ```
 
-Bogus gives realistic, varied data; `UseSeed` makes it reproducible so tests asserting on it don't flake ([09-PropertyBased.md](06-PropertyBased.md)).
+Bogus gives realistic, varied data; `UseSeed` makes it reproducible so tests asserting on it don't flake ([06-PropertyBased.md](06-PropertyBased.md)).
 </details>
 
 ---
@@ -702,7 +702,7 @@ b.ConfigureTestServices(s => s.AddAuthentication("Test")
 // client.DefaultRequestHeaders.Authorization = new("Test");
 ```
 
-The test handler injects a known principal with the `Admin` role, so the authorization policy is exercised without a real identity provider ([05-IntegrationTests.md](05-IntegrationTesting.md)).
+The test handler injects a known principal with the `Admin` role, so the authorization policy is exercised without a real identity provider ([05-IntegrationTesting.md](05-IntegrationTesting.md)).
 </details>
 
 ---
@@ -730,7 +730,7 @@ var clock = new FakeTimeProvider(fixedNow);
 // assert against fixedNow, not DateTime.UtcNow.
 ```
 
-Eliminating the wall-clock nondeterminism makes it reliable ([10-TestStrategy.md](07-TestStrategy.md)).
+Eliminating the wall-clock nondeterminism makes it reliable ([07-TestStrategy.md](07-TestStrategy.md)).
 </details>
 
 ---
@@ -745,7 +745,7 @@ For each, pick unit / integration / E2E and justify: (a) a discount-calculation 
 - **(a) Discount algorithm → unit** (mocked/isolated): logic-rich, many branches — cheapest to cover exhaustively in isolation.
 - **(b) POST /orders → integration** (`WebApplicationFactory` + real/Testcontainers DB): tests the seam — routing, binding, validation, persistence, 201 — end-to-end in-process.
 - **(c) Checkout in browser → E2E** (Playwright): a critical real-browser user journey; keep these few.
-- **(d) Complex EF GroupBy → integration** against a **real DB** (Testcontainers): the InMemory provider may not translate/behave like real SQL, hiding query bugs ([06-TestContainers.md](08-TestContainers.md)).
+- **(d) Complex EF GroupBy → integration** against a **real DB** (Testcontainers): the InMemory provider may not translate/behave like real SQL, hiding query bugs ([08-TestContainers.md](08-TestContainers.md)).
 </details>
 
 ---
@@ -777,11 +777,11 @@ public async Task Process_persists_a_valid_mapped_entity() {
 }
 ```
 
-Mock only the meaningful boundary (the repository), use real internals where cheap, and assert the **outcome** — robust to refactors ([03-Mocking.md](03-Mocking.md), [10-TestStrategy.md](07-TestStrategy.md)).
+Mock only the meaningful boundary (the repository), use real internals where cheap, and assert the **outcome** — robust to refactors ([03-Mocking.md](03-Mocking.md), [07-TestStrategy.md](07-TestStrategy.md)).
 </details>
 
 ---
 
 These problems cover the full testing toolkit: xUnit facts/theories/fixtures, async tests, Moq + NSubstitute, wrapping un-mockable SDKs, integration tests with `WebApplicationFactory`, property-based round-trips, Bogus data, and rigorous benchmarking.
 
-→ Back to [Chapter 16 README](README.md). Next chapter: [Chapter 17 — Best Practices](../36-BestPractices/README.md).
+→ Back to [Chapter 31 README](README.md). Next chapter: [Chapter 36 — Best Practices](../36-BestPractices/README.md).

@@ -44,7 +44,7 @@ services.AddScoped(typeof(ICache<>), typeof(MemoryCache<>));
 When you request `IRepository<Order>`:
 1. The container finds no closed registration for `IRepository<Order>`.
 2. It finds the **open** registration `IRepository<>` → `EfRepository<>`.
-3. It closes the implementation with the requested type argument → `EfRepository<Order>` (via `MakeGenericType` — [Ch01 §05](../12-Runtime/03-RuntimeTypeSystem.md)).
+3. It closes the implementation with the requested type argument → `EfRepository<Order>` (via `MakeGenericType` — [Ch12 §03](../12-Runtime/03-RuntimeTypeSystem.md)).
 4. It resolves and constructs that closed type's dependency graph.
 
 The generic arguments must match: `IRepository<>` (one type param) maps to `EfRepository<>` (one type param). The implementation's constructor dependencies are resolved normally.
@@ -97,7 +97,7 @@ This underpins MediatR pipeline behaviors and similar "chain of generic handlers
 
 ## AOT/trimming note
 
-Open generic registration relies on the container closing the generic at runtime (`MakeGenericType`). Under **Native AOT**, instantiations not seen at build time can fail ([Ch01 §03](../16-InteropAOT/04-NativeAOT.md)) — though the DI container and common patterns are increasingly AOT-annotated, and ASP.NET Core's AOT path uses source-generated DI where possible. For AOT apps, verify your generic registrations resolve (the analyzers will warn about problematic cases).
+Open generic registration relies on the container closing the generic at runtime (`MakeGenericType`). Under **Native AOT**, instantiations not seen at build time can fail ([Ch16 §04](../16-InteropAOT/04-NativeAOT.md)) — though the DI container and common patterns are increasingly AOT-annotated, and ASP.NET Core's AOT path uses source-generated DI where possible. For AOT apps, verify your generic registrations resolve (the analyzers will warn about problematic cases).
 
 ---
 

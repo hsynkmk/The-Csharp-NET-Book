@@ -27,7 +27,7 @@ There were historically two models; the **isolated worker process** is now the s
 | DI / middleware | limited | **full** (`HostBuilder`, middleware pipeline) |
 | Dependency conflicts | shared with host | **isolated** |
 
-The isolated model means a Function app is configured like any .NET host ([Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)) — you build a host, register DI services, add middleware — and your code runs separately from the Functions runtime, avoiding version/dependency conflicts and giving full control:
+The isolated model means a Function app is configured like any .NET host ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)) — you build a host, register DI services, add middleware — and your code runs separately from the Functions runtime, avoiding version/dependency conflicts and giving full control:
 
 ```csharp
 var host = new HostBuilder()
@@ -80,7 +80,7 @@ How Functions scale and what you pay depends on the plan:
 - **Premium / Flex Consumption** — pre-warmed instances (no/low cold start), VNet integration, longer runs — for latency-sensitive or always-on needs.
 - **Dedicated (App Service plan)** — runs on a fixed App Service plan ([02-AppService.md](02-AppService.md)) — predictable cost, no scale-to-zero.
 
-**Cold starts** matter on Consumption (an idle app must spin up before serving) — mitigate with **Premium/Flex** plans, or **Native AOT** ([Ch19 §06](../16-InteropAOT/04-NativeAOT.md)) which dramatically cuts startup time (Functions supports AOT for compatible apps).
+**Cold starts** matter on Consumption (an idle app must spin up before serving) — mitigate with **Premium/Flex** plans, or **Native AOT** ([Ch16 §04](../16-InteropAOT/04-NativeAOT.md)) which dramatically cuts startup time (Functions supports AOT for compatible apps).
 
 ---
 
@@ -102,7 +102,7 @@ An idle Consumption app must warm up before serving — latency spikes for the f
 
 ### Long-running work in a function
 
-Functions are meant for short, event-driven work (Consumption has execution time limits). For long/durable workflows, use **Durable Functions** or offload to a worker service ([Ch08](../25-BackgroundProcessing/README.md)); don't run hours-long jobs in a regular function.
+Functions are meant for short, event-driven work (Consumption has execution time limits). For long/durable workflows, use **Durable Functions** or offload to a worker service ([Ch25](../25-BackgroundProcessing/README.md)); don't run hours-long jobs in a regular function.
 
 ### Connection strings instead of identity-based connections
 
@@ -110,7 +110,7 @@ Many triggers/bindings support **managed identity** ("identity-based connections
 
 ### Non-idempotent message handling
 
-Queue/Service Bus triggers can deliver a message more than once (at-least-once). Make handlers **idempotent** ([Ch07 §07](../24-Messaging/07-Patterns.md)) so a redelivery doesn't double-process.
+Queue/Service Bus triggers can deliver a message more than once (at-least-once). Make handlers **idempotent** ([Ch24 §07](../24-Messaging/07-Patterns.md)) so a redelivery doesn't double-process.
 
 ---
 

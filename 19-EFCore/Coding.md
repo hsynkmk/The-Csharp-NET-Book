@@ -1,4 +1,4 @@
-# Chapter 05 — EF Core — Coding Problems
+# Chapter 19 — EF Core — Coding Problems
 
 Model a domain, query it performantly, fix N+1, handle concurrency, and implement soft delete + auditing with interceptors and query filters.
 
@@ -239,7 +239,7 @@ public class AuditInterceptor(IUserContext user, TimeProvider clock) : SaveChang
 // Register scoped (needs per-request IUserContext); resolve in the options factory.
 ```
 
-Every `IAuditable` entity is stamped automatically — no per-service code. Inject `TimeProvider` so it's testable ([Ch02 §06](../14-BCL/02-DateTimeAndTime.md)). ([11-Interceptors.md](11-Interceptors.md).)
+Every `IAuditable` entity is stamped automatically — no per-service code. Inject `TimeProvider` so it's testable ([Ch14 §02](../14-BCL/02-DateTimeAndTime.md)). ([11-Interceptors.md](11-Interceptors.md).)
 
 </details>
 
@@ -317,4 +317,4 @@ SQLite in-memory runs real SQL (catches translation errors, enforces constraints
 
 You can now model a domain with EF Core, write performant queries (no N+1, projected, untracked, indexed), do safe partial updates with optimistic concurrency, run atomic multi-step operations, implement transparent soft delete + auditing via interceptors and query filters, and test against a real SQL engine.
 
-→ Back to [Chapter 05 README](README.md) · Next chapter: [Chapter 06 — Data Access & Caching](../20-DataAndCaching/README.md)
+→ Back to [Chapter 19 README](README.md) · Next chapter: [Chapter 20 — Data Access & Caching](../20-DataAndCaching/README.md)

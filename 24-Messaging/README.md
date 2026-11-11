@@ -1,8 +1,8 @@
-# Chapter 07 — Messaging
+# Chapter 24 — Messaging
 
 > In-process producer-consumer with `Channel<T>`, then out-of-process messaging with RabbitMQ, Azure Service Bus, and Kafka. The patterns that decouple services from each other.
 
-**Prerequisites**: CSharpBook Chapter 08 (Concurrency). Familiarity with async.
+**Prerequisites**: Chapter 08 (Concurrency). Familiarity with async.
 
 **Time to read**: ~6-8 hours.
 

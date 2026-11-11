@@ -2,7 +2,7 @@
 
 ## Configuration flows from the AppHost
 
-In a plain app, each service reads its own configuration ([Ch13](../17-HostingDIConfig/README.md)). In Aspire, the **AppHost becomes the orchestrator of configuration**: it computes connection strings, resolves endpoints, and injects them into each service as environment variables ([04-ServiceDiscovery.md](04-ServiceDiscovery.md)). On top of that, the AppHost manages **parameters** (named config values, including secrets) and passes them to the services that need them. The result is a single place that wires *what each service is configured with* — instead of duplicating connection strings and settings across many `appsettings.json` files.
+In a plain app, each service reads its own configuration ([Ch17](../17-HostingDIConfig/README.md)). In Aspire, the **AppHost becomes the orchestrator of configuration**: it computes connection strings, resolves endpoints, and injects them into each service as environment variables ([04-ServiceDiscovery.md](04-ServiceDiscovery.md)). On top of that, the AppHost manages **parameters** (named config values, including secrets) and passes them to the services that need them. The result is a single place that wires *what each service is configured with* — instead of duplicating connection strings and settings across many `appsettings.json` files.
 
 ```csharp
 // AppHost: a parameter (value supplied externally), passed to a service
@@ -17,7 +17,7 @@ builder.AddProject<Projects.Api>("api")
 
 ## Where service config comes from
 
-A service in an Aspire app gets configuration from the usual providers ([Ch13 §02](../17-HostingDIConfig/08-ConfigProviders.md)) **plus** what the AppHost injects:
+A service in an Aspire app gets configuration from the usual providers ([Ch17 §08](../17-HostingDIConfig/08-ConfigProviders.md)) **plus** what the AppHost injects:
 
 1. The service's own `appsettings.json` / `appsettings.{Env}.json` (its static settings).
 2. **Environment variables injected by the AppHost** — connection strings (`ConnectionStrings__name`), discovery endpoints (`services__name__...`), and parameters you passed with `WithEnvironment`.
@@ -45,7 +45,7 @@ A parameter's **value** comes from the AppHost's configuration (e.g., its `appse
 
 ## Secrets — local vs production
 
-The secret story follows the general rules ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)) — never in the repo:
+The secret story follows the general rules ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)) — never in the repo:
 
 - **Local development**: parameter values (including secrets) come from the AppHost's **user secrets** (`dotnet user-secrets`) — stored outside the repo, not committed. A secret parameter reads its value from there.
 
@@ -86,7 +86,7 @@ The AppHost injects connection strings; duplicating them in the service's config
 
 ### Secrets in the repo
 
-A secret parameter's value must come from **user secrets** (local) or a **secret store** (prod) — never from committed config. Mark sensitive parameters `secret: true` and source them appropriately ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
+A secret parameter's value must come from **user secrets** (local) or a **secret store** (prod) — never from committed config. Mark sensitive parameters `secret: true` and source them appropriately ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
 
 ### Forgetting `secret: true`
 
@@ -106,7 +106,7 @@ Branch on `builder.Environment`/`ExecutionContext` (local container vs `AddConne
 
 - In Aspire the **AppHost orchestrates configuration**: it injects **connection strings** and **discovery endpoints** into services as env vars (layered over the service's own config), so you read them by name and **don't** hardcode Aspire-managed connection strings in `appsettings.json`.
 - **`AddParameter`** declares named external values (with `secret: true` for sensitive ones) threaded to services via `WithEnvironment` or used in resource config (e.g., a DB password); parameter values come from the AppHost's config.
-- **Secrets**: sourced from the AppHost's **user secrets** locally and from a **platform secret store** (Key Vault / Container Apps / Kubernetes secrets) in production via the deployment manifest — the same declaration, different backing, **never committed** ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
+- **Secrets**: sourced from the AppHost's **user secrets** locally and from a **platform secret store** (Key Vault / Container Apps / Kubernetes secrets) in production via the deployment manifest — the same declaration, different backing, **never committed** ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
 - Handle **per-environment** differences with environment-varying parameters and `builder.Environment`/`ExecutionContext` branching (e.g., a local **container** in dev vs **`AddConnectionString`** to a managed resource in prod) — keeping the app model portable.
 
 → Next: [08-Deployment.md](08-Deployment.md)

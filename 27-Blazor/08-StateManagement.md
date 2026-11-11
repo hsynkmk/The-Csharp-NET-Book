@@ -83,7 +83,7 @@ Use cascading for genuinely ambient context; for everything else, explicit param
 
 - **`PersistentComponentState`** ([07-Lifecycle.md](07-Lifecycle.md)) carries state from server prerender to the interactive client, avoiding double-fetch.
 - **Browser storage** (`localStorage`/`sessionStorage`, via JS interop — [09-JSInterop.md](09-JSInterop.md), or the `ProtectedBrowserStorage` helper) persists across reloads — for drafts, preferences, tokens (be careful with sensitive data).
-- **Server-side** (DB, distributed cache — [Ch06](../20-DataAndCaching/README.md)) for durable state. In **Interactive Server**, in-circuit state is **lost if the circuit drops** (connection lost) — don't keep irreplaceable state only in the circuit; persist important things.
+- **Server-side** (DB, distributed cache — [Ch20](../20-DataAndCaching/README.md)) for durable state. In **Interactive Server**, in-circuit state is **lost if the circuit drops** (connection lost) — don't keep irreplaceable state only in the circuit; persist important things.
 
 ---
 

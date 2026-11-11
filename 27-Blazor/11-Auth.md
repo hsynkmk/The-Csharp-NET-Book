@@ -2,7 +2,7 @@
 
 ## Identity in a component world
 
-Blazor builds on ASP.NET Core's authentication/authorization ([Ch10](../23-Security/README.md)) — the same `ClaimsPrincipal`, policies, and Identity system — but surfaces it through **components**: `AuthorizeView` to show/hide UI, `[Authorize]` to gate pages, and `AuthenticationStateProvider` to access the current user. The mechanics differ by render mode (where the user's identity is established and how it reaches the browser), which is the part that trips people up.
+Blazor builds on ASP.NET Core's authentication/authorization ([Ch23](../23-Security/README.md)) — the same `ClaimsPrincipal`, policies, and Identity system — but surfaces it through **components**: `AuthorizeView` to show/hide UI, `[Authorize]` to gate pages, and `AuthenticationStateProvider` to access the current user. The mechanics differ by render mode (where the user's identity is established and how it reaches the browser), which is the part that trips people up.
 
 ```razor
 <AuthorizeView>
@@ -47,13 +47,13 @@ To make this cascading value available, the app wraps its router in **`<Cascadin
 </AuthorizeView>
 ```
 
-It supports `Roles` and `Policy` filters (same policies as the rest of ASP.NET Core — [Ch10 §06](../23-Security/06-Authorization.md)), and the `context` exposes the `User`. **This is UI gating, not security** — hiding a button doesn't protect the underlying operation; the server-side API/handler must still authorize the actual action.
+It supports `Roles` and `Policy` filters (same policies as the rest of ASP.NET Core — [Ch23 §06](../23-Security/06-Authorization.md)), and the `context` exposes the `User`. **This is UI gating, not security** — hiding a button doesn't protect the underlying operation; the server-side API/handler must still authorize the actual action.
 
 ---
 
 ## `[Authorize]` on pages and the `AuthorizeRouteView`
 
-Gate whole routable pages with the `[Authorize]` attribute (works like in MVC — [Ch10 §06](../23-Security/06-Authorization.md)):
+Gate whole routable pages with the `[Authorize]` attribute (works like in MVC — [Ch23 §06](../23-Security/06-Authorization.md)):
 
 ```razor
 @page "/admin"
@@ -86,14 +86,14 @@ For logic that isn't a simple show/hide, inject `IAuthorizationService` and chec
 }
 ```
 
-This is the same resource-based authorization as elsewhere ([Ch10 §06](../23-Security/06-Authorization.md)) — evaluate a policy against a specific resource (this order) and the user.
+This is the same resource-based authorization as elsewhere ([Ch23 §06](../23-Security/06-Authorization.md)) — evaluate a policy against a specific resource (this order) and the user.
 
 ---
 
 ## Render-mode considerations
 
 - **Interactive Server**: the user is authenticated by the normal ASP.NET Core pipeline (cookie/Identity) during the initial HTTP request; the circuit carries that identity. Auth "just works" via the server's authenticated context.
-- **WebAssembly**: the app runs in the browser sandbox, so it authenticates via **tokens** (OIDC — [Ch10 §04](../23-Security/04-OAuth-OIDC.md)) obtained from an identity provider, and calls APIs with a bearer token. A client-side `AuthenticationStateProvider` tracks the token's principal.
+- **WebAssembly**: the app runs in the browser sandbox, so it authenticates via **tokens** (OIDC — [Ch23 §04](../23-Security/04-OAuth-OIDC.md)) obtained from an identity provider, and calls APIs with a bearer token. A client-side `AuthenticationStateProvider` tracks the token's principal.
 - **Auto/mixed**: components must obtain auth state through the cascading `Task<AuthenticationState>` so they work in both environments — don't assume server-only auth context.
 - **Login UI**: Blazor Web App templates can use ASP.NET Core Identity with Razor/SSR pages for the actual login/logout flow, then surface the authenticated principal to interactive components.
 
@@ -105,7 +105,7 @@ The non-negotiable rule across all modes: **authorize on the server where the op
 
 ### Treating `AuthorizeView` as security
 
-Hiding UI doesn't secure the operation — a user can still call the API. Enforce authorization server-side ([Ch10](../23-Security/README.md)); component gating is UX.
+Hiding UI doesn't secure the operation — a user can still call the API. Enforce authorization server-side ([Ch23](../23-Security/README.md)); component gating is UX.
 
 ### Missing `CascadingAuthenticationState`/`AuthorizeRouteView`
 
@@ -121,13 +121,13 @@ WASM has no server HTTP context; it authenticates via tokens and a client-side p
 
 ### Storing tokens insecurely (WASM)
 
-Tokens in `localStorage` are exposed to XSS. Follow the framework's recommended token handling (e.g., BFF pattern, secure storage) — see [Ch10 §04](../23-Security/04-OAuth-OIDC.md).
+Tokens in `localStorage` are exposed to XSS. Follow the framework's recommended token handling (e.g., BFF pattern, secure storage) — see [Ch23 §04](../23-Security/04-OAuth-OIDC.md).
 
 ---
 
 ## Summary
 
-- Blazor uses ASP.NET Core's auth system ([Ch10](../23-Security/README.md)) through components: the current user is a **`ClaimsPrincipal`** delivered via **`AuthenticationStateProvider`** as a **cascading `Task<AuthenticationState>`** (enabled by `CascadingAuthenticationState`).
+- Blazor uses ASP.NET Core's auth system ([Ch23](../23-Security/README.md)) through components: the current user is a **`ClaimsPrincipal`** delivered via **`AuthenticationStateProvider`** as a **cascading `Task<AuthenticationState>`** (enabled by `CascadingAuthenticationState`).
 - **`AuthorizeView`** (with `Roles`/`Policy`) conditionally renders UI; **`[Authorize]`** on `@page` gates routes via **`AuthorizeRouteView`** (`Authorizing`/`NotAuthorized` views); **`IAuthorizationService`** does imperative/resource-based checks.
 - **Render mode matters**: Interactive Server uses the authenticated HTTP request/circuit; **WebAssembly** authenticates via **tokens (OIDC)** with a client-side provider; Auto/mixed components must read auth via the cascading state to work in both.
 - **Component-level auth is UX, not security** — always enforce authorization on the **server** where the operation runs; never store tokens insecurely on WASM.

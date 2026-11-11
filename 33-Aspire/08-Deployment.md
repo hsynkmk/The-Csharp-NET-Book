@@ -65,7 +65,7 @@ The columns differ in *backing*, not in *code* — your services are written onc
 
 ## Relationship to general .NET deployment
 
-Aspire deployment composes the per-service deployment concerns from [Ch19 Deployment](../34-Deployment/README.md): each project is still **containerized** (often via the .NET SDK's built-in container publish), still benefits from **trimming/R2R/AOT** considerations, and still needs health probes (which ServiceDefaults' `/health` and `/alive` provide — [03-ServiceDefaults.md](03-ServiceDefaults.md), consumed by Container Apps/Kubernetes). Aspire adds the **composition and wiring** on top — provisioning the backing resources and connecting everything — but the underlying service packaging is standard .NET deployment.
+Aspire deployment composes the per-service deployment concerns from [Ch34 Deployment](../34-Deployment/README.md): each project is still **containerized** (often via the .NET SDK's built-in container publish), still benefits from **trimming/R2R/AOT** considerations, and still needs health probes (which ServiceDefaults' `/health` and `/alive` provide — [03-ServiceDefaults.md](03-ServiceDefaults.md), consumed by Container Apps/Kubernetes). Aspire adds the **composition and wiring** on top — provisioning the backing resources and connecting everything — but the underlying service packaging is standard .NET deployment.
 
 ---
 
@@ -89,7 +89,7 @@ Secret parameters must be `secret: true` so deployment maps them to a **secret s
 
 ### Skipping health probes
 
-Container Apps/Kubernetes use `/health` and `/alive` to manage routing/restarts. ServiceDefaults provides them via `MapDefaultEndpoints()` — ensure services map them so the platform can manage them correctly ([Ch04 §16](../26-Observability/10-HealthChecks.md)).
+Container Apps/Kubernetes use `/health` and `/alive` to manage routing/restarts. ServiceDefaults provides them via `MapDefaultEndpoints()` — ensure services map them so the platform can manage them correctly ([Ch26 §10](../26-Observability/10-HealthChecks.md)).
 
 ---
 
@@ -98,6 +98,6 @@ Container Apps/Kubernetes use `/health` and `/alive` to manage routing/restarts.
 - The **same app model** that runs locally drives **deployment**: Aspire emits a platform-neutral **manifest** (resources, endpoints, connection strings, parameters) that deployment tools consume — Aspire **generates artifacts**, it doesn't run production.
 - The primary path is **Azure via `azd`** (`azd up`): it **provisions** managed Azure services (your `AddPostgres`/`AddRedis` → Azure DB/Cache), **containerizes and deploys** projects to **Azure Container Apps**, and wires connection strings, discovery, and **secrets** (→ Container Apps secrets / Key Vault).
 - It's **not Azure-only** — the manifest targets **Kubernetes** (e.g., Aspir8) and other platforms via publishers; the app model is unchanged, only the target differs.
-- Production differs from local in **backing, not code**: local containers become managed resources, logical names resolve to platform addresses, and secret parameters map to a secret store — composing standard per-service .NET deployment ([Ch19](../34-Deployment/README.md)) with health probes from ServiceDefaults.
+- Production differs from local in **backing, not code**: local containers become managed resources, logical names resolve to platform addresses, and secret parameters map to a secret store — composing standard per-service .NET deployment ([Ch34](../34-Deployment/README.md)) with health probes from ServiceDefaults.
 
 → Next: [09-TestingAspire.md](09-TestingAspire.md)

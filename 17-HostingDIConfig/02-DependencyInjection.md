@@ -4,7 +4,7 @@
 
 `Microsoft.Extensions.DependencyInjection` is .NET's built-in IoC container — the engine behind every host. You **register** services (mapping abstractions to implementations) in `IServiceCollection`, the host **builds** an `IServiceProvider`, and it **resolves** dependency graphs by constructor injection.
 
-> CSharpBook Chapter 17 §12 covers DI as a **design principle** (why inject, composition root, constructor injection, the service-locator anti-pattern). This file covers the **container mechanics**: registration, resolution, factories, and the `IServiceCollection`/`IServiceProvider` APIs. Lifetimes get their own file ([03-Lifetimes.md](03-Lifetimes.md)).
+> Chapter 36 §12 covers DI as a **design principle** (why inject, composition root, constructor injection, the service-locator anti-pattern). This file covers the **container mechanics**: registration, resolution, factories, and the `IServiceCollection`/`IServiceProvider` APIs. Lifetimes get their own file ([03-Lifetimes.md](03-Lifetimes.md)).
 
 ```csharp
 // Register (in the composition root)
@@ -78,7 +78,7 @@ The container uses the **constructor with the most parameters it can satisfy** (
 ## Constructor injection only — and keep constructors cheap
 
 The container injects via the constructor. So:
-- **Declare dependencies as constructor parameters** (primary constructors are ideal — CSharpBook Ch02 §12).
+- **Declare dependencies as constructor parameters** (primary constructors are ideal — Ch02 §12).
 - **Constructors should only capture dependencies** — no I/O, no heavy work, no blocking. The container may construct objects eagerly or lazily; expensive constructors hurt startup and resolution.
 
 ```csharp
@@ -111,7 +111,7 @@ public class Generator(Func<Report> reportFactory) {
 }
 ```
 
-Avoid injecting `IServiceProvider` into your business classes to resolve things manually — that's the **service-locator anti-pattern** (hides dependencies, hard to test — CSharpBook Ch17 §09/§12). It's acceptable at framework edges and inside factories, but domain code should declare its dependencies explicitly.
+Avoid injecting `IServiceProvider` into your business classes to resolve things manually — that's the **service-locator anti-pattern** (hides dependencies, hard to test — Ch36 §09/§12). It's acceptable at framework edges and inside factories, but domain code should declare its dependencies explicitly.
 
 ---
 
@@ -119,7 +119,7 @@ Avoid injecting `IServiceProvider` into your business classes to resolve things 
 
 `IServiceCollection` is literally a `List<ServiceDescriptor>` — registrations are descriptors (service type, implementation/factory, lifetime). This means:
 - Order can matter (`TryAdd`, last-wins for some scenarios, `IEnumerable<T>` preserves order).
-- You can **inspect/modify** it before `Build()` (e.g., `services.Remove`/`Replace` to swap an implementation — used heavily in testing, [Ch17 Testing](../31-Testing/README.md)).
+- You can **inspect/modify** it before `Build()` (e.g., `services.Remove`/`Replace` to swap an implementation — used heavily in testing, [Ch31 Testing](../31-Testing/README.md)).
 
 ```csharp
 // Replace a registration (e.g., a test double)
@@ -151,7 +151,7 @@ Exception: instances **you** provide via `AddSingleton<T>(instance)` are **not**
 
 ### Service-locator instead of injection
 
-Injecting `IServiceProvider` and calling `GetService` in business logic hides dependencies. Inject the specific abstractions (CSharpBook Ch17 §12).
+Injecting `IServiceProvider` and calling `GetService` in business logic hides dependencies. Inject the specific abstractions (Ch36 §12).
 
 ### Forgetting to register a dependency
 
@@ -178,6 +178,6 @@ Registering the same interface twice means `GetRequiredService<T>` returns the *
 - Resolve with **`GetRequiredService<T>`** (throws if missing — preferred), `GetService<T>` (null), `GetServices<T>` (all).
 - Keep **constructors cheap** (capture deps only); inject a **`Func<T>`/`Lazy<T>`** for on-demand creation; avoid the service-locator anti-pattern.
 - The container **disposes what it creates** (singletons with the root, scoped with their scope) — beware transient disposables resolved from the root (they leak until shutdown).
-- DI as a design principle: CSharpBook Ch17 §12. Lifetimes next.
+- DI as a design principle: Ch36 §12. Lifetimes next.
 
 → Next: [03-Lifetimes.md](03-Lifetimes.md)

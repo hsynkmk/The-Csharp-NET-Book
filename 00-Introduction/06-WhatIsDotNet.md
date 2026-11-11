@@ -2,11 +2,11 @@
 
 ## The platform, not the language
 
-People say ".NET" to mean several different things. Precisely, **.NET is a development platform** — a set of runtimes, libraries, tools, and frameworks for building and running applications. **C# is a language** that targets that platform (so do F# and Visual Basic). This book is about the platform; `CSharpBook/` is about the language.
+People say ".NET" to mean several different things. Precisely, **.NET is a development platform** — a set of runtimes, libraries, tools, and frameworks for building and running applications. **C# is a language** that targets that platform (so do F# and Visual Basic). This book covers both: the language in Parts I–II, the platform throughout, and especially in Parts II–IV.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  Languages:   C#        F#        VB                      │  ← CSharpBook covers C#
+│  Languages:   C#        F#        VB                      │  ← Part I–II of this book
 ├─────────────────────────────────────────────────────────┤
 │  Compilers:   Roslyn (C#/VB)      F# compiler             │
 │               ↓ produces IL (Intermediate Language)        │
@@ -36,24 +36,24 @@ The **Common Language Runtime** executes your code. It provides:
 - **Type system** — a unified type model shared across languages (the CTS).
 - **Threading, exceptions, security, interop** — the execution services.
 
-Modern .NET ships three runtime flavors (CoreCLR, Mono, Native AOT) — see [03-Runtimes.md](08-RuntimesAndSDKs.md). Deep internals are in [Chapter 01](../12-Runtime/README.md).
+Modern .NET ships three runtime flavors (CoreCLR, Mono, Native AOT) — see [08-RuntimesAndSDKs.md](08-RuntimesAndSDKs.md). Deep internals are in [Chapter 12](../12-Runtime/README.md).
 
 ### 2. The Base Class Library (BCL)
 
-The standard library: `System.Collections`, `System.IO`, `System.Net.Http`, `System.Text.Json`, `System.Threading`, `System.Linq`, and thousands more types. It's the same across runtimes and platforms. Covered in [Chapter 02](../14-BCL/README.md).
+The standard library: `System.Collections`, `System.IO`, `System.Net.Http`, `System.Text.Json`, `System.Threading`, `System.Linq`, and thousands more types. It's the same across runtimes and platforms. Covered in [Chapter 14](../14-BCL/README.md).
 
 ### 3. The frameworks
 
 Higher-level libraries for building specific kinds of apps:
-- **ASP.NET Core** — web APIs and apps ([Ch04](../18-AspNetCore/README.md))
-- **Entity Framework Core** — database access ([Ch05](../19-EFCore/README.md))
-- **Blazor** — web UI in C# ([Ch14](../27-Blazor/README.md))
-- **MAUI** — cross-platform mobile/desktop ([Ch15](../28-MAUI/README.md))
+- **ASP.NET Core** — web APIs and apps ([Ch18](../18-AspNetCore/README.md))
+- **Entity Framework Core** — database access ([Ch19](../19-EFCore/README.md))
+- **Blazor** — web UI in C# ([Ch27](../27-Blazor/README.md))
+- **MAUI** — cross-platform mobile/desktop ([Ch28](../28-MAUI/README.md))
 - ...and the rest of this book.
 
 ### 4. The SDK and tooling
 
-The **SDK** is what you install to build apps: the compilers (Roslyn), MSBuild, the `dotnet` CLI, project templates, and NuGet. End users who only *run* apps need just the **runtime**, not the SDK. See [04-WhatsInTheBox.md](09-WhatsInTheBox.md).
+The **SDK** is what you install to build apps: the compilers (Roslyn), MSBuild, the `dotnet` CLI, project templates, and NuGet. End users who only *run* apps need just the **runtime**, not the SDK. See [09-WhatsInTheBox.md](09-WhatsInTheBox.md).
 
 ---
 
@@ -65,7 +65,7 @@ The **SDK** is what you install to build apps: the compilers (Roslyn), MSBuild, 
 - **Cross-language interop** — C#, F#, VB compile to the same IL and share types.
 - **Portability** — the same IL runs on Windows, Linux, macOS (and via Mono, mobile/WASM).
 
-This contrasts with **unmanaged** (native C/C++) code where you manage memory and there's no runtime. .NET can call into unmanaged code via P/Invoke (CSharpBook Chapter 14), but your C# is managed by default.
+This contrasts with **unmanaged** (native C/C++) code where you manage memory and there's no runtime. .NET can call into unmanaged code via P/Invoke (Chapter 16), but your C# is managed by default.
 
 ---
 
@@ -84,7 +84,7 @@ Since .NET 5 (2020), there's a **single, unified .NET** that targets everything:
 | AI/ML | ML.NET, ONNX, Semantic Kernel |
 | IoT / embedded | .NET IoT, Native AOT for small footprints |
 
-The same language, runtime, and BCL underpin all of these. That unification — after years of fragmentation — is the headline story of modern .NET (see [02-History.md](07-DotNetHistory.md)).
+The same language, runtime, and BCL underpin all of these. That unification — after years of fragmentation — is the headline story of modern .NET (see [07-DotNetHistory.md](07-DotNetHistory.md)).
 
 ---
 
@@ -116,4 +116,4 @@ This is a sharp break from the old .NET Framework, which was Windows-only and cl
 - It's **open source and cross-platform**, developed in the open under the .NET Foundation.
 - This book covers the platform layer by layer; the next files trace its history, runtimes, SDK contents, and ecosystem.
 
-→ Next: [02-History.md](07-DotNetHistory.md)
+→ Next: [07-DotNetHistory.md](07-DotNetHistory.md)

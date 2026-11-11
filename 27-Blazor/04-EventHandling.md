@@ -51,7 +51,7 @@ Event handlers can be `async Task` — the natural shape when the handler does I
 }
 ```
 
-**Return `Task`, not `void`** — an `async void` handler can't be awaited, so exceptions escape unhandled and Blazor can't track completion. Always use `async Task` for async handlers (the general async rule — [Ch08 / CSharpBook async](../25-BackgroundProcessing/README.md)).
+**Return `Task`, not `void`** — an `async void` handler can't be awaited, so exceptions escape unhandled and Blazor can't track completion. Always use `async Task` for async handlers (the general async rule — [Chapter 08 §17](../08-Concurrency/17-CommonAsyncBugs.md)).
 
 ---
 

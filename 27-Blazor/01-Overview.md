@@ -55,7 +55,7 @@ The flow differs by render mode, but conceptually:
 4. The handler changes state; the component re-renders; the render tree is diffed.
 5. The resulting DOM edits are applied in the browser.
 
-For **Blazor Server**, steps 3–4 happen on the server and the *DOM diff* is sent over a SignalR WebSocket ([Ch09 §08](../21-NetworkingHttp/08-SignalR.md)). For **WebAssembly**, everything happens in the browser. The component author doesn't write any of this plumbing — it's the framework's job.
+For **Blazor Server**, steps 3–4 happen on the server and the *DOM diff* is sent over a SignalR WebSocket ([Ch21 §08](../21-NetworkingHttp/08-SignalR.md)). For **WebAssembly**, everything happens in the browser. The component author doesn't write any of this plumbing — it's the framework's job.
 
 ---
 
@@ -67,7 +67,7 @@ For **Blazor Server**, steps 3–4 happen on the server and the *DOM diff* is se
 | Share types/validation between client & server | Same C# language and DLLs |
 | SEO + fast first paint | Static SSR + streaming, then hydrate |
 | Rich offline/client app | WebAssembly (runs .NET in the browser) |
-| Native desktop/mobile with web UI | Blazor Hybrid (MAUI/WPF — [Ch15](../28-MAUI/README.md)) |
+| Native desktop/mobile with web UI | Blazor Hybrid (MAUI/WPF — [Ch28](../28-MAUI/README.md)) |
 
 Blazor isn't always the right choice — a content site needs no interactivity, and a JS-heavy ecosystem app may be better served by a JS framework. But when your team is C#-centric and you want to share logic across client and server, Blazor removes the language split between front and back end.
 
@@ -98,7 +98,7 @@ Modern Blazor renders **static server HTML by default**; interactivity is opt-in
 
 ### Treating it like classic MVC
 
-Blazor is stateful and component-based, not request/response page rendering. State lives in component instances across interactions (especially Server mode) — a different mental model from MVC/Razor Pages ([Ch04](../18-AspNetCore/README.md)).
+Blazor is stateful and component-based, not request/response page rendering. State lives in component instances across interactions (especially Server mode) — a different mental model from MVC/Razor Pages ([Ch18](../18-AspNetCore/README.md)).
 
 ### Writing JavaScript out of habit
 

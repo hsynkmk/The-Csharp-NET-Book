@@ -123,4 +123,4 @@ A: It reflects over the constructors, inspects parameter types, recursively reso
 - **`ExpandoObject` implements `IDictionary<string, object>`**, so "dynamic properties" are really just dictionary entries with `dynamic` sugar; `DynamicObject` lets you intercept member access (`TryGetMember`) for proxies and fluent DSLs.
 - **Reflection metadata is cached by the runtime** but `RuntimeType` objects and `MemberInfo` handles are kept alive for the assembly's lifetime — dynamically loading many assemblies (`Assembly.Load` in a loop) leaks unless you use a collectible `AssemblyLoadContext`.
 
-→ Deeper: [`../12-Reflection/`](../13-Reflection/README.md) · Related: [29-Interop-and-BuildTooling.md](29-Interop-and-BuildTooling.md), [08b-CSharpVersionHistory.md](08b-CSharpVersionHistory.md)
+→ Deeper: [`13-Reflection`](../13-Reflection/README.md) · Related: [29-Interop-and-BuildTooling.md](29-Interop-and-BuildTooling.md), [08b-CSharpVersionHistory.md](08b-CSharpVersionHistory.md)

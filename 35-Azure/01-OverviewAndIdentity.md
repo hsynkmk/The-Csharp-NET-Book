@@ -2,7 +2,7 @@
 
 ## The modern Azure SDK pattern
 
-The modern Azure SDKs for .NET (the `Azure.*` packages — `Azure.Storage.Blobs`, `Azure.Messaging.ServiceBus`, `Azure.Security.KeyVault.Secrets`, etc.) share a **consistent design**: each service has a strongly-typed **client** you construct with an **endpoint URI + a credential**, register in DI, and call with async methods returning `Response<T>`. The single most important concept across all of them is **how you authenticate** — and the answer, almost always, is **`DefaultAzureCredential`** with **managed identity**: keyless authentication where Azure itself proves your app's identity, so there are **no secrets to store or leak** ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
+The modern Azure SDKs for .NET (the `Azure.*` packages — `Azure.Storage.Blobs`, `Azure.Messaging.ServiceBus`, `Azure.Security.KeyVault.Secrets`, etc.) share a **consistent design**: each service has a strongly-typed **client** you construct with an **endpoint URI + a credential**, register in DI, and call with async methods returning `Response<T>`. The single most important concept across all of them is **how you authenticate** — and the answer, almost always, is **`DefaultAzureCredential`** with **managed identity**: keyless authentication where Azure itself proves your app's identity, so there are **no secrets to store or leak** ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
 
 ```csharp
 // The pattern, everywhere: endpoint + credential → client, registered in DI
@@ -45,7 +45,7 @@ The core security win: **managed identity** gives your Azure-hosted app (App Ser
 - **RBAC, not keys** — access is governed by role assignments (auditable, least-privilege, revocable) instead of shared secret keys.
 - **Two flavors**: **system-assigned** (tied to one resource's lifecycle) and **user-assigned** (a standalone identity shared across resources).
 
-This is the antidote to the classic Azure footgun — connection strings/account keys checked into config or leaked. With managed identity + RBAC, the credential never exists in your app at all ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
+This is the antidote to the classic Azure footgun — connection strings/account keys checked into config or leaked. With managed identity + RBAC, the credential never exists in your app at all ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
 
 ---
 
@@ -65,7 +65,7 @@ builder.Services.AddAzureClients(clients => {
 public class FileService(BlobServiceClient blobs) { ... }
 ```
 
-This registers the clients as **singletons** (the right lifetime — they're thread-safe and pool connections — [Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)), wires the shared credential, and integrates with configuration. It's the idiomatic way to set up Azure clients in an ASP.NET Core/host app.
+This registers the clients as **singletons** (the right lifetime — they're thread-safe and pool connections — [Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)), wires the shared credential, and integrates with configuration. It's the idiomatic way to set up Azure clients in an ASP.NET Core/host app.
 
 ---
 
@@ -75,8 +75,8 @@ All `Azure.*` clients follow shared conventions, so once you learn one you know 
 
 - **Clients are thread-safe and meant to be reused** (register as singletons; don't create per-operation).
 - **Async-first** — methods return `Task`/`ValueTask` and `Response<T>` (with status + value); honor `CancellationToken`.
-- **Built-in resilience** — the SDK retries transient failures with backoff by default ([Ch11](../22-Resilience/README.md)).
-- **`Azure.Core`** underpins them all (auth, retries, pipelines, diagnostics) — and integrates with OpenTelemetry ([Ch12](../26-Observability/README.md)), so Azure calls appear in your distributed traces.
+- **Built-in resilience** — the SDK retries transient failures with backoff by default ([Ch22](../22-Resilience/README.md)).
+- **`Azure.Core`** underpins them all (auth, retries, pipelines, diagnostics) — and integrates with OpenTelemetry ([Ch26](../26-Observability/README.md)), so Azure calls appear in your distributed traces.
 
 ---
 
@@ -84,7 +84,7 @@ All `Azure.*` clients follow shared conventions, so once you learn one you know 
 
 ### Using connection strings/account keys instead of managed identity
 
-Keys in config are a leak risk and require rotation. Prefer **`DefaultAzureCredential` + managed identity + RBAC** — keyless, auditable, nothing to leak ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
+Keys in config are a leak risk and require rotation. Prefer **`DefaultAzureCredential` + managed identity + RBAC** — keyless, auditable, nothing to leak ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
 
 ### Creating a client per operation
 
@@ -108,7 +108,7 @@ Locally, `DefaultAzureCredential` falls back to your `az login`/Visual Studio ac
 
 - The modern **Azure SDKs** (`Azure.*`) share a consistent pattern: a **client** built from an **endpoint URI + credential**, registered in DI (as a **singleton** — thread-safe, connection-pooling), called via async `Response<T>` methods with built-in retries and OpenTelemetry.
 - **`DefaultAzureCredential`** is a **chained** credential that works **the same in dev and prod**: managed identity in Azure, your developer login (Azure CLI/Visual Studio) locally — write it once, no code changes per environment.
-- **Managed identity + RBAC** is the keyless gold standard: Azure AD authenticates your app with **no secret stored** (nothing to leak/rotate), access governed by **role assignments** (least-privilege, auditable) — the antidote to leaked connection strings/keys ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
+- **Managed identity + RBAC** is the keyless gold standard: Azure AD authenticates your app with **no secret stored** (nothing to leak/rotate), access governed by **role assignments** (least-privilege, auditable) — the antidote to leaked connection strings/keys ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
 - Register clients with **`AddAzureClients`** (`Microsoft.Extensions.Azure`) sharing one credential; grant the identity the right **RBAC roles** (or get 403s), and reuse clients rather than creating them per call.
 
 → Next: [02-AppService.md](02-AppService.md)

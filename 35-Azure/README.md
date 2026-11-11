@@ -1,8 +1,8 @@
-# Chapter 20 — Azure Integration
+# Chapter 35 — Azure Integration
 
 > Building .NET apps that play well with Azure: Functions, App Service, Service Bus, Storage, Cosmos DB, Key Vault, Managed Identity. Patterns that scale.
 
-**Prerequisites**: Chapter 04 (ASP.NET Core), Chapter 03 (Hosting & DI). Familiarity with cloud concepts.
+**Prerequisites**: Chapter 18 (ASP.NET Core), Chapter 17 (Hosting & DI). Familiarity with cloud concepts.
 
 **Time to read**: ~8-10 hours.
 

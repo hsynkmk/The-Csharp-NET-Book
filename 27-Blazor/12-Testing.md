@@ -2,7 +2,7 @@
 
 ## Unit-testing the UI
 
-Components contain real logic — conditional rendering, event handling, parameter reactions, state changes — and that logic deserves tests. **bUnit** is the de-facto Blazor component testing library: it renders a component in-memory (no browser, no server), lets you inspect the rendered markup, trigger events, pass parameters, inject services, and assert on the result. It runs on a standard test runner (xUnit/NUnit/MSTest — [Ch17 Testing](../31-Testing/README.md)) and is fast because there's no real DOM or network.
+Components contain real logic — conditional rendering, event handling, parameter reactions, state changes — and that logic deserves tests. **bUnit** is the de-facto Blazor component testing library: it renders a component in-memory (no browser, no server), lets you inspect the rendered markup, trigger events, pass parameters, inject services, and assert on the result. It runs on a standard test runner (xUnit/NUnit/MSTest — [Ch31 Testing](../31-Testing/README.md)) and is fast because there's no real DOM or network.
 
 ```csharp
 public class CounterTests : TestContext {
@@ -46,7 +46,7 @@ cut.MarkupMatches("<div>...</div>")        // semantic HTML comparison (ignores 
 cut.Find("input").GetAttribute("value")
 ```
 
-`MarkupMatches` does a **semantic** HTML comparison (whitespace/attribute-order insensitive), which is more robust than raw string equality. Combine with FluentAssertions/Shouldly ([Ch17 §04](../31-Testing/README.md)) for readable assertions.
+`MarkupMatches` does a **semantic** HTML comparison (whitespace/attribute-order insensitive), which is more robust than raw string equality. Combine with FluentAssertions/Shouldly ([Ch31](../31-Testing/README.md)) for readable assertions.
 
 ---
 
@@ -80,7 +80,7 @@ await cut.InvokeAsync(() => { });                  // let async lifecycle settle
 cut.Find("h1").TextContent.Should().Be("Widget");
 ```
 
-Register mocks (Moq/NSubstitute — [Ch17 §03](../31-Testing/README.md)) in `Services` so the component's `OnInitializedAsync` data fetch hits the fake. This isolates the component from real I/O — the essence of a unit test.
+Register mocks (Moq/NSubstitute — [Ch31](../31-Testing/README.md)) in `Services` so the component's `OnInitializedAsync` data fetch hits the fake. This isolates the component from real I/O — the essence of a unit test.
 
 ---
 
@@ -119,7 +119,7 @@ JSInterop.VerifyInvoke("getWindowWidth");          // assert the call happened
 
 - **Test**: conditional rendering, event handlers changing state, parameter reactions, validation outcomes, that the right service calls happen — the component's *logic*.
 - **Don't over-test**: exact CSS/visual styling (that's not bUnit's job — use visual/E2E tools for that), or third-party component internals.
-- For full end-to-end flows (real browser, real backend), use **Playwright**/Selenium ([Ch17 §05](../31-Testing/README.md)) — bUnit is for fast component-level unit tests, not browser E2E.
+- For full end-to-end flows (real browser, real backend), use **Playwright**/Selenium ([Ch31](../31-Testing/README.md)) — bUnit is for fast component-level unit tests, not browser E2E.
 
 ---
 
@@ -153,6 +153,6 @@ bUnit renders in-memory without a browser — it won't catch CSS/layout/real-bro
 - Use **`TestContext`** to **`RenderComponent<T>`** with strongly-typed parameters/cascading values; query with CSS selectors and assert with **`MarkupMatches`** (semantic HTML comparison).
 - **Trigger events** (`Click`/`Change`/`Input`/`Submit`) to test the event→handler→re-render loop; **register fake services** in `Services` (Moq/NSubstitute) to isolate from I/O.
 - For **async lifecycle**, use **`WaitForState`/`WaitForAssertion`** to avoid asserting before the render settles; **mock JS interop** via bUnit's `JSInterop` (Loose/Strict).
-- Test component **logic**, not styling; use **Playwright** for real-browser **E2E** ([Ch17 §05](../31-Testing/README.md)).
+- Test component **logic**, not styling; use **Playwright** for real-browser **E2E** ([Ch31](../31-Testing/README.md)).
 
 → Next: [Questions.md](Questions.md)

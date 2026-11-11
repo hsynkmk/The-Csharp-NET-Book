@@ -2,7 +2,7 @@
 
 ## Sources that feed IConfiguration
 
-A **configuration provider** reads settings from a source (a JSON file, environment variables, command line, a secret store) and contributes them as string key/value pairs into the merged `IConfiguration` ([01-IConfiguration.md](07-IConfiguration.md)). The provider model is what lets one `IConfiguration` transparently combine many sources — and it's extensible (you can write your own).
+A **configuration provider** reads settings from a source (a JSON file, environment variables, command line, a secret store) and contributes them as string key/value pairs into the merged `IConfiguration` ([07-IConfiguration.md](07-IConfiguration.md)). The provider model is what lets one `IConfiguration` transparently combine many sources — and it's extensible (you can write your own).
 
 ```csharp
 var builder = Host.CreateApplicationBuilder(args);
@@ -15,7 +15,7 @@ var builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddJsonFile("extra.json", optional: true, reloadOnChange: true);  // add more
 ```
 
-> Providers and the default order are introduced in [Ch03 §07](07-IConfiguration.md). This file catalogs the providers and covers writing a **custom** one.
+> Providers and the default order are introduced in [Ch17 §07](07-IConfiguration.md). This file catalogs the providers and covers writing a **custom** one.
 
 ---
 
@@ -29,7 +29,7 @@ builder.Configuration.AddJsonFile("extra.json", optional: true, reloadOnChange: 
 | **User Secrets** | dev-only store outside the repo | `AddUserSecrets` |
 | **INI / XML** | `.ini` / `.xml` files | `AddIniFile` / `AddXmlFile` |
 | **In-memory** | a `Dictionary` (great for tests) | `AddInMemoryCollection` |
-| **Azure Key Vault** | Azure secret store | `AddAzureKeyVault` ([07-Secrets.md](13-Secrets.md)) |
+| **Azure Key Vault** | Azure secret store | `AddAzureKeyVault` ([13-Secrets.md](13-Secrets.md)) |
 | **Azure App Configuration** | centralized cloud config | `AddAzureAppConfiguration` |
 
 ```csharp
@@ -39,7 +39,7 @@ builder.Configuration
     .AddCommandLine(args);
 ```
 
-Each provider adds a layer; precedence follows **registration order** (later wins — [03-Layering.md](09-ConfigLayering.md)). The defaults cover most needs; you add Key Vault/App Configuration for production secrets/centralized config.
+Each provider adds a layer; precedence follows **registration order** (later wins — [09-ConfigLayering.md](09-ConfigLayering.md)). The defaults cover most needs; you add Key Vault/App Configuration for production secrets/centralized config.
 
 ---
 
@@ -54,7 +54,7 @@ Each provider produces a flat Dictionary<string,string>:
 IConfiguration     → { "Worker:MaxRetries": "10", "Db:Conn": "prod" }
 ```
 
-Because every provider produces the **same flat string-key shape** ([01-IConfiguration.md](07-IConfiguration.md)), they merge uniformly: `IConfiguration` overlays them in order, and a key set by a later provider overrides an earlier one. This is what makes "defaults in JSON, overrides per environment via env vars" work seamlessly. (Layering precedence is [03-Layering.md](09-ConfigLayering.md).)
+Because every provider produces the **same flat string-key shape** ([07-IConfiguration.md](07-IConfiguration.md)), they merge uniformly: `IConfiguration` overlays them in order, and a key set by a later provider overrides an earlier one. This is what makes "defaults in JSON, overrides per environment via env vars" work seamlessly. (Layering precedence is [09-ConfigLayering.md](09-ConfigLayering.md).)
 
 ---
 
@@ -71,7 +71,7 @@ var config = new ConfigurationBuilder()
     .Build();
 ```
 
-In unit/integration tests, inject in-memory config so tests don't depend on files or environment — predictable and isolated ([Ch17 Testing](../31-Testing/README.md)). The same `IConfiguration` API works, so code under test behaves identically.
+In unit/integration tests, inject in-memory config so tests don't depend on files or environment — predictable and isolated ([Ch31 Testing](../31-Testing/README.md)). The same `IConfiguration` API works, so code under test behaves identically.
 
 ---
 
@@ -100,7 +100,7 @@ public static class DatabaseConfigExtensions {
 builder.Configuration.AddDatabase(connectionString);
 ```
 
-Your provider just populates the flat `Data` dictionary (keys `:`-delimited); it then participates in layering and binding like any built-in provider. For reloadable custom sources, raise change tokens ([04-Reload.md](10-ConfigReload.md)). Custom providers let you source config from anywhere (a database table, a feature-flag service, a remote API) while keeping the uniform `IConfiguration` interface.
+Your provider just populates the flat `Data` dictionary (keys `:`-delimited); it then participates in layering and binding like any built-in provider. For reloadable custom sources, raise change tokens ([10-ConfigReload.md](10-ConfigReload.md)). Custom providers let you source config from anywhere (a database table, a feature-flag service, a remote API) while keeping the uniform `IConfiguration` interface.
 
 ---
 
@@ -115,7 +115,7 @@ builder.Configuration.AddAzureAppConfiguration(o => o
     .ConfigureRefresh(r => r.Register("Sentinel", refreshAll: true)));
 ```
 
-Centralized config services reduce config drift across many services/instances and enable runtime changes without redeploys (dynamic refresh — [04-Reload.md](10-ConfigReload.md)). They complement (don't replace) the file/env providers — typically App Configuration for shared/dynamic settings + Key Vault for secrets ([07-Secrets.md](13-Secrets.md)).
+Centralized config services reduce config drift across many services/instances and enable runtime changes without redeploys (dynamic refresh — [10-ConfigReload.md](10-ConfigReload.md)). They complement (don't replace) the file/env providers — typically App Configuration for shared/dynamic settings + Key Vault for secrets ([13-Secrets.md](13-Secrets.md)).
 
 ---
 
@@ -127,15 +127,15 @@ Environment variables use `__` (double underscore) for hierarchy, not `:`. `Work
 
 ### Provider order confusion
 
-Later providers override earlier ones. If an env var "isn't taking effect," ensure it's registered *after* the JSON file (the host's defaults already handle the common case — [03-Layering.md](09-ConfigLayering.md)).
+Later providers override earlier ones. If an env var "isn't taking effect," ensure it's registered *after* the JSON file (the host's defaults already handle the common case — [09-ConfigLayering.md](09-ConfigLayering.md)).
 
 ### Secrets in JSON files
 
-`appsettings.json` is committed — don't put secrets there. Use User Secrets (dev) / Key Vault / env vars (prod) ([07-Secrets.md](13-Secrets.md)).
+`appsettings.json` is committed — don't put secrets there. Use User Secrets (dev) / Key Vault / env vars (prod) ([13-Secrets.md](13-Secrets.md)).
 
 ### Custom provider not raising reload tokens
 
-A custom provider that changes at runtime but doesn't raise a change token won't trigger reload (`IOptionsMonitor` won't update). Implement reload support if the source is dynamic ([04-Reload.md](10-ConfigReload.md)).
+A custom provider that changes at runtime but doesn't raise a change token won't trigger reload (`IOptionsMonitor` won't update). Implement reload support if the source is dynamic ([10-ConfigReload.md](10-ConfigReload.md)).
 
 ### Forgetting `optional: true` for environment-specific files
 
@@ -151,4 +151,4 @@ A custom provider that changes at runtime but doesn't raise a change token won't
 - Write a **custom provider** (`ConfigurationProvider` + `ConfigurationSource` + extension) to source config from anywhere (a DB, remote service) — just populate the flat `Data` dictionary; support reload tokens if dynamic.
 - **Azure App Configuration** centralizes settings (+ feature flags, dynamic refresh) for distributed apps, complementing file/env providers + Key Vault for secrets.
 
-→ Next: [03-Layering.md](09-ConfigLayering.md)
+→ Next: [09-ConfigLayering.md](09-ConfigLayering.md)

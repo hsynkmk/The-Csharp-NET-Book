@@ -2,7 +2,7 @@
 
 ## Caching query results automatically
 
-EF Core has a **first-level cache** (the change tracker / identity map within one `DbContext` — [Ch05 §03](../19-EFCore/03-ChangeTracking.md)): within a single context, querying the same entity twice returns the tracked instance without a second DB hit. But that cache lives only for the context's (short) lifetime. A **second-level cache** persists query *results* **across** contexts and requests, so identical queries don't re-hit the database — implemented in EF Core via a community interceptor like **EFCoreSecondLevelCacheInterceptor**.
+EF Core has a **first-level cache** (the change tracker / identity map within one `DbContext` — [Ch19 §03](../19-EFCore/03-ChangeTracking.md)): within a single context, querying the same entity twice returns the tracked instance without a second DB hit. But that cache lives only for the context's (short) lifetime. A **second-level cache** persists query *results* **across** contexts and requests, so identical queries don't re-hit the database — implemented in EF Core via a community interceptor like **EFCoreSecondLevelCacheInterceptor**.
 
 ```csharp
 builder.Services.AddEFSecondLevelCache(o => o

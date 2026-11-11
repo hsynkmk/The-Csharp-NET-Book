@@ -2,7 +2,7 @@
 
 ## `ILogger<T>` — the logging abstraction
 
-The host wires up logging so you can inject **`ILogger<T>`** anywhere and write structured, level-filtered, multi-destination logs. This primer covers everyday usage; **Chapter 12 (Observability)** covers the full pipeline (providers, OpenTelemetry, Serilog, distributed tracing).
+The host wires up logging so you can inject **`ILogger<T>`** anywhere and write structured, level-filtered, multi-destination logs. This primer covers everyday usage; **Chapter 26 (Observability)** covers the full pipeline (providers, OpenTelemetry, Serilog, distributed tracing).
 
 ```csharp
 public class OrderService(ILogger<OrderService> logger) {
@@ -84,7 +84,7 @@ using (logger.BeginScope("Processing order {OrderId} for {TenantId}", order.Id, 
 }
 ```
 
-Scopes flow via `AsyncLocal` ([Ch02 §12](../08-Concurrency/README.md)), so all logs in the operation (across awaits) share the context. ASP.NET Core automatically creates a scope per request with the request ID, and correlates with the current trace (`Activity` — [Ch02 §08](../14-BCL/03-Diagnostics.md)). Use scopes for request/operation/tenant correlation instead of repeating IDs in every message.
+Scopes flow via `AsyncLocal` ([Ch08](../08-Concurrency/README.md)), so all logs in the operation (across awaits) share the context. ASP.NET Core automatically creates a scope per request with the request ID, and correlates with the current trace (`Activity` — [Ch14 §03](../14-BCL/03-Diagnostics.md)). Use scopes for request/operation/tenant correlation instead of repeating IDs in every message.
 
 ---
 
@@ -101,7 +101,7 @@ public partial class OrderService {
 }
 ```
 
-This is the recommended approach for frequently-hit log statements — it avoids the per-call allocation/formatting of the generic `Log*` extension methods and is AOT-friendly. (Source generators: CSharpBook Ch12 §05.)
+This is the recommended approach for frequently-hit log statements — it avoids the per-call allocation/formatting of the generic `Log*` extension methods and is AOT-friendly. (Source generators: Ch13 §05.)
 
 ---
 
@@ -115,7 +115,7 @@ builder.Logging.AddConsole();
 builder.Logging.AddJsonConsole();   // structured JSON output (good for log aggregators)
 ```
 
-In production you typically route to a structured sink (Serilog → Seq/Elasticsearch, or OpenTelemetry → your APM). The provider/exporter pipeline is [Chapter 12](../26-Observability/README.md). The point here: your code logs through `ILogger`; *where* it goes is configuration.
+In production you typically route to a structured sink (Serilog → Seq/Elasticsearch, or OpenTelemetry → your APM). The provider/exporter pipeline is [Chapter 26](../26-Observability/README.md). The point here: your code logs through `ILogger`; *where* it goes is configuration.
 
 ---
 
@@ -131,7 +131,7 @@ In production you typically route to a structured sink (Serilog → Seq/Elastics
 
 ### Logging the same error at every layer
 
-Re-logging an exception as it bubbles floods logs with duplicates. Log once, at the boundary that handles it (CSharpBook Ch17 §13).
+Re-logging an exception as it bubbles floods logs with duplicates. Log once, at the boundary that handles it (Ch36 §13).
 
 ### Wrong levels
 
@@ -154,6 +154,6 @@ The generic `Log*` methods box value-type args and parse templates per call. Use
 - Choose **levels** deliberately (Information for events, Warning for notable, Error/Critical for failures — always pass the **exception**); filter per category in config.
 - Use **scopes** (`BeginScope`) to attach correlation context (request/order/tenant IDs) to a group of logs; they flow across awaits and correlate with traces.
 - For hot paths use the **`[LoggerMessage]`** source generator (allocation-free, AOT-friendly).
-- Don't log secrets; log errors once at the handling boundary. Full observability pipeline: [Chapter 12](../26-Observability/README.md).
+- Don't log secrets; log errors once at the handling boundary. Full observability pipeline: [Chapter 26](../26-Observability/README.md).
 
-→ Next: [10-Validation.md](12-OptionsValidation.md)
+→ Next: [12-OptionsValidation.md](12-OptionsValidation.md)

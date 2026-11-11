@@ -2,7 +2,7 @@
 
 ## Web UI in a native app
 
-**Blazor Hybrid** hosts Blazor components ([Ch14](../27-Blazor/README.md)) inside a native MAUI app, rendered in an embedded **`BlazorWebView`**. Unlike Blazor WebAssembly (which runs in a browser sandbox) or Blazor Server (which runs over a network), Hybrid runs your Blazor components **on the native .NET runtime, in-process, with full native-device access** — and displays their HTML in a local web view. It's the way to reuse Blazor/web UI skills and components to build native desktop/mobile apps, sharing UI across web and native.
+**Blazor Hybrid** hosts Blazor components ([Ch27](../27-Blazor/README.md)) inside a native MAUI app, rendered in an embedded **`BlazorWebView`**. Unlike Blazor WebAssembly (which runs in a browser sandbox) or Blazor Server (which runs over a network), Hybrid runs your Blazor components **on the native .NET runtime, in-process, with full native-device access** — and displays their HTML in a local web view. It's the way to reuse Blazor/web UI skills and components to build native desktop/mobile apps, sharing UI across web and native.
 
 ```
 MAUI app (native shell, full device access)
@@ -49,7 +49,7 @@ builder.Services.AddSingleton<IDataService, DataService>();   // shared with com
 </BlazorWebView>
 ```
 
-The `wwwroot/index.html` is the host page; `RootComponents` mounts your Blazor root component into a DOM selector. From there, it's ordinary Blazor — components, routing, DI ([Ch14](../27-Blazor/README.md)) — but running natively.
+The `wwwroot/index.html` is the host page; `RootComponents` mounts your Blazor root component into a DOM selector. From there, it's ordinary Blazor — components, routing, DI ([Ch27](../27-Blazor/README.md)) — but running natively.
 
 ---
 
@@ -94,7 +94,7 @@ This is something neither Blazor WebAssembly nor Server can do directly — the 
 |---|---|
 | Native look/feel, platform-idiomatic UI | MAUI XAML ([02-XAML.md](02-XAML.md)) |
 | Reuse Blazor/web components in a native app; share UI with a website | **Blazor Hybrid** |
-| Browser reach, no install | Blazor web (WASM/Server — [Ch14](../27-Blazor/README.md)) |
+| Browser reach, no install | Blazor web (WASM/Server — [Ch27](../27-Blazor/README.md)) |
 
 Trade-offs of Hybrid: the UI is HTML/CSS in a web view (so it looks like *your* web design, not necessarily the platform's native widgets), and you carry web-rendering overhead. But you gain web-UI velocity, CSS styling, and cross-web/native code sharing. You can even **mix** — native MAUI pages alongside `BlazorWebView` pages in one app.
 
@@ -120,13 +120,13 @@ Copy-pasting components between web and Hybrid apps defeats the main benefit. Pu
 
 ### JS interop expectations
 
-DOM/JS interop ([Ch14 §09](../27-Blazor/09-JSInterop.md)) still works for web-view DOM concerns, but for *device* features inject MAUI/Essentials services directly — no JS bridge needed.
+DOM/JS interop ([Ch27 §09](../27-Blazor/09-JSInterop.md)) still works for web-view DOM concerns, but for *device* features inject MAUI/Essentials services directly — no JS bridge needed.
 
 ---
 
 ## Summary
 
-- **Blazor Hybrid** runs Blazor components ([Ch14](../27-Blazor/README.md)) **in-process on the native .NET runtime** inside a MAUI app, rendered in an embedded **`BlazorWebView`** — **full native device access, no browser sandbox, no network**.
+- **Blazor Hybrid** runs Blazor components ([Ch27](../27-Blazor/README.md)) **in-process on the native .NET runtime** inside a MAUI app, rendered in an embedded **`BlazorWebView`** — **full native device access, no browser sandbox, no network**.
 - Set up with **`AddMauiBlazorWebView()`** + a `BlazorWebView` hosting a root component; from there it's ordinary Blazor (components/routing/DI) running natively.
 - The key win: **share a Razor Class Library** of components between a Blazor **web** app and a MAUI Hybrid app — write UI once, ship as website **and** native apps; Hybrid components inject **MAUI/Essentials** services to use device features as plain C#.
 - Choose Hybrid for **web-UI reuse + native capabilities**; choose MAUI XAML for **native-widget look**, and Blazor web for **browser reach**. You can mix native and `BlazorWebView` pages in one app.

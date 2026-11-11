@@ -2,7 +2,7 @@
 
 ## ⚡ 30-second answer
 
-ASP.NET Core is the **Generic Host specialized for HTTP** ([03](15-DI-Hosting-Config.md)):
+ASP.NET Core is the **Generic Host specialized for HTTP** ([15](15-DI-Hosting-Config.md)):
 `WebApplication.CreateBuilder` gives you DI, configuration and logging, plus **Kestrel** and a
 **middleware pipeline**. Two phases — register **services** on `builder.Services`, then compose
 the **pipeline (`Use*`) and endpoints (`Map*`)** on `app`. Every request flows through an

@@ -260,4 +260,4 @@ The single biggest mistake: publishing trimmed/AOT with `IL2xxx` warnings unaddr
 - Mark libraries `IsTrimmable`/`IsAotCompatible` to enable analyzers and be a good AOT citizen.
 - The real fix: replace runtime reflection with source generators (STJ, regex, logging, mappers).
 
-→ Next: [06-PublishProfiles.md](../34-Deployment/01-PublishModes.md)
+→ Next: [01-PublishModes.md](../34-Deployment/01-PublishModes.md)

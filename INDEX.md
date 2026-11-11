@@ -2,9 +2,9 @@
 
 Find any topic fast. Sorted alphabetically. Click to jump.
 
-> Tip: use your editor's full-text search across `CSharpBook/` for the deepest matches.
+> Tip: use your editor's full-text search across the repository for the deepest matches.
 >
-> **Reviewing for an interview?** Go to [18-Study/](37-Study/README.md) instead — every topic below, condensed to a page with traps and likely questions.
+> **Reviewing for an interview?** Go to [37-Study](37-Study/README.md) instead — every topic below, condensed to a page with traps and likely questions.
 
 ---
 

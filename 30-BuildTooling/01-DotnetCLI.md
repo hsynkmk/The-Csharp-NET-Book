@@ -100,7 +100,7 @@ dotnet test --collect:"XPlat Code Coverage"
 dotnet test --logger "trx;LogFileName=results.trx"
 ```
 
-Discovers and runs xUnit/NUnit/MSTest via the test SDK. See [Chapter 16](../31-Testing/README.md).
+Discovers and runs xUnit/NUnit/MSTest via the test SDK. See [Chapter 31](../31-Testing/README.md).
 
 ### `dotnet publish` — deployable output
 
@@ -111,7 +111,7 @@ dotnet publish -c Release -r win-x64 -p:PublishSingleFile=true
 dotnet publish -c Release -r linux-x64 -p:PublishAot=true  # native AOT
 ```
 
-Produces the artifact you deploy. See [Chapter 14 §06](../34-Deployment/01-PublishModes.md).
+Produces the artifact you deploy. See [Chapter 34 §01](../34-Deployment/01-PublishModes.md).
 
 ### `dotnet pack` — create a NuGet package
 

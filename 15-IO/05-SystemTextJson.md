@@ -226,7 +226,7 @@ string json = JsonSerializer.Serialize(person, AppJsonContext.Default.Person);
 Person? p = JsonSerializer.Deserialize(json, AppJsonContext.Default.Person);
 ```
 
-Benefits: faster startup, AOT-compatible, trimming-safe, ~2× faster serialize in some cases. Required for NativeAOT. See [Chapter 12 §05](../13-Reflection/05-SourceGenerators.md).
+Benefits: faster startup, AOT-compatible, trimming-safe, ~2× faster serialize in some cases. Required for NativeAOT. See [Chapter 13 §05](../13-Reflection/05-SourceGenerators.md).
 
 ---
 

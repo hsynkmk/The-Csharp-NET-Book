@@ -1,4 +1,4 @@
-# Chapter 19 — Deployment — Q & A
+# Chapter 34 — Deployment — Q & A
 
 ---
 
@@ -148,4 +148,4 @@ Separate live instances (e.g., `staging`) you deploy to, **warm up**, verify, th
 
 ### Q25. How should secrets be handled across deployment (containers/K8s/App Service/CI)?
 
-Never in the repo/image/plaintext config. Inject at runtime: env vars from a secret store; **K8s Secrets** (with encryption-at-rest or external store), **App Service Key Vault references + managed identity**, **CI secret stores/OIDC**. Use managed identity to avoid storing the credential that unlocks the vault ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
+Never in the repo/image/plaintext config. Inject at runtime: env vars from a secret store; **K8s Secrets** (with encryption-at-rest or external store), **App Service Key Vault references + managed identity**, **CI secret stores/OIDC**. Use managed identity to avoid storing the credential that unlocks the vault ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).

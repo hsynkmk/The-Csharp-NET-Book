@@ -42,7 +42,7 @@ FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled
 ```
 
 - **`aspnet`/`runtime` chiseled** — for framework-dependent apps (includes the .NET runtime).
-- **`runtime-deps` chiseled** — only the native OS dependencies, **no .NET runtime** — for **self-contained / Native AOT** apps that bundle their own runtime ([06-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)). This pairs perfectly with AOT for the smallest possible production image.
+- **`runtime-deps` chiseled** — only the native OS dependencies, **no .NET runtime** — for **self-contained / Native AOT** apps that bundle their own runtime ([04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)). This pairs perfectly with AOT for the smallest possible production image.
 - **`-extra`** variants add a few common native libs (e.g., for globalization/ICU) when the base chiseled image is *too* minimal for your app's needs.
 
 ---
@@ -57,7 +57,7 @@ Chiseled images run as a **non-root** user (exposed via the `$APP_UID` environme
 
 The minimalism has costs:
 
-- **No shell** means you **can't `exec` into the container** to debug interactively (no `bash`). Debug via logs/telemetry ([Ch12](../26-Observability/README.md)), the dashboard, or ephemeral debug containers (`kubectl debug`) instead — a mindset shift but generally healthy (production containers shouldn't be poked at by hand).
+- **No shell** means you **can't `exec` into the container** to debug interactively (no `bash`). Debug via logs/telemetry ([Ch26](../26-Observability/README.md)), the dashboard, or ephemeral debug containers (`kubectl debug`) instead — a mindset shift but generally healthy (production containers shouldn't be poked at by hand).
 - **Missing dependencies**: an app needing extra native libs (certain globalization/ICU scenarios, some native packages) may need the `-extra` variant or a fuller base. Test your app on the chiseled image.
 - **Tooling expectations**: scripts/health checks that shell out (`CMD curl ...`) won't work without a shell — use HTTP health probes the orchestrator runs externally, not in-container shell commands.
 
@@ -88,7 +88,7 @@ No package manager — you can't `apt install` inside. Bake any needed native de
 ## Summary
 
 - **Chiseled images** are Microsoft's ultra-minimal, "distroless"-style .NET base images (Ubuntu Chiseled): **no shell, no package manager, minimal libraries, non-root by default** — yielding a **much smaller image**, **smaller attack surface**, and **far fewer CVEs**; the recommended production base ([02-Docker.md](02-Docker.md)).
-- Variants match the publish mode: **`aspnet`/`runtime` chiseled** (framework-dependent, includes runtime), **`runtime-deps` chiseled** (self-contained/**AOT** — no runtime, smallest possible — [06-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)), and **`-extra`** (adds common native libs like ICU).
+- Variants match the publish mode: **`aspnet`/`runtime` chiseled** (framework-dependent, includes runtime), **`runtime-deps` chiseled** (self-contained/**AOT** — no runtime, smallest possible — [04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)), and **`-extra`** (adds common native libs like ICU).
 - They run as **non-root** (`$APP_UID`) for reduced blast radius (can't bind privileged ports — use 8080).
 - Trade-offs: **no shell** (debug via logs/telemetry/`kubectl debug`, use external HTTP health probes) and possible **missing native libs** (use `-extra`/a fuller base, test your app) — but for most server apps, chiseled is the better default.
 

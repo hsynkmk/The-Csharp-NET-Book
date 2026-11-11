@@ -149,7 +149,7 @@ dotnet --list-sdks       # List installed SDKs
 dotnet --list-runtimes   # List installed runtimes
 ```
 
-You'll use `dotnet new`, `dotnet run`, and `dotnet test` daily. Chapter 15 §01 covers the full CLI.
+You'll use `dotnet new`, `dotnet run`, and `dotnet test` daily. Chapter 30 §01 covers the full CLI.
 
 ### Available templates
 

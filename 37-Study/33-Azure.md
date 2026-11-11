@@ -91,7 +91,7 @@ ordered log of changes powering Functions triggers and materialized views.
 vault secrets become ordinary `IConfiguration` keys (`A--B` → `A:B`) and consuming code doesn't
 change. Access via managed identity. Handle **rotation** with provider reload plus
 **`IOptionsMonitor<T>`** — not `IOptions<T>`, which never reloads
-([03](15-DI-Hosting-Config.md)). For keys, do the cryptography **in the vault**
+([15](15-DI-Hosting-Config.md)). For keys, do the cryptography **in the vault**
 (`CryptographyClient`) rather than extracting the key.
 
 **App Configuration** centralizes **non-secret** settings and **feature flags** across services,
@@ -146,7 +146,7 @@ production counterpart to the Aspire dev dashboard.
   Vault, referenced from App Configuration.
 - **Stateful app on App Service with autoscale** — in-memory session, in-memory cache, and the Data
   Protection key ring all break as soon as there's a second instance
-  ([10](19-Security-Auth.md)).
+  ([19](19-Security-Auth.md)).
 - **100% Application Insights sampling in production** — cost nobody budgeted. Sample, keeping
   errors and slow requests.
 
@@ -258,4 +258,4 @@ end-to-end transaction correlation and alerting.
   network isolation is the usual reason a team moves from Consumption to Premium/Flex or Container
   Apps, more often than cold starts.
 
-→ Deeper: [`../20-AzureIntegration/`](../35-Azure/README.md)
+→ Deeper: [`35-Azure`](../35-Azure/README.md)

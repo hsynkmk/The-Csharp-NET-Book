@@ -111,7 +111,7 @@ public class Checkout(IPricingStrategy pricing) {
 
 ### Options / Builder (for complex construction)
 
-When construction has many optional, ordered, or validated steps, a fluent builder produces an immutable result. See [Chapter 17 §07](07-ImmutabilityPatterns.md). For simple data, prefer object initializers + `required`/`init` instead.
+When construction has many optional, ordered, or validated steps, a fluent builder produces an immutable result. See [Chapter 36 §07](07-ImmutabilityPatterns.md). For simple data, prefer object initializers + `required`/`init` instead.
 
 ### State machine
 
@@ -135,13 +135,13 @@ public record Shipped : OrderState { /* terminal */ }
 
 ### Mediator
 
-Decouples senders from handlers via a central dispatcher. Popularized by MediatR for CQRS in ASP.NET apps. Useful at application scale; overkill for small apps (don't add a mediator just to call one method). Covered more in DotNetBook's architecture chapter.
+Decouples senders from handlers via a central dispatcher. Popularized by MediatR for CQRS in ASP.NET apps. Useful at application scale; overkill for small apps (don't add a mediator just to call one method). Covered in [§18 — CQRS](18-CQRS.md).
 
 ---
 
 ## Patterns to know by name (so you recognize them)
 
-- **Repository / Unit of Work** — abstracts persistence. Note: EF Core's `DbContext` *is* a Unit of Work + repositories; adding another layer on top is often redundant (see DotNetBook).
+- **Repository / Unit of Work** — abstracts persistence. Note: EF Core's `DbContext` *is* a Unit of Work + repositories; adding another layer on top is often redundant (see [§17](17-RepositoryUnitOfWork.md)).
 - **Dependency Injection** — see [12-DependencyInjection.md](12-DependencyInjection.md).
 - **Null Object** — a do-nothing implementation instead of null (`NullLogger`, `Stream.Null`). Reduces null checks.
 - **Composite** — tree structures treated uniformly (`Control` hierarchies).

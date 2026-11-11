@@ -85,9 +85,9 @@ This produces an OCI image directly from `dotnet publish`, using sensible defaul
 
 - **Run as non-root** — Chiseled images default to this; otherwise add a non-root `USER`. Reduces blast radius if compromised.
 - **`EXPOSE`/ports** — ASP.NET Core in containers listens on port 8080 by default (modern images); configure via `ASPNETCORE_HTTP_PORTS`.
-- **Health checks** — define container/orchestrator health probes hitting your `/health` and `/alive` endpoints ([Ch04 §16](../26-Observability/10-HealthChecks.md)).
-- **Configuration via environment** — pass config as env vars ([Ch13 §02](../17-HostingDIConfig/08-ConfigProviders.md)); don't bake secrets into the image ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)).
-- **Graceful shutdown** — the host handles SIGTERM to drain requests; ensure your app respects cancellation ([Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)).
+- **Health checks** — define container/orchestrator health probes hitting your `/health` and `/alive` endpoints ([Ch26 §10](../26-Observability/10-HealthChecks.md)).
+- **Configuration via environment** — pass config as env vars ([Ch17 §08](../17-HostingDIConfig/08-ConfigProviders.md)); don't bake secrets into the image ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
+- **Graceful shutdown** — the host handles SIGTERM to drain requests; ensure your app respects cancellation ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)).
 - **`.dockerignore`** — exclude `bin/`, `obj/`, `.git/` so they don't bloat the build context or bust caching.
 
 ---
@@ -108,7 +108,7 @@ Alpine uses musl, not glibc — some native libraries fail or need the `linux-mu
 
 ### Baking secrets into the image
 
-Secrets in the image (or layers) leak — anyone with the image can read them. Inject secrets at runtime (env/secret store — [Ch13 §07](../17-HostingDIConfig/13-Secrets.md)), never in the Dockerfile.
+Secrets in the image (or layers) leak — anyone with the image can read them. Inject secrets at runtime (env/secret store — [Ch17 §13](../17-HostingDIConfig/13-Secrets.md)), never in the Dockerfile.
 
 ### Missing `.dockerignore`
 

@@ -2,7 +2,7 @@
 
 ## Beyond the everyday collections
 
-CSharpBook Chapter 07 covers the core collections (`List<T>`, `Dictionary`, `HashSet`, `Queue`, `Stack`, sorted/immutable/frozen). This file covers the **specialized** ones the BCL ships for specific needs: concurrent collections, the producer/consumer `BlockingCollection`, `OrderedDictionary<TKey,TValue>`, `BitArray`, `PriorityQueue`, and how to pick among the immutable/frozen families.
+Chapter 07 covers the core collections (`List<T>`, `Dictionary`, `HashSet`, `Queue`, `Stack`, sorted/immutable/frozen). This file covers the **specialized** ones the BCL ships for specific needs: concurrent collections, the producer/consumer `BlockingCollection`, `OrderedDictionary<TKey,TValue>`, `BitArray`, `PriorityQueue`, and how to pick among the immutable/frozen families.
 
 The meta-skill: matching a collection's **concurrency, ordering, and access pattern** to your workload. The wrong choice is a correctness bug (race) or a performance cliff (O(n) where O(1) was available).
 
@@ -73,7 +73,7 @@ foreach (var item in queue.GetConsumingEnumerable())  // blocks until item or co
     Process(item);
 ```
 
-`BlockingCollection` is the classic producer/consumer primitive. **However**, for new async code, prefer **`Channel<T>`** ([12-Threading.md](../08-Concurrency/README.md)) — it's async-friendly (no thread blocking; `await ReadAsync()`), lower-overhead, and integrates with cancellation. Use `BlockingCollection` for synchronous, thread-based pipelines.
+`BlockingCollection` is the classic producer/consumer primitive. **However**, for new async code, prefer **`Channel<T>`** ([08-Concurrency](../08-Concurrency/README.md)) — it's async-friendly (no thread blocking; `await ReadAsync()`), lower-overhead, and integrates with cancellation. Use `BlockingCollection` for synchronous, thread-based pipelines.
 
 ---
 
@@ -109,7 +109,7 @@ pq.EnqueueRange(items);             // bulk
 pq.TryPeek(out var el, out var pri);
 ```
 
-O(log n) enqueue/dequeue, O(1) peek. Use a custom `IComparer<TPriority>` to reverse order or compare composite priorities. Ideal for schedulers, Dijkstra/A*, event simulation. (Also in CSharpBook Ch07 §07; here noting it's a BCL heap, **not stable** — equal priorities have no guaranteed order.)
+O(log n) enqueue/dequeue, O(1) peek. Use a custom `IComparer<TPriority>` to reverse order or compare composite priorities. Ideal for schedulers, Dijkstra/A*, event simulation. (Also in Ch07 §07; here noting it's a BCL heap, **not stable** — equal priorities have no guaranteed order.)
 
 ---
 
@@ -123,7 +123,7 @@ bits.And(otherBits);                 // bitwise ops across the whole array
 int setCount = 0; foreach (bool b in bits) if (b) setCount++;
 ```
 
-`BitArray` packs booleans into bits (8× denser than `bool[]`, which uses a byte per bool). Use it for large bitmaps, sieves, feature flags at scale, or set membership over a dense integer range. For typed bit flags on a single value, prefer a `[Flags]` enum (CSharpBook Ch03 §04).
+`BitArray` packs booleans into bits (8× denser than `bool[]`, which uses a byte per bool). Use it for large bitmaps, sieves, feature flags at scale, or set membership over a dense integer range. For typed bit flags on a single value, prefer a `[Flags]` enum (Ch03 §04).
 
 ---
 
@@ -150,7 +150,7 @@ ImmutableArray<int> b = a.Add(4);                            // a unchanged
 var counters = new ConcurrentDictionary<string, int>();
 ```
 
-Decision: **mutated by many threads → `Concurrent*`. Shared, rarely changed, want value snapshots → `Immutable*`. Built once, read-heavy → `Frozen*`.** (Full treatment: CSharpBook Ch07 §09–10.)
+Decision: **mutated by many threads → `Concurrent*`. Shared, rarely changed, want value snapshots → `Immutable*`. Built once, read-heavy → `Frozen*`.** (Full treatment: Ch07 §09–10.)
 
 ---
 
@@ -162,7 +162,7 @@ public IReadOnlyList<int> Items => _items;                    // a read-only VIE
 public ReadOnlyCollection<int> Snapshot => _items.AsReadOnly(); // wrapper that blocks mutation
 ```
 
-`AsReadOnly()` / `IReadOnlyList<T>` expose a collection without letting callers mutate it — but they're **views**, not snapshots: the underlying list's changes are visible through them. For a true independent snapshot, copy (`.ToArray()`) or use `ImmutableArray<T>`. (Collection API design: CSharpBook Ch17 §06.)
+`AsReadOnly()` / `IReadOnlyList<T>` expose a collection without letting callers mutate it — but they're **views**, not snapshots: the underlying list's changes are visible through them. For a true independent snapshot, copy (`.ToArray()`) or use `ImmutableArray<T>`. (Collection API design: Ch36 §06.)
 
 ---
 
@@ -186,7 +186,7 @@ Not guaranteed. Use `OrderedDictionary<TKey,TValue>` (.NET 9+) when order is a r
 
 ### `BlockingCollection` in async code
 
-It blocks threads. Prefer `Channel<T>` for async producer/consumer to avoid thread-pool starvation ([Ch01 §08](../08-Concurrency/18-ThreadPoolInternals.md)).
+It blocks threads. Prefer `Channel<T>` for async producer/consumer to avoid thread-pool starvation ([Ch08 §18](../08-Concurrency/18-ThreadPoolInternals.md)).
 
 ### Rebuilding a `FrozenSet`/`FrozenDictionary` repeatedly
 
@@ -203,4 +203,4 @@ Frozen collections are **expensive to build** (they optimize for reads). Build o
 - Choose families by need: **Concurrent** (multi-thread mutation), **Immutable** (shared, snapshot), **Frozen** (build-once, read-heavy).
 - Read-only views (`IReadOnlyList<T>`, `AsReadOnly()`) block mutation but aren't snapshots — copy for independence.
 
-→ Next: [04-IO.md](../15-IO/01-FileSystem.md)
+→ Next: [01-FileSystem.md](../15-IO/01-FileSystem.md)

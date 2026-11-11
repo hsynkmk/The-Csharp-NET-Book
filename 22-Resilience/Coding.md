@@ -1,4 +1,4 @@
-# Chapter 11 — Resilience — Coding Problems
+# Chapter 22 — Resilience — Coding Problems
 
 Build resilience pipelines (retry, circuit breaker, timeout), wire them to HttpClient, and apply application-level patterns.
 
@@ -99,7 +99,7 @@ builder.Services.AddHttpClient<ApiClient>(c => c.BaseAddress = new Uri("https://
     });
 ```
 
-One line gives the full pipeline (total timeout → retry → breaker → per-attempt timeout) pre-tuned for HTTP, with built-in telemetry — prefer this over hand-building for `HttpClient`. ([03-ResiliencePipeline.md](03-ResiliencePipeline.md), [Ch09 §04](09-HttpResilience.md).)
+One line gives the full pipeline (total timeout → retry → breaker → per-attempt timeout) pre-tuned for HTTP, with built-in telemetry — prefer this over hand-building for `HttpClient`. ([03-ResiliencePipeline.md](03-ResiliencePipeline.md), [Ch22 §09](09-HttpResilience.md).)
 
 </details>
 
@@ -177,7 +177,7 @@ public async Task<PaymentResult> ChargeAsync(string idempotencyKey, decimal amou
 }
 ```
 
-The idempotency key makes the charge safe to retry: a retried request (after a lost response) is deduped — by your store and by the gateway — so the customer is charged once. This is what makes retrying a non-idempotent operation safe. ([04-Retry.md](04-Retry.md), [08-Patterns.md](08-Patterns.md), [Ch07 §07](../24-Messaging/07-Patterns.md).)
+The idempotency key makes the charge safe to retry: a retried request (after a lost response) is deduped — by your store and by the gateway — so the customer is charged once. This is what makes retrying a non-idempotent operation safe. ([04-Retry.md](04-Retry.md), [08-Patterns.md](08-Patterns.md), [Ch24 §07](../24-Messaging/07-Patterns.md).)
 
 </details>
 
@@ -280,4 +280,4 @@ Layered: total + per-attempt timeouts, retry with backoff/jitter, circuit breake
 
 You can now build layered resilience: retry (backoff + jitter, transient-only), circuit breakers (fail fast, recover), per-attempt + total timeouts (cooperative cancellation), hedging (idempotent reads), fallbacks (graceful degradation), and the application-level idempotency that makes it all correct — wired via DI-registered pipelines or the HTTP standard handler.
 
-→ Back to [Chapter 11 README](README.md) · Next chapter: [Chapter 12 — Observability](../26-Observability/README.md)
+→ Back to [Chapter 22 README](README.md) · Next chapter: [Chapter 26 — Observability](../26-Observability/README.md)

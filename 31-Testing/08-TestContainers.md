@@ -2,7 +2,7 @@
 
 ## Real dependencies, disposable, in code
 
-Mocks and in-memory fakes can't reproduce the real behavior of a database, message broker, or cache — dialect-specific SQL, real constraints, actual broker semantics. **Testcontainers** (the `Testcontainers` .NET library) spins up **real dependencies in throwaway Docker containers** directly from your test code: a real PostgreSQL/SQL Server/Redis/RabbitMQ instance starts before the test, gets a dynamic connection string, and is destroyed afterward. This gives integration tests ([05-IntegrationTests.md](05-IntegrationTesting.md)) **production-fidelity** without manual environment setup or shared test servers — the container's lifecycle is managed in code.
+Mocks and in-memory fakes can't reproduce the real behavior of a database, message broker, or cache — dialect-specific SQL, real constraints, actual broker semantics. **Testcontainers** (the `Testcontainers` .NET library) spins up **real dependencies in throwaway Docker containers** directly from your test code: a real PostgreSQL/SQL Server/Redis/RabbitMQ instance starts before the test, gets a dynamic connection string, and is destroyed afterward. This gives integration tests ([05-IntegrationTesting.md](05-IntegrationTesting.md)) **production-fidelity** without manual environment setup or shared test servers — the container's lifecycle is managed in code.
 
 ```csharp
 public class OrderRepoTests : IAsyncLifetime {
@@ -25,7 +25,7 @@ public class OrderRepoTests : IAsyncLifetime {
 
 ## Why real beats in-memory
 
-The EF Core InMemory provider and hand-rolled fakes diverge from real databases in ways that hide bugs ([Ch05 §14](../19-EFCore/14-Testing.md)):
+The EF Core InMemory provider and hand-rolled fakes diverge from real databases in ways that hide bugs ([Ch19 §14](../19-EFCore/14-Testing.md)):
 
 | Concern | In-memory fake | **Testcontainers (real DB)** |
 |---|---|---|
@@ -41,7 +41,7 @@ For repositories, query-heavy code, migrations, and anything touching SQL specif
 
 ## Beyond databases
 
-Testcontainers isn't just for databases — it has modules (or supports generic containers) for the whole dependency landscape, so integration tests can exercise real infrastructure ([Ch06](../20-DataAndCaching/README.md), [Ch07 Messaging](../24-Messaging/README.md)):
+Testcontainers isn't just for databases — it has modules (or supports generic containers) for the whole dependency landscape, so integration tests can exercise real infrastructure ([Ch20](../20-DataAndCaching/README.md), [Ch24 Messaging](../24-Messaging/README.md)):
 
 ```csharp
 var redis    = new RedisBuilder().Build();
@@ -59,7 +59,7 @@ This lets you test caching against **real Redis**, message handlers against **re
 
 ## Lifecycle and sharing
 
-Containers are managed via xUnit's `IAsyncLifetime` ([01-xUnitDeep.md](01-xUnit.md)) or fixtures:
+Containers are managed via xUnit's `IAsyncLifetime` ([01-xUnit.md](01-xUnit.md)) or fixtures:
 
 - **Per-class** (`IAsyncLifetime` in the test class) — a fresh container per test class; clean isolation, but a container per class adds startup cost.
 - **Shared** (collection fixture starting the container once) — one container across many test classes; much faster, but you must **reset state between tests** (truncate/respawn tables) to keep tests independent.
@@ -69,14 +69,14 @@ Containers are managed via xUnit's `IAsyncLifetime` ([01-xUnitDeep.md](01-xUnit.
 public class DbCollection : ICollectionFixture<PostgresFixture> { }   // one container for the collection
 ```
 
-Balance fidelity/isolation against startup cost: share the container (fast) and reset data per test (e.g., `Respawn` — [05-IntegrationTests.md](05-IntegrationTesting.md)), rather than a new container per test.
+Balance fidelity/isolation against startup cost: share the container (fast) and reset data per test (e.g., `Respawn` — [05-IntegrationTesting.md](05-IntegrationTesting.md)), rather than a new container per test.
 
 ---
 
 ## CI considerations
 
 - **Docker must be available** on the CI runner (most CI providers support Docker-in-CI). Tests fail fast if Docker isn't present — gate or skip them where Docker is unavailable (e.g., a `[Trait]`/category to exclude on dev machines without Docker).
-- **Startup time**: containers add seconds per image pull/start. Cache images on the runner, share containers across tests, and consider running the slower container-backed suite separately from fast unit tests (the test pyramid — [10-TestStrategy.md](07-TestStrategy.md)).
+- **Startup time**: containers add seconds per image pull/start. Cache images on the runner, share containers across tests, and consider running the slower container-backed suite separately from fast unit tests (the test pyramid — [07-TestStrategy.md](07-TestStrategy.md)).
 - **Resource cleanup**: Testcontainers uses a "Ryuk" reaper to clean up containers even if a test crashes — so orphaned containers don't pile up on CI.
 
 ---
@@ -101,15 +101,15 @@ Using `:latest` makes tests non-reproducible (the image changes under you). Pin 
 
 ### Treating container tests like unit tests in the pyramid
 
-They're slow integration tests — don't run hundreds of them on every keystroke. Keep the fast unit-test layer broad and the container-backed layer focused ([10-TestStrategy.md](07-TestStrategy.md)).
+They're slow integration tests — don't run hundreds of them on every keystroke. Keep the fast unit-test layer broad and the container-backed layer focused ([07-TestStrategy.md](07-TestStrategy.md)).
 
 ---
 
 ## Summary
 
 - **Testcontainers** starts **real dependencies in throwaway Docker containers** from test code (managed via `IAsyncLifetime`/fixtures), giving integration tests **production fidelity** with no manual environment setup — the container is created and destroyed around the test.
-- A **real database** catches what in-memory fakes miss: SQL dialect, **constraints**, transactions/concurrency, **migrations**, and provider-specific behavior — prefer it for repositories and query-heavy code ([Ch05 §14](../19-EFCore/14-Testing.md)).
-- It covers the whole landscape — **Redis, RabbitMQ, Kafka, SQL Server/PostgreSQL, Azurite**, or any image — so caching/messaging/storage tests run against real infrastructure ([Ch06](../20-DataAndCaching/README.md), [Ch07](../24-Messaging/README.md)).
-- **Share** a container (collection fixture) and **reset state** per test for speed + isolation; pin image versions; require **Docker** (gate tests where unavailable) and place the slower container suite appropriately in the **test pyramid** ([10-TestStrategy.md](07-TestStrategy.md)).
+- A **real database** catches what in-memory fakes miss: SQL dialect, **constraints**, transactions/concurrency, **migrations**, and provider-specific behavior — prefer it for repositories and query-heavy code ([Ch19 §14](../19-EFCore/14-Testing.md)).
+- It covers the whole landscape — **Redis, RabbitMQ, Kafka, SQL Server/PostgreSQL, Azurite**, or any image — so caching/messaging/storage tests run against real infrastructure ([Ch20](../20-DataAndCaching/README.md), [Ch24](../24-Messaging/README.md)).
+- **Share** a container (collection fixture) and **reset state** per test for speed + isolation; pin image versions; require **Docker** (gate tests where unavailable) and place the slower container suite appropriately in the **test pyramid** ([07-TestStrategy.md](07-TestStrategy.md)).
 
-→ Next: [07-Bunit.md](09-bUnit.md)
+→ Next: [09-bUnit.md](09-bUnit.md)

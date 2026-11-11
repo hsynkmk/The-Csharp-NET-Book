@@ -4,7 +4,7 @@
 
 The runtime gives you OS threads, but you rarely create them directly. Instead, almost all concurrency flows through the **thread pool** — a managed set of reusable worker threads that execute `Task`s, `async` continuations, timer callbacks, and I/O completions. Understanding the pool explains why `async`/`await` scales, why blocking it is dangerous, and why thread counts behave the way they do.
 
-> CSharpBook Chapter 08 covers the **language/usage** side (async/await, Tasks, locks, channels). This file covers the **runtime internals**: the thread pool, its self-tuning, work-stealing queues, and I/O completion.
+> Chapter 08 covers the **language/usage** side (async/await, Tasks, locks, channels). This file covers the **runtime internals**: the thread pool, its self-tuning, work-stealing queues, and I/O completion.
 
 ```
 Your code:  Task.Run(...)   await SomethingAsync()   timer fires   socket data arrives
@@ -75,7 +75,7 @@ var result = await SomethingAsync();
 await Task.Delay(1000);
 ```
 
-This is the runtime-level reason behind the "**async all the way / never block on async**" rule (CSharpBook Ch08 §17, Ch17 §05). Blocking a pool thread doesn't just block one operation — it removes a worker from a small shared pool, and the slow injection rate means the whole app stalls under load. Diagnose with `dotnet-counters` (`threadpool-queue-length` climbing, `threadpool-thread-count` maxing).
+This is the runtime-level reason behind the "**async all the way / never block on async**" rule (Ch08 §17, Ch31 §05). Blocking a pool thread doesn't just block one operation — it removes a worker from a small shared pool, and the slow injection rate means the whole app stalls under load. Diagnose with `dotnet-counters` (`threadpool-queue-length` climbing, `threadpool-thread-count` maxing).
 
 ---
 
@@ -101,9 +101,9 @@ When you `await` a network/file read, the runtime registers the operation with t
 A `Task` is a unit of work + a promise of its result. By default, Tasks run on the thread pool via the default `TaskScheduler`:
 - `Task.Run(f)` queues `f` to the pool (global queue).
 - `await`'d continuations are queued back to the pool (or to a captured `SynchronizationContext` — e.g., the UI thread — if present and not suppressed with `ConfigureAwait(false)`).
-- The `async` state machine (CSharpBook Ch08 §02) parks at each `await` and resumes via a continuation scheduled on the pool — it does **not** hold a thread across the await.
+- The `async` state machine (Ch08 §02) parks at each `await` and resumes via a continuation scheduled on the pool — it does **not** hold a thread across the await.
 
-Modern .NET also avoids allocating where it can: `ValueTask` (no Task alloc on sync completion) and .NET 10's **async state-machine box elision** for fast-path async (CSharpBook Ch11 §08) reduce the per-operation overhead so the pool churns less garbage.
+Modern .NET also avoids allocating where it can: `ValueTask` (no Task alloc on sync completion) and .NET 10's **async state-machine box elision** for fast-path async (Ch11 §08) reduce the per-operation overhead so the pool churns less garbage.
 
 ---
 
@@ -120,7 +120,7 @@ t.Start();
 Task.Factory.StartNew(BackgroundLoop, TaskCreationOptions.LongRunning);
 ```
 
-For background *services* in a host, prefer `BackgroundService`/`IHostedService` ([Chapter 08](../25-BackgroundProcessing/README.md)) which integrates with lifetime and DI.
+For background *services* in a host, prefer `BackgroundService`/`IHostedService` ([Chapter 25](../25-BackgroundProcessing/README.md)) which integrates with lifetime and DI.
 
 ---
 
@@ -151,6 +151,6 @@ A forever-loop via `Task.Run` permanently consumes a pool thread. Use a dedicate
 - **Blocking pool threads causes starvation** (slow thread injection → throughput collapse) — the runtime reason for "never block on async."
 - **Async I/O** registers with the OS (IOCP/epoll/kqueue) and **returns the thread**, so N concurrent I/Os need only a handful of threads — this is why async scales.
 - Use a **dedicated thread / `BackgroundService`** for long-running work, not a pool thread; reserve `Task.Run` for CPU-bound offload.
-- Usage-level async/await, locks, and channels: CSharpBook Chapter 08.
+- Usage-level async/await, locks, and channels: Chapter 08.
 
-→ Next: [09-PInvokeInternals.md](../16-InteropAOT/06-PInvokeInternals.md)
+→ Next: [06-PInvokeInternals.md](../16-InteropAOT/06-PInvokeInternals.md)

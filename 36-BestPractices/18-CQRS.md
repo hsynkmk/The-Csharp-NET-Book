@@ -2,7 +2,7 @@
 
 ## Separating reads from writes
 
-**CQRS** (Command Query Responsibility Segregation) is the principle that **commands** (operations that *change* state) and **queries** (operations that *read* state) are different responsibilities and can be modeled, optimized, and even stored separately. Instead of one model/service doing both, you have **command handlers** (perform an action, enforce business rules — [02-DomainPersistence.md](16-DomainPersistence.md)) and **query handlers** (return data shaped for a view, often bypassing the domain model). It ranges from a lightweight code organization (separate handlers, same database) to a full architecture (separate read/write *stores*). The art is applying the **right amount** — CQRS is frequently **overkill**.
+**CQRS** (Command Query Responsibility Segregation) is the principle that **commands** (operations that *change* state) and **queries** (operations that *read* state) are different responsibilities and can be modeled, optimized, and even stored separately. Instead of one model/service doing both, you have **command handlers** (perform an action, enforce business rules — [16-DomainPersistence.md](16-DomainPersistence.md)) and **query handlers** (return data shaped for a view, often bypassing the domain model). It ranges from a lightweight code organization (separate handlers, same database) to a full architecture (separate read/write *stores*). The art is applying the **right amount** — CQRS is frequently **overkill**.
 
 ```csharp
 // Command — changes state, returns nothing meaningful (or an id/result):
@@ -39,7 +39,7 @@ Reads and writes have genuinely different needs:
 | Concerns | validation, invariants, transactions | performance, denormalization, paging |
 | Frequency | fewer | usually **many more** |
 
-Forcing both through one model causes friction: the rich domain model (great for protecting write invariants) is awkward and slow for reads (you load whole aggregates to display two fields). CQRS lets **writes** go through the domain (rules enforced) and **reads** **project directly** to view-shaped DTOs ([Ch05 §09](../19-EFCore/09-Performance.md)) — each optimized for its job. This separation is the core benefit even in its lightweight form.
+Forcing both through one model causes friction: the rich domain model (great for protecting write invariants) is awkward and slow for reads (you load whole aggregates to display two fields). CQRS lets **writes** go through the domain (rules enforced) and **reads** **project directly** to view-shaped DTOs ([Ch19 §09](../19-EFCore/09-Performance.md)) — each optimized for its job. This separation is the core benefit even in its lightweight form.
 
 ---
 
@@ -53,7 +53,7 @@ app.MapPost("/orders", async (PlaceOrderCommand cmd, ISender mediator) =>
     Results.Ok(await mediator.Send(cmd)));
 ```
 
-Benefits: thin controllers ([10-AntiPatterns.md](24-ArchitectureAntiPatterns.md) warns against fat ones), one handler per use case (single responsibility — [CSharpBook Ch17 SOLID](README.md)), and **pipeline behaviors** — cross-cutting concerns (validation, logging, transactions, caching) wrapped around every handler in one place:
+Benefits: thin controllers ([24-ArchitectureAntiPatterns.md](24-ArchitectureAntiPatterns.md) warns against fat ones), one handler per use case (single responsibility — [Ch36 SOLID](README.md)), and **pipeline behaviors** — cross-cutting concerns (validation, logging, transactions, caching) wrapped around every handler in one place:
 
 ```csharp
 // A validation behavior runs for every request, before its handler:
@@ -69,7 +69,7 @@ public class ValidationBehavior<TReq, TRes> : IPipelineBehavior<TReq, TRes> { /*
 CQRS isn't all-or-nothing — it's a spectrum:
 
 1. **Lightweight (most common, recommended default when CQRS fits)** — separate command/query **handlers**, **same database**, reads project directly to DTOs while writes go through the domain. Simple, big readability win, no extra infrastructure.
-2. **Separate read models** — a denormalized read store/views updated from the write side (often via domain events — [05-DomainEvents.md](19-DomainEvents.md)) for read performance at scale.
+2. **Separate read models** — a denormalized read store/views updated from the write side (often via domain events — [19-DomainEvents.md](19-DomainEvents.md)) for read performance at scale.
 3. **Full CQRS with separate stores + event sourcing** — distinct write store (events) and read store (projections), eventually consistent. Powerful but **complex** (eventual consistency, projections, replay) — justified only for specific high-scale/audit needs.
 
 Most teams should use **level 1**; escalate only when read/write scaling or modeling pressure demands it. Jumping to full CQRS+event sourcing for a normal app is a classic over-engineering trap.
@@ -78,7 +78,7 @@ Most teams should use **level 1**; escalate only when read/write scaling or mode
 
 ## When CQRS is overkill
 
-CQRS adds indirection (more types: commands, queries, handlers). For a **simple CRUD app** with no meaningful difference between read and write models, it's ceremony — direct controllers + EF Core ([03-RepositoryUnitOfWork.md](17-RepositoryUnitOfWork.md)) are simpler and clearer. CQRS earns its keep when:
+CQRS adds indirection (more types: commands, queries, handlers). For a **simple CRUD app** with no meaningful difference between read and write models, it's ceremony — direct controllers + EF Core ([17-RepositoryUnitOfWork.md](17-RepositoryUnitOfWork.md)) are simpler and clearer. CQRS earns its keep when:
 
 - Read and write models genuinely **diverge** (complex domain writes, very different read shapes).
 - You want **uniform cross-cutting handling** (validation/logging/transactions via pipeline behaviors).
@@ -119,4 +119,4 @@ Cross-cutting behaviors (validation, transactions) are powerful but can obscure 
 - It's a **spectrum**: **lightweight** (separate handlers, one DB — the recommended default when CQRS fits) → separate **read models** → full **CQRS + event sourcing** (separate stores, eventual consistency — complex, only for high-scale/audit needs).
 - CQRS is **overkill** for simple CRUD where read/write models don't diverge — use direct controllers + EF Core instead; adopt CQRS when models diverge, you want uniform cross-cutting handling, or reads need independent scaling.
 
-→ Next: [05-DomainEvents.md](19-DomainEvents.md)
+→ Next: [19-DomainEvents.md](19-DomainEvents.md)

@@ -108,7 +108,7 @@ store gives HA scheduling with failover.
 
 - **Graceful shutdown**: honor the stopping token, finish in-flight work within `ShutdownTimeout`,
   and make unfinished work **resumable**. Pair with readiness draining in Kubernetes
-  ([04](16-AspNetCore.md)).
+  ([16](16-AspNetCore.md)).
 - **At-least-once is the reality** — retries, redelivery and crash recovery all mean a job can run
   twice. Design for idempotency; exactly-once is impractical.
 - **Run-once-per-cluster** needs a distributed lock, leader election, or a clustered/external
@@ -150,7 +150,7 @@ store gives HA scheduling with failover.
 
 - **Injecting `DbContext` into a `BackgroundService`** — a captive dependency. The hosted service
   is a singleton, so one context is shared across every work item for the app's lifetime, on
-  multiple threads. Scope per work item ([03](15-DI-Hosting-Config.md)).
+  multiple threads. Scope per work item ([15](15-DI-Hosting-Config.md)).
 - **Sharing one scope across all items** — tracked entities accumulate, memory grows, and one
   item's failure poisons the next.
 - **Long-running work in `StartAsync`** — it blocks host startup, so your app never becomes ready
@@ -284,7 +284,7 @@ runs.
   hooks for registering with a service registry, draining, and flushing telemetry.
 - **Don't run EF migrations from a hosted service in a multi-replica deployment** — every replica
   races to apply them. It's the canonical example of "this works on one instance and corrupts on
-  three" ([05](17-EFCore.md)).
+  three" ([17](17-EFCore.md)).
 - **The outbox relay is itself a background service** — and the one place where at-least-once
   publishing is the *feature*, not a hazard ([20b](20b-Messaging.md)).
 - **Worker Services get a health check too.** A worker with no HTTP endpoint can still expose one

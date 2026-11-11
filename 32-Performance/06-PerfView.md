@@ -16,9 +16,9 @@ Views: CPU Stacks | GC Heap Alloc | GCStats | Events | ...
 PerfView's strength is **detail + analysis**:
 
 - **CPU Stacks view** — sampled CPU with powerful **grouping and folding** (collapse framework noise, group by module/namespace) so you can see *your* code's cost without drowning in BCL frames. Inclusive/exclusive time, callers/callees, flame graphs.
-- **GC analysis** — **GCStats** (pause times, frequency, generation sizes, gen budgets) and **GC Heap Alloc Stacks** (which call stacks allocate what) — the best view into GC pressure ([Ch01 §04](../09-MemoryPerformance/02-GarbageCollection.md)) and the allocations driving it.
+- **GC analysis** — **GCStats** (pause times, frequency, generation sizes, gen budgets) and **GC Heap Alloc Stacks** (which call stacks allocate what) — the best view into GC pressure ([Ch09 §02](../09-MemoryPerformance/02-GarbageCollection.md)) and the allocations driving it.
 - **Heap snapshots** — capture and analyze the managed heap, including **reference chains** to find what roots objects (leaks — [05-DotnetDump.md](05-DotnetDump.md)).
-- **Any ETW event** — JIT, exceptions, lock contention, disk/file I/O, and custom `EventSource` events ([Ch12 §08](../14-BCL/03-Diagnostics.md)) — correlate across the whole system.
+- **Any ETW event** — JIT, exceptions, lock contention, disk/file I/O, and custom `EventSource` events ([Ch14 §03](../14-BCL/03-Diagnostics.md)) — correlate across the whole system.
 
 Its grouping/folding is the differentiator: large traces become readable because you can fold away noise and focus on your hot code.
 

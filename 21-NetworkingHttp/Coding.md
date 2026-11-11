@@ -1,4 +1,4 @@
-# Chapter 09 — Networking & HTTP — Coding Problems
+# Chapter 21 — Networking & HTTP — Coding Problems
 
 Build a resilient typed HttpClient with auth, then a gRPC service and a SignalR hub.
 
@@ -26,7 +26,7 @@ builder.Services.AddHttpClient<WeatherClient>(c => {
 public class WeatherController(WeatherClient client) { ... }
 ```
 
-Typed client = clean API + factory-managed handler (no socket exhaustion, DNS rotation). `Uri.EscapeDataString` for the query value. ([02-IHttpClientFactory.md](03-IHttpClientFactory.md).)
+Typed client = clean API + factory-managed handler (no socket exhaustion, DNS rotation). `Uri.EscapeDataString` for the query value. ([03-IHttpClientFactory.md](03-IHttpClientFactory.md).)
 
 </details>
 
@@ -48,7 +48,7 @@ builder.Services.AddHttpClient<WeatherClient>(c => c.BaseAddress = new Uri("http
     });
 ```
 
-One line adds Polly-based retry (only safe failures, with backoff/jitter), a circuit breaker (fail fast when the service is down), and timeouts. Note: GETs are idempotent so retry is safe here. ([04-Resilience.md](../22-Resilience/09-HttpResilience.md).)
+One line adds Polly-based retry (only safe failures, with backoff/jitter), a circuit breaker (fail fast when the service is down), and timeouts. Note: GETs are idempotent so retry is safe here. ([09-HttpResilience.md](../22-Resilience/09-HttpResilience.md).)
 
 </details>
 
@@ -75,7 +75,7 @@ builder.Services.AddHttpClient<ApiClient>(c => c.BaseAddress = new Uri("https://
     .AddStandardResilienceHandler();
 ```
 
-The handler attaches the token to every outbound request; the token provider caches and refreshes it (don't fetch per request). Secret comes from config/Key Vault, not source. ([03-DelegatingHandlers.md](04-DelegatingHandlers.md), [05-Authentication.md](05-Authentication.md).)
+The handler attaches the token to every outbound request; the token provider caches and refreshes it (don't fetch per request). Secret comes from config/Key Vault, not source. ([04-DelegatingHandlers.md](04-DelegatingHandlers.md), [05-Authentication.md](05-Authentication.md).)
 
 </details>
 
@@ -96,7 +96,7 @@ public async Task<Product?> GetProductAsync(int id, CancellationToken ct) {
 }
 ```
 
-404 (not found) is an expected outcome → handle as control flow; other failures (5xx, etc.) are exceptional → `EnsureSuccessStatusCode` throws. `HttpClient` doesn't throw on non-2xx by itself. ([01-HttpClient.md](02-HttpClient.md).)
+404 (not found) is an expected outcome → handle as control flow; other failures (5xx, etc.) are exceptional → `EnsureSuccessStatusCode` throws. `HttpClient` doesn't throw on non-2xx by itself. ([02-HttpClient.md](02-HttpClient.md).)
 
 </details>
 
@@ -118,7 +118,7 @@ public async Task DownloadAsync(string url, string destPath, CancellationToken c
 }
 ```
 
-`ResponseHeadersRead` returns once headers arrive (not after buffering the whole body); streaming to disk keeps memory constant regardless of file size. ([01-HttpClient.md](02-HttpClient.md).)
+`ResponseHeadersRead` returns once headers arrive (not after buffering the whole body); streaming to disk keeps memory constant regardless of file size. ([02-HttpClient.md](02-HttpClient.md).)
 
 </details>
 
@@ -233,10 +233,10 @@ For each, pick the technology and justify.
 
 <details><summary>Solution</summary>
 
-1. **HTTP + JSON (ASP.NET Core REST)** — native browser support, human-readable, ubiquitous tooling; gRPC's binary contracts don't suit public/browser consumers. ([Ch04](../18-AspNetCore/README.md).)
+1. **HTTP + JSON (ASP.NET Core REST)** — native browser support, human-readable, ubiquitous tooling; gRPC's binary contracts don't suit public/browser consumers. ([Ch18](../18-AspNetCore/README.md).)
 2. **gRPC** — Protobuf over HTTP/2: compact, fast, strong contracts shared across services, built-in streaming — ideal for service-to-service. ([07-gRPC.md](07-gRPC.md).)
 3. **SignalR** (with a Redis backplane or Azure SignalR) — server-to-client push with groups/user targeting, transport fallback, reconnection, and scale-out for thousands of connections. ([08-SignalR.md](08-SignalR.md).)
-4. **Raw sockets** (`System.Net.Sockets`) with manual framing (length-prefix), possibly + `System.IO.Pipelines` for throughput — HTTP doesn't fit a custom binary hardware protocol. ([06-Sockets.md](06-Sockets.md)/[10-Pipelines.md](../15-IO/03-Pipelines.md).)
+4. **Raw sockets** (`System.Net.Sockets`) with manual framing (length-prefix), possibly + `System.IO.Pipelines` for throughput — HTTP doesn't fit a custom binary hardware protocol. ([06-Sockets.md](06-Sockets.md)/[03-Pipelines.md](../15-IO/03-Pipelines.md).)
 
 The principle: REST/JSON at the public/browser edge; gRPC for typed service-to-service; SignalR for real-time browser push; raw sockets only for custom protocols.
 
@@ -277,7 +277,7 @@ public class PaymentClient(HttpClient http) {
 }
 ```
 
-Auth handler + resilience + an **idempotency key** so retrying the non-idempotent POST can't double-charge (the server dedupes) — the correct way to retry a payment. Conservative retry count; expected 409 handled as control flow. ([03](04-DelegatingHandlers.md)/[04](../22-Resilience/02-Polly.md)/[05](05-Authentication.md), [Ch07 §07](../24-Messaging/07-Patterns.md).)
+Auth handler + resilience + an **idempotency key** so retrying the non-idempotent POST can't double-charge (the server dedupes) — the correct way to retry a payment. Conservative retry count; expected 409 handled as control flow. ([03](04-DelegatingHandlers.md)/[04](../22-Resilience/02-Polly.md)/[05](05-Authentication.md), [Ch24 §07](../24-Messaging/07-Patterns.md).)
 
 </details>
 
@@ -285,4 +285,4 @@ Auth handler + resilience + an **idempotency key** so retrying the non-idempoten
 
 You can now build production HTTP clients (typed, factory-managed, resilient, authenticated, with correct error handling and idempotent retries), gRPC services and clients (unary + streaming, deadlines), and SignalR hubs (groups, scale-out) — and choose the right networking technology per scenario.
 
-→ Back to [Chapter 09 README](README.md) · Next chapter: [Chapter 10 — Identity & Security](../23-Security/README.md)
+→ Back to [Chapter 21 README](README.md) · Next chapter: [Chapter 23 — Identity & Security](../23-Security/README.md)

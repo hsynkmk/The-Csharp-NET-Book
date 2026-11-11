@@ -6,7 +6,7 @@ EF Core is .NET's ORM: it maps entities to tables and translates **LINQ → SQL*
 **`DbContext` is a Unit of Work plus a set of repositories (`DbSet<T>`)** — you query, mutate
 tracked entities, and `SaveChanges()` diffs them against their snapshots and commits every
 INSERT/UPDATE/DELETE **in one transaction**. It is **not thread-safe** and is registered
-**scoped** — one per request ([03](15-DI-Hosting-Config.md)). The dominant performance bug is
+**scoped** — one per request ([15](15-DI-Hosting-Config.md)). The dominant performance bug is
 **N+1** (a query per row from lazy loading); the fix is `Include` or, better, **projecting to a
 DTO**. Use **`AsNoTracking`** for read-only queries, a **rowversion concurrency token** to stop
 silent lost updates, and **migrations** to evolve the schema — applied in production as a
@@ -238,7 +238,7 @@ EF sees it → **SQL injection**. Pass explicit parameters instead.
 
 - **Captive dependency** — injecting the scoped `DbContext` into a **singleton** pins one
   context for the app's lifetime: it never releases tracked entities and is shared across
-  threads. Use `IDbContextFactory` or `IServiceScopeFactory` ([03](15-DI-Hosting-Config.md)).
+  threads. Use `IDbContextFactory` or `IServiceScopeFactory` ([15](15-DI-Hosting-Config.md)).
 - **`Update()` overwrites unchanged columns** — it marks *every* property modified, so the
   UPDATE writes all columns and can clobber fields another user changed. Load-then-mutate.
 - **No concurrency token = silent lost updates.** Two users load, both save, the second wins and
@@ -364,7 +364,7 @@ when it has its own key, lifecycle, and independent queries.
 **Q: Why not test against the InMemory provider?**
 A: It isn't a relational database — no SQL translation, no FK/unique/not-null constraints, no
 real transactions. It passes tests that fail in production. Microsoft advises against it; use
-SQLite in-memory or Testcontainers ([17](28-Testing.md)).
+SQLite in-memory or Testcontainers ([28](28-Testing.md)).
 
 **Q: Why shouldn't you mock `DbContext`/`DbSet`?**
 A: `IQueryable` over a mock runs LINQ-to-**Objects**, so it never exercises translation, differs

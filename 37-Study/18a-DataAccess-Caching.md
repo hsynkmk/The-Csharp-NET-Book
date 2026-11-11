@@ -91,7 +91,7 @@ a thundering herd that can take down the database that the cache was protecting.
 
 **Output caching** caches whole HTTP **responses** server-side, skipping the handler, the database
 and serialization entirely — the broadest, highest-leverage cache for read-heavy endpoints
-([04](16-AspNetCore.md)). **Data caching** (`IMemoryCache`/`HybridCache`) caches **values your
+([16](16-AspNetCore.md)). **Data caching** (`IMemoryCache`/`HybridCache`) caches **values your
 code stores** inside a handler. They layer, and both are server-controlled with tag invalidation
 in modern .NET — unlike legacy **response caching**, which only asked clients and proxies to
 cooperate.

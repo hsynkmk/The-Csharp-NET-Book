@@ -1,4 +1,4 @@
-# Chapter 14 — Blazor — Coding Problems
+# Chapter 27 — Blazor — Coding Problems
 
 Build interactive UI with components, parameters, forms, state, and tests. Each problem has a hidden solution — attempt it first.
 
@@ -258,7 +258,7 @@ Show an Admin panel only to users in the `Admin` role, with a fallback for other
 </AuthorizeView>
 ```
 
-This only hides/shows UI — it's **not** security. The server-side API/handler that the AdminPanel calls must enforce authorization independently ([Ch10](../23-Security/README.md)).
+This only hides/shows UI — it's **not** security. The server-side API/handler that the AdminPanel calls must enforce authorization independently ([Ch23](../23-Security/README.md)).
 </details>
 
 ---

@@ -1,4 +1,4 @@
-# Chapter 12 — Reflection — Coding Problems
+# Chapter 13 — Reflection — Coding Problems
 
 Theme: build a JSON serializer three ways — reflection (naive), cached delegates (fast), source generator (AOT). Plus assorted reflection exercises.
 
@@ -400,4 +400,4 @@ Direct delegate dispatch (~1 ns) vs reflection per call (~500 ns). AOT-safe (no 
 
 These problems trace the arc from naive reflection → cached delegates → source generation — the same evolution the .NET BCL itself went through (Newtonsoft → STJ reflection → STJ source-gen).
 
-→ Back to [Chapter 12 README](README.md). Next chapter: [Chapter 13 — I/O & Serialization](../15-IO/README.md).
+→ Back to [Chapter 13 README](README.md). Next chapter: [Chapter 15 — I/O & Serialization](../15-IO/README.md).

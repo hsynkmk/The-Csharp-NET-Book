@@ -153,7 +153,7 @@ Per-connection in-memory state is lost on disconnect/reconnect/scale. Back impor
 
 ### Long-running work in a hub method
 
-Hub methods should be quick (they hold the connection). Offload long work to a background queue ([Ch08](../25-BackgroundProcessing/README.md)) and push the result via the hub when done.
+Hub methods should be quick (they hold the connection). Offload long work to a background queue ([Ch25](../25-BackgroundProcessing/README.md)) and push the result via the hub when done.
 
 ### Stringly-typed client calls
 
@@ -161,7 +161,7 @@ Hub methods should be quick (they hold the connection). Offload long work to a b
 
 ### Forgetting auth on hubs
 
-Hubs need authorization like endpoints (`[Authorize]` on the hub/methods). The `Context.User` gives the authenticated principal; secure hubs that expose sensitive operations ([Ch10](../23-Security/README.md)).
+Hubs need authorization like endpoints (`[Authorize]` on the hub/methods). The `Context.User` gives the authenticated principal; secure hubs that expose sensitive operations ([Ch23](../23-Security/README.md)).
 
 ---
 

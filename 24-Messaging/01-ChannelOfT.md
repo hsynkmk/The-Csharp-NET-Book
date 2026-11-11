@@ -20,7 +20,7 @@ await foreach (WorkItem item in channel.Reader.ReadAllAsync(ct))
     await ProcessAsync(item, ct);               // drains until completed
 ```
 
-> CSharpBook Ch08 §13 covers `Channel<T>` mechanics in depth (reader/writer, `SingleReader`/`SingleWriter` optimizations). This file frames it as the **in-process messaging primitive** and the entry point to the messaging chapter.
+> Ch08 §13 covers `Channel<T>` mechanics in depth (reader/writer, `SingleReader`/`SingleWriter` optimizations). This file frames it as the **in-process messaging primitive** and the entry point to the messaging chapter.
 
 ---
 
@@ -58,7 +58,7 @@ await channel.Reader.Completion;                  // awaitable: completes when f
 
 ## Why `Channel<T>` over `BlockingCollection<T>`
 
-`Channel<T>` is the **async** producer-consumer primitive; `BlockingCollection<T>` ([Ch02 §03](../07-Collections/13-SpecializedCollections.md)) is the older **blocking** one:
+`Channel<T>` is the **async** producer-consumer primitive; `BlockingCollection<T>` ([Ch07 §13](../07-Collections/13-SpecializedCollections.md)) is the older **blocking** one:
 
 | | `Channel<T>` | `BlockingCollection<T>` |
 |---|---|---|
@@ -67,7 +67,7 @@ await channel.Reader.Completion;                  // awaitable: completes when f
 | Back-pressure | async (await when full) | blocking |
 | Cancellation | `CancellationToken` throughout | partial |
 
-In async server code, blocking threads (`BlockingCollection`) risks thread-pool starvation ([Ch01 §08](../08-Concurrency/18-ThreadPoolInternals.md)). `Channel<T>` yields the thread instead — use it for async producer-consumer.
+In async server code, blocking threads (`BlockingCollection`) risks thread-pool starvation ([Ch08 §18](../08-Concurrency/18-ThreadPoolInternals.md)). `Channel<T>` yields the thread instead — use it for async producer-consumer.
 
 ---
 
@@ -85,7 +85,7 @@ app.MapPost("/emails", async (EmailRequest req, Channel<EmailJob> queue, Cancell
 // Consumer side — a BackgroundService drains the channel (next file)
 ```
 
-This is the in-process version of message-queue decoupling: the producer doesn't wait for the work, and back-pressure (bounded channel) protects against overload. The consumer typically runs in a **hosted service** ([02-BackgroundQueues.md](02-BackgroundQueues.md), [Ch08](../25-BackgroundProcessing/README.md)).
+This is the in-process version of message-queue decoupling: the producer doesn't wait for the work, and back-pressure (bounded channel) protects against overload. The consumer typically runs in a **hosted service** ([02-BackgroundQueues.md](02-BackgroundQueues.md), [Ch25](../25-BackgroundProcessing/README.md)).
 
 ---
 
@@ -134,6 +134,6 @@ Multiple consumers reading one channel **compete** (each item goes to one consum
 - Prefer **bounded** channels (`FullMode = Wait`) for async **back-pressure** (producer awaits when full) over unbounded (memory-growth risk); `Drop*` modes shed load under overload.
 - **`Complete()`** signals end-of-input so consumer `ReadAllAsync` loops finish — forgetting it hangs consumers.
 - Use `Channel<T>` over `BlockingCollection<T>` in async code (no blocked threads / starvation).
-- It's **in-process** (no durability, lost on restart, single process) — move to a **broker** (RabbitMQ/Kafka/Service Bus) when you need durability, cross-service messaging, or independent scaling. Mechanics: CSharpBook Ch08 §13.
+- It's **in-process** (no durability, lost on restart, single process) — move to a **broker** (RabbitMQ/Kafka/Service Bus) when you need durability, cross-service messaging, or independent scaling. Mechanics: Ch08 §13.
 
 → Next: [02-BackgroundQueues.md](02-BackgroundQueues.md)

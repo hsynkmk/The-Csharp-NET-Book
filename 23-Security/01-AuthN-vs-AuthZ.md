@@ -13,7 +13,7 @@ Request → [ Authentication ]  → establishes WHO (a ClaimsPrincipal: "alice, 
        → endpoint
 ```
 
-Authentication comes **first** (you can't decide what someone can do until you know who they are), then authorization. In ASP.NET Core this maps to two middleware in order: `UseAuthentication()` then `UseAuthorization()` ([Ch04 §05](../18-AspNetCore/05-Middleware.md)).
+Authentication comes **first** (you can't decide what someone can do until you know who they are), then authorization. In ASP.NET Core this maps to two middleware in order: `UseAuthentication()` then `UseAuthorization()` ([Ch18 §05](../18-AspNetCore/05-Middleware.md)).
 
 ---
 
@@ -73,7 +73,7 @@ app.UseAuthorization();    // 3. are you ALLOWED? → enforce the endpoint's req
 app.MapControllers();      // 4. the endpoint
 ```
 
-The order is mandatory: **routing → authentication → authorization → endpoint**. Authentication must run before authorization (you need the identity to authorize). Routing must run before authentication so the auth/authz middleware can see the matched endpoint's `[Authorize]` metadata. Getting this wrong (e.g., authorization before authentication) is a classic security bug — endpoints end up unprotected or auth fails silently ([Ch04 §05](../18-AspNetCore/05-Middleware.md)).
+The order is mandatory: **routing → authentication → authorization → endpoint**. Authentication must run before authorization (you need the identity to authorize). Routing must run before authentication so the auth/authz middleware can see the matched endpoint's `[Authorize]` metadata. Getting this wrong (e.g., authorization before authentication) is a classic security bug — endpoints end up unprotected or auth fails silently ([Ch18 §05](../18-AspNetCore/05-Middleware.md)).
 
 ---
 

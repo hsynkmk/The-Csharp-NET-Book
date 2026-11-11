@@ -1,4 +1,4 @@
-# Chapter 12 — Observability — Coding Problems
+# Chapter 26 — Observability — Coding Problems
 
 Instrument a service with structured logging, metrics, and traces, wire up OpenTelemetry, and use diagnostic tools.
 
@@ -217,7 +217,7 @@ dotnet-dump analyze core_dump
   > gcroot <address>                # the rooting reference (static event? never-evicting cache?)
 ```
 
-`dotnet-counters` triages (it's GC/memory), `dotnet-gcdump` snapshots reveal *what's growing*, and `gcroot` finds *what keeps it alive* — typically an unintended root (static event handler, unbounded cache). ([09-Profiling.md](09-Profiling.md), CSharpBook Ch09 §13.)
+`dotnet-counters` triages (it's GC/memory), `dotnet-gcdump` snapshots reveal *what's growing*, and `gcroot` finds *what keeps it alive* — typically an unintended root (static event handler, unbounded cache). ([09-Profiling.md](09-Profiling.md), Ch09 §13.)
 
 </details>
 
@@ -242,7 +242,7 @@ app.MapHealthChecks("/health/live",  new() { Predicate = c => c.Tags.Contains("l
 app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });
 ```
 
-Liveness checks only the app (failing it restarts the pod — must not depend on the DB); readiness checks dependencies (failing it stops traffic without restarting). Conflating them causes restart storms. ([10-HealthChecks.md](10-HealthChecks.md), [Ch04 §16](10-HealthChecks.md).)
+Liveness checks only the app (failing it restarts the pod — must not depend on the DB); readiness checks dependencies (failing it stops traffic without restarting). Conflating them causes restart storms. ([10-HealthChecks.md](10-HealthChecks.md), [Ch26 §10](10-HealthChecks.md).)
 
 </details>
 
@@ -281,4 +281,4 @@ The pillars compose: **metrics detect**, **traces localize** (which span/service
 
 You can now instrument a .NET service across all three pillars — structured logging (with scopes and source-gen), low-cardinality metrics, and trace spans — wire it up with OpenTelemetry (auto + custom + export), avoid the cardinality trap, set correct health checks, and run an observability-driven investigation using metrics → traces → logs → profiling.
 
-→ Back to [Chapter 12 README](README.md) · Next chapter: [Chapter 13 — Configuration](../17-HostingDIConfig/README.md)
+→ Back to [Chapter 26 README](README.md) · Next chapter: [Chapter 17 — Configuration](../17-HostingDIConfig/README.md)

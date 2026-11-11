@@ -331,7 +331,7 @@ public async Task Downloads_report()
 }
 ```
 
-**Microsoft.Testing.Platform (MTP)** is the modern, lightweight replacement for the VSTest host. The test project itself is the runner, which makes startup faster and behavior the same under `dotnet test`, IDEs and CI. Since .NET 10, `dotnet test` can run natively in MTP mode (opted in through `global.json`). .NET 11 adds run-level timeouts and failure limits to `dotnet test`. xUnit v3, MSTest (v3.x+) and NUnit (through its MTP runner) all support MTP. See [02-NUnitMSTest.md](02-NUnitMSTest.md) and [Chapter 30](../30-BuildTooling/01-DotnetCLI.md).
+**Microsoft.Testing.Platform (MTP)** is the modern, lightweight replacement for the VSTest host. The test project itself is the runner, which makes startup faster and behavior the same under `dotnet test`, IDEs and CI. Since .NET 10, `dotnet test` can run natively in MTP mode (opted in through `global.json`). .NET 11 adds run-level timeouts and failure limits to `dotnet test`. xUnit v3, MSTest (v3.x+) and NUnit (through its MTP runner) all support MTP. See [02-NUnitMSTest.md](02-NUnitMSTest.md) and [Chapter 30 §01](../30-BuildTooling/01-DotnetCLI.md).
 
 Migrating from v2: change the package references, set `OutputType` to `Exe`, change `IAsyncLifetime` to `ValueTask`, and replace `ITestOutputHelper` constructor injection with `TestContext.Current.TestOutputHelper` where you prefer (constructor injection still works).
 

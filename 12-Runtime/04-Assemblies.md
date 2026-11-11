@@ -114,7 +114,7 @@ After dropping all references and calling `Unload()`, a GC (sometimes two) recla
 
 ## Reflection-only and metadata inspection
 
-To inspect an assembly **without running its code** (e.g., a tool analyzing plugins), use `MetadataLoadContext` (from `System.Reflection.MetadataLoadContext`), which loads assemblies purely for metadata reading — no execution, no JIT, no Default-context pollution. Good for build tools and analyzers. (Reflection internals: [07-Metadata.md](05-Metadata.md).)
+To inspect an assembly **without running its code** (e.g., a tool analyzing plugins), use `MetadataLoadContext` (from `System.Reflection.MetadataLoadContext`), which loads assemblies purely for metadata reading — no execution, no JIT, no Default-context pollution. Good for build tools and analyzers. (Reflection internals: [05-Metadata.md](05-Metadata.md).)
 
 ---
 
@@ -134,7 +134,7 @@ A lingering reference (field, cache, event, thread) roots the context. Audit for
 
 ### Version conflicts in Default context
 
-Two libraries needing different versions of a dependency, both in Default, conflict (the loader picks one). ALCs isolate versions; or align versions via Central Package Management (CSharpBook Ch15).
+Two libraries needing different versions of a dependency, both in Default, conflict (the loader picks one). ALCs isolate versions; or align versions via Central Package Management (Ch30).
 
 ---
 
@@ -147,4 +147,4 @@ Two libraries needing different versions of a dependency, both in Default, confl
 - **Unload is a request** — it completes only when all references are gone; lingering refs are the usual culprit.
 - Use **`MetadataLoadContext`** to inspect assemblies without executing them.
 
-→ Next: [07-Metadata.md](05-Metadata.md)
+→ Next: [05-Metadata.md](05-Metadata.md)

@@ -6,11 +6,11 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 ## A
 
-**AOT (Ahead-of-Time compilation)** — Compiling C# directly to native machine code at publish time, eliminating the JIT. .NET 7+ supports **Native AOT**. Trade-off: faster startup, smaller deployment, but no runtime code generation (no reflection emit, no dynamic loading). See [Chapter 14 — Native AOT](16-InteropAOT/04-NativeAOT.md).
+**AOT (Ahead-of-Time compilation)** — Compiling C# directly to native machine code at publish time, eliminating the JIT. .NET 7+ supports **Native AOT**. Trade-off: faster startup, smaller deployment, but no runtime code generation (no reflection emit, no dynamic loading). See [Chapter 16 §04 — Native AOT](16-InteropAOT/04-NativeAOT.md).
 
 **Assembly** — The compiled output of a .NET project: a `.dll` or `.exe` containing IL code, metadata, and resources. The unit of versioning, deployment, and security.
 
-**async / await** — C# keywords that let an asynchronous method pause without blocking a thread and resume when its awaited operation completes. The compiler rewrites `async` methods into a state machine. See [Chapter 8 — async/await](08-Concurrency/02-AsyncAwaitFundamentals.md).
+**async / await** — C# keywords that let an asynchronous method pause without blocking a thread and resume when its awaited operation completes. The compiler rewrites `async` methods into a state machine. See [Chapter 08 §02 — async/await](08-Concurrency/02-AsyncAwaitFundamentals.md).
 
 **Attribute** — Metadata attached to a type, member, or assembly. Retrieved at runtime via reflection or at compile time by analyzers/source generators.
 
@@ -20,7 +20,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 **BCL (Base Class Library)** — The core library shipped with .NET: `System.*`, `System.Collections.*`, `System.IO.*`, etc. Available on every .NET runtime.
 
-**Boxing** — Wrapping a value type instance in a heap-allocated object when assigned to an `object` or interface variable. Costs a heap allocation. See [Chapter 3 — Boxing](03-TypeSystem/07-BoxingUnboxing.md).
+**Boxing** — Wrapping a value type instance in a heap-allocated object when assigned to an `object` or interface variable. Costs a heap allocation. See [Chapter 03 §07 — Boxing](03-TypeSystem/07-BoxingUnboxing.md).
 
 ---
 
@@ -28,7 +28,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 **CLR (Common Language Runtime)** — The .NET virtual machine: JIT compiler, garbage collector, type system, security model. .NET 10's CLR is called CoreCLR.
 
-**Closure** — A function combined with the variables it captures from its enclosing scope. In C#, closures are implemented as a compiler-generated class holding the captured variables. See [Chapter 5 — Closures](05-DelegatesEvents/04-Closures.md).
+**Closure** — A function combined with the variables it captures from its enclosing scope. In C#, closures are implemented as a compiler-generated class holding the captured variables. See [Chapter 05 §04 — Closures](05-DelegatesEvents/04-Closures.md).
 
 **Constraint (generic)** — A `where T : ...` clause limiting what types a generic parameter accepts. Constraints unlock operations on T (e.g., `where T : IComparable<T>` lets you call `CompareTo`).
 
@@ -36,7 +36,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 ## D
 
-**DATAS (Dynamically Adapting To Application Sizes)** — .NET 8+ GC mode that auto-tunes heap thresholds per workload. **Default in .NET 10**. See [Chapter 9 — GC](09-MemoryPerformance/02-GarbageCollection.md).
+**DATAS (Dynamically Adapting To Application Sizes)** — .NET 8+ GC mode that auto-tunes heap thresholds per workload. **Default in .NET 10**. See [Chapter 09 §02 — GC](09-MemoryPerformance/02-GarbageCollection.md).
 
 **Delegate** — A type representing a method reference. Like a typed function pointer with multicast support. `Action`, `Func`, `Predicate` are predefined delegate types.
 
@@ -66,7 +66,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 ## G
 
-**Garbage Collector (GC)** — The runtime component that automatically reclaims unreachable heap memory. .NET's GC is generational, tracing, mostly stop-the-world. See [Chapter 9 — GC](09-MemoryPerformance/02-GarbageCollection.md).
+**Garbage Collector (GC)** — The runtime component that automatically reclaims unreachable heap memory. .NET's GC is generational, tracing, mostly stop-the-world. See [Chapter 09 §02 — GC](09-MemoryPerformance/02-GarbageCollection.md).
 
 **Generation (GC)** — Heap partition by age: Gen0 (new), Gen1 (survived once), Gen2 (long-lived), LOH (≥85,000 bytes), POH (pinned).
 
@@ -86,7 +86,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 **IL (Intermediate Language)** — The platform-neutral bytecode produced by the C# compiler. Executed by the JIT (or compiled by AOT).
 
-**IDisposable** — Interface with a single `Dispose()` method. The contract: callers invoke `Dispose()` (often via `using`) to release resources deterministically. See [Chapter 9 — IDisposable](09-MemoryPerformance/03-IDisposable.md).
+**IDisposable** — Interface with a single `Dispose()` method. The contract: callers invoke `Dispose()` (often via `using`) to release resources deterministically. See [Chapter 09 §03 — IDisposable](09-MemoryPerformance/03-IDisposable.md).
 
 **IAsyncDisposable** — Asynchronous variant: `ValueTask DisposeAsync()`. Use with `await using` for I/O-bound cleanup.
 
@@ -114,7 +114,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 **Managed code** — Code executed under the CLR with GC, type safety, and exception handling.
 
-**Memory&lt;T&gt;** — Heap-friendly counterpart to `Span<T>`. Can be stored in fields and crossed `await` boundaries. See [Chapter 9 — Memory](09-MemoryPerformance/06-Memory.md).
+**Memory&lt;T&gt;** — Heap-friendly counterpart to `Span<T>`. Can be stored in fields and crossed `await` boundaries. See [Chapter 09 §06 — Memory](09-MemoryPerformance/06-Memory.md).
 
 ---
 
@@ -122,7 +122,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 **Native AOT** — See AOT.
 
-**NRT (Nullable Reference Types)** — C# 8+ feature where reference types are non-null by default. `string` is non-null, `string?` is nullable. Compiler flow analysis warns of nullability bugs. See [Chapter 10 — NRT](10-AdvancedLanguage/01-NullableReferenceTypes.md).
+**NRT (Nullable Reference Types)** — C# 8+ feature where reference types are non-null by default. `string` is non-null, `string?` is nullable. Compiler flow analysis warns of nullability bugs. See [Chapter 10 §01 — NRT](10-AdvancedLanguage/01-NullableReferenceTypes.md).
 
 ---
 
@@ -134,7 +134,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 ## P
 
-**Pattern matching** — Construct (`is`, `switch` expression) for testing a value's shape — type, properties, list contents. Hugely expanded since C# 7. See [Chapter 3 — Pattern Matching](03-TypeSystem/09-PatternMatching.md).
+**Pattern matching** — Construct (`is`, `switch` expression) for testing a value's shape — type, properties, list contents. Hugely expanded since C# 7. See [Chapter 03 §09 — Pattern Matching](03-TypeSystem/09-PatternMatching.md).
 
 **P/Invoke (Platform Invoke)** — Calling native (C/C++) functions from C# via `[DllImport]` or `[LibraryImport]`.
 
@@ -150,7 +150,7 @@ Every important term used in the book, defined precisely. Where a term has a ded
 
 **ref struct** — A struct that can only live on the stack. `Span<T>` is the canonical example. Cannot be a field of a class, cannot escape via async/iterators.
 
-**Reflection** — Inspecting types, methods, fields, attributes at runtime. See [Chapter 12](13-Reflection/README.md).
+**Reflection** — Inspecting types, methods, fields, attributes at runtime. See [Chapter 13](13-Reflection/README.md).
 
 ---
 

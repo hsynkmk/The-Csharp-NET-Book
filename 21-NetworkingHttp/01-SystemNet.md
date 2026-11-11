@@ -4,7 +4,7 @@
 
 `System.Net.*` spans from high-level HTTP clients down to raw sockets: `HttpClient` (HTTP/1.1, HTTP/2, HTTP/3), DNS resolution, `IPAddress`/`IPEndPoint`, `Socket`, and lower-level building blocks. This file maps the stack and the must-know correctness rules (especially `HttpClient` lifetime).
 
-> Chapter 09 (Networking & HTTP) covers `HttpClient`/`IHttpClientFactory`, gRPC, SignalR, and WebSockets in depth from the application angle. This file is the **BCL primitives** overview and the foundational gotchas.
+> Chapter 21 (Networking & HTTP) covers `HttpClient`/`IHttpClientFactory`, gRPC, SignalR, and WebSockets in depth from the application angle. This file is the **BCL primitives** overview and the foundational gotchas.
 
 ```
 Application HTTP:   HttpClient / IHttpClientFactory      [Ch09 — usage]
@@ -31,7 +31,7 @@ private static readonly HttpClient Client = new();
 await Client.GetAsync(url);
 ```
 
-`HttpClient` is **designed to be long-lived and shared** — it pools TCP connections internally. Creating one per request (the classic mistake) leaves sockets in `TIME_WAIT` and exhausts the port range under load. But a single static instance has its own issue: it doesn't pick up **DNS changes**. The robust answer is **`IHttpClientFactory`** (which manages handler lifetimes, rotating them periodically to honor DNS while pooling connections) — covered in [Ch09](README.md). The takeaway here: **never `new HttpClient()` per request.**
+`HttpClient` is **designed to be long-lived and shared** — it pools TCP connections internally. Creating one per request (the classic mistake) leaves sockets in `TIME_WAIT` and exhausts the port range under load. But a single static instance has its own issue: it doesn't pick up **DNS changes**. The robust answer is **`IHttpClientFactory`** (which manages handler lifetimes, rotating them periodically to honor DNS while pooling connections) — covered in [Ch21](README.md). The takeaway here: **never `new HttpClient()` per request.**
 
 ```csharp
 // Modern usage essentials
@@ -99,7 +99,7 @@ await socket.ConnectAsync(endpoint, ct);
 int received = await socket.ReceiveAsync(memory, SocketFlags.None, ct);
 ```
 
-Modern socket APIs are `ValueTask`-based, accept `Memory<byte>`/`Span<byte>` (low allocation), and support cancellation. For high-throughput servers, combine sockets with **`System.IO.Pipelines`** ([04-IO.md](../15-IO/01-FileSystem.md), CSharpBook Ch13 §03) — the pattern Kestrel uses. `NetworkStream` is a `Stream`, so the **`Read` may return fewer bytes** rule applies — always loop.
+Modern socket APIs are `ValueTask`-based, accept `Memory<byte>`/`Span<byte>` (low allocation), and support cancellation. For high-throughput servers, combine sockets with **`System.IO.Pipelines`** ([01-FileSystem.md](../15-IO/01-FileSystem.md), Ch15 §03) — the pattern Kestrel uses. `NetworkStream` is a `Stream`, so the **`Read` may return fewer bytes** rule applies — always loop.
 
 ---
 
@@ -114,7 +114,7 @@ await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions {
 // now read/write encrypted over `ssl`
 ```
 
-`SslStream` wraps a transport stream with TLS. `HttpClient` does this for you; you only touch `SslStream` for custom protocols. Use TLS 1.2/1.3, validate certificates (don't disable validation in production), and prefer the OS trust store. (Cert handling: [Ch10 Identity](../23-Security/README.md).)
+`SslStream` wraps a transport stream with TLS. `HttpClient` does this for you; you only touch `SslStream` for custom protocols. Use TLS 1.2/1.3, validate certificates (don't disable validation in production), and prefer the OS trust store. (Cert handling: [Ch23 Identity](../23-Security/README.md).)
 
 ---
 
@@ -140,7 +140,7 @@ Use `Uri`/`UriBuilder` rather than string concatenation for URLs — they handle
 
 ### `new HttpClient()` per request
 
-Exhausts sockets under load (`TIME_WAIT` buildup). Reuse a shared instance or use `IHttpClientFactory` ([Ch09](README.md)).
+Exhausts sockets under load (`TIME_WAIT` buildup). Reuse a shared instance or use `IHttpClientFactory` ([Ch21](README.md)).
 
 ### Static `HttpClient` and stale DNS
 
@@ -148,7 +148,7 @@ A single never-rotated `HttpClient` won't notice DNS changes. Set `PooledConnect
 
 ### Not looping on `NetworkStream.Read`
 
-A socket read may return fewer bytes than requested (or 0 at close). Loop or use `ReadExactly`/Pipelines (CSharpBook Ch13 §02).
+A socket read may return fewer bytes than requested (or 0 at close). Loop or use `ReadExactly`/Pipelines (Ch15 §02).
 
 ### IPv4-only assumptions
 
@@ -171,6 +171,6 @@ Breaks on encoding/special chars and invites injection. Use `Uri`/`UriBuilder` +
 - Use **`IPAddress`/`IPEndPoint`** IP-version-agnostically; **`Uri`/`UriBuilder`** + `EscapeDataString` for URLs.
 - Sockets are `ValueTask`/`Memory`-based; `NetworkStream` honors the **`Read` contract** (loop); pair with **Pipelines** for high-throughput servers.
 - Use TLS 1.2/1.3 and **validate certificates**.
-- Application-level HTTP, gRPC, SignalR, WebSockets: [Chapter 09](README.md).
+- Application-level HTTP, gRPC, SignalR, WebSockets: [Chapter 21](README.md).
 
-→ Next: [11-Cryptography.md](../14-BCL/04-Cryptography.md)
+→ Next: [04-Cryptography.md](../14-BCL/04-Cryptography.md)

@@ -62,7 +62,7 @@ names resolve to platform addresses, secret parameters map to a secret store.
 
 **Testing**: `DistributedApplicationTestingBuilder` starts the **whole graph with real
 dependencies** — Testcontainers-grade fidelity, one layer above `WebApplicationFactory`
-([17](28-Testing.md)).
+([28](28-Testing.md)).
 
 ### Publish modes
 
@@ -80,7 +80,7 @@ compatibility cost** — it works with reflection-heavy MVC apps and WPF/WinUI.
 
 **Native AOT** is for new, AOT-aware console and server workloads: CLIs, serverless, high-density
 microservices. It **implies trimming**, forbids `Reflection.Emit`/`Expression.Compile`/`dynamic`,
-and is unsupported for most UI frameworks ([01](14-Runtime-CLR-JIT.md)).
+and is unsupported for most UI frameworks ([14](14-Runtime-CLR-JIT.md)).
 
 **Trimming** removes statically-unreachable code. The hazard: **reflection is invisible to static
 analysis**, so reflection-reached code is trimmed and fails **at runtime, in the published build
@@ -130,11 +130,11 @@ and a `.dockerignore`.
 failing **restarts** the pod), **readiness** → `/health` (dependency-aware — failing **stops
 routing**), **startup** (grace for slow boot). Nested config keys use `__` in env vars, and .NET
 reads them through the environment provider with **no Kubernetes-specific code**
-([03](15-DI-Hosting-Config.md)).
+([15](15-DI-Hosting-Config.md)).
 
 **Rolling updates** are gated by readiness, which is what makes them zero-downtime. Scaling
 requires **stateless** apps — externalize session, cache and the Data Protection key ring
-([10](19-Security-Auth.md)).
+([19](19-Security-Auth.md)).
 
 **Helm** templates the manifests into a chart with per-environment values, and tracks installs as
 versioned **releases** — so `helm rollback` is a real, auditable undo.
@@ -149,7 +149,7 @@ come from OIDC federation; deploy identities are least-privilege.
 **Azure App Service** is the no-Kubernetes path: App Settings injected as env vars (`__` for
 nesting), **Key Vault references + managed identity** for secrets, and **deployment slots** for
 zero-downtime blue/green — deploy to staging, warm up, **swap**, and swap back to roll back
-([20](33-Azure.md)).
+([33](33-Azure.md)).
 
 ---
 
@@ -184,13 +184,13 @@ zero-downtime blue/green — deploy to staging, warm up, **swap**, and swap back
 - **Choosing AOT for a reflection-heavy or MVC app** — it won't work. ReadyToRun gives you most of
   the startup benefit with none of the restrictions.
 - **Choosing AOT for a long-running throughput server** — you give up dynamic PGO and OSR, so peak
-  throughput is usually *worse* than the JIT's ([01](14-Runtime-CLR-JIT.md)).
+  throughput is usually *worse* than the JIT's ([14](14-Runtime-CLR-JIT.md)).
 - **Alpine without testing native dependencies** — musl instead of glibc breaks some native
   libraries in ways that only show up at runtime.
 - **Kubernetes Secrets assumed to be encrypted** — they're **base64-encoded**, not encrypted. Turn
   on encryption at rest or use an external store.
 - **Auto-migrating the database on startup across replicas** — they race. A controlled deploy step
-  ([05](17-EFCore.md)).
+  ([17](17-EFCore.md)).
 - **Confusing Aspire's two integration halves** — `AddPostgres` in the AppHost provisions;
   `AddNpgsqlDbContext` in the service consumes. Mismatch the resource names and nothing connects,
   with a confusing error.
@@ -305,13 +305,13 @@ A: JIT = best steady-state, medium startup. R2R = fast startup, full JIT, no res
   re-optimization. For a service running for days, the JIT wins on steady-state throughput.
 - **`InvariantGlobalization` plus `runtime-deps` chiseled plus AOT** is the recipe for a genuinely
   tiny container — but each of those three narrows what your app can do, so decide them
-  deliberately, not as a checklist ([02](31-BCL-Essentials.md)).
+  deliberately, not as a checklist ([31](31-BCL-Essentials.md)).
 - **`terminationGracePeriodSeconds` and .NET's `ShutdownTimeout` must agree.** Both default to 30
   seconds, so a worker that drains for 30 gets SIGKILLed exactly as it finishes. Set them
   explicitly and make the work resumable anyway.
 - **Externalize everything a second replica can't share**: session state, in-memory cache, uploaded
   files, and the **Data Protection key ring** — the last one being the most commonly forgotten and
-  the most confusing to diagnose ([10](19-Security-Auth.md)).
+  the most confusing to diagnose ([19](19-Security-Auth.md)).
 - **Supply chain is part of deployment now**: SBOM generation, image signing, pinned base image
   digests, and a vulnerability gate in CI. It's increasingly a question asked at senior level.
 - **Deployment slots are not a staging environment.** They share the App Service plan's resources,

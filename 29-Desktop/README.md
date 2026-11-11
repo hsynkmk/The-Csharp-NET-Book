@@ -1,4 +1,4 @@
-# Chapter 16 — Desktop (WPF, WinUI 3, WinForms)
+# Chapter 29 — Desktop (WPF, WinUI 3, WinForms)
 
 > Windows-specific desktop UI frameworks. Three options, each with a niche. Plus how to choose.
 

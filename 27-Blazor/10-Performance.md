@@ -90,7 +90,7 @@ The render path (the markup expressions and `BuildRenderTree`) runs on every ren
 
 ## WebAssembly specifics
 
-- **Download size**: the .NET runtime + your assemblies download to the browser. Mitigate with **trimming** ([Ch01 / publishing](../34-Deployment/README.md)) to remove unused IL, **compression** (Brotli, usually automatic), and **lazy loading** assemblies (`BlazorWebAssemblyLazyLoad`) so rarely-used features download on demand.
+- **Download size**: the .NET runtime + your assemblies download to the browser. Mitigate with **trimming** ([Ch34 / publishing](../34-Deployment/README.md)) to remove unused IL, **compression** (Brotli, usually automatic), and **lazy loading** assemblies (`BlazorWebAssemblyLazyLoad`) so rarely-used features download on demand.
 - **AOT compilation**: compiling to WebAssembly **AOT** speeds up CPU-bound execution (at the cost of a larger download) — opt in for compute-heavy apps; the default (IL interpreter) is smaller but slower for hot loops.
 - **Caching**: the runtime/assemblies are cached after first load, so subsequent visits are fast — the first-load cost is one-time. **Auto** mode ([02-RenderModes.md](02-RenderModes.md)) hides the first-load latency by starting on the server.
 

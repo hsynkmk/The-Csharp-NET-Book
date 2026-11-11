@@ -8,13 +8,13 @@ After profiling enough .NET apps, the same culprits recur. This file catalogs th
 
 ## 1. Excessive allocations (GC pressure)
 
-The #1 .NET performance issue is **too many allocations** in hot paths, which drive GC ([Ch01 §04](../09-MemoryPerformance/02-GarbageCollection.md)) — visible as high allocation rate / frequent Gen2 in counters ([03-DotnetCounters.md](03-DotnetCounters.md)). Common offenders and fixes:
+The #1 .NET performance issue is **too many allocations** in hot paths, which drive GC ([Ch09 §02](../09-MemoryPerformance/02-GarbageCollection.md)) — visible as high allocation rate / frequent Gen2 in counters ([03-DotnetCounters.md](03-DotnetCounters.md)). Common offenders and fixes:
 
-- **String concatenation in loops** — `s += x` is O(n²) allocations. Use **`StringBuilder`** or `string.Join` ([Ch02 §01](../01-Fundamentals/03-StringsAndChars.md)).
-- **LINQ in hot loops** — each `Where`/`Select` allocates iterators/closures; in a tight hot path, a plain loop avoids them ([CSharpBook Ch06](../06-LINQ/README.md)).
-- **Boxing** value types (e.g., into `object`/non-generic APIs) — allocates; use generics ([CSharpBook Ch03 §07](../03-TypeSystem/README.md)).
+- **String concatenation in loops** — `s += x` is O(n²) allocations. Use **`StringBuilder`** or `string.Join` ([Ch01 §03](../01-Fundamentals/03-StringsAndChars.md)).
+- **LINQ in hot loops** — each `Where`/`Select` allocates iterators/closures; in a tight hot path, a plain loop avoids them ([Ch06](../06-LINQ/README.md)).
+- **Boxing** value types (e.g., into `object`/non-generic APIs) — allocates; use generics ([Ch03](../03-TypeSystem/README.md)).
 - **Unnecessary intermediate collections** — `.ToList()` then iterate; stream instead.
-- **Large/repeated buffers** — reuse via **`ArrayPool<T>`**, and use **`Span<T>`/`Memory<T>`** to slice without copying ([CSharpBook Ch09 §05](../09-MemoryPerformance/README.md)).
+- **Large/repeated buffers** — reuse via **`ArrayPool<T>`**, and use **`Span<T>`/`Memory<T>`** to slice without copying ([Ch09](../09-MemoryPerformance/README.md)).
 
 The fix theme: **allocate less** on hot paths — `Span`, pooling, `StringBuilder`, avoiding LINQ/boxing where it's hot. Allocation profiling ([04-DotnetTrace.md](04-DotnetTrace.md)) finds the worst offenders.
 
@@ -24,9 +24,9 @@ The fix theme: **allocate less** on hot paths — `Span`, pooling, `StringBuilde
 
 Data access is the most common *whole-app* bottleneck (and often dwarfs CPU micro-optimizations):
 
-- **N+1 queries** — iterating entities and lazily loading a relation per item → 1 + N queries instead of 1. Fix with **eager loading** (`Include`) or a projection ([Ch05 §02](../19-EFCore/02-Querying.md)). The **VS Database profiler** ([07-VisualStudioProfiler.md](07-VisualStudioProfiler.md)) exposes this instantly (a flood of identical small queries).
-- **Over-fetching** — `SELECT *`/loading whole entities when you need two columns. **Project** to a DTO (`Select`) so the DB returns only what's needed ([Ch05 §09](../19-EFCore/09-Performance.md)).
-- **Missing `AsNoTracking`** — read-only queries pay change-tracking overhead; add `AsNoTracking()` for reads ([Ch05 §03](../19-EFCore/03-ChangeTracking.md)).
+- **N+1 queries** — iterating entities and lazily loading a relation per item → 1 + N queries instead of 1. Fix with **eager loading** (`Include`) or a projection ([Ch19 §02](../19-EFCore/02-Querying.md)). The **VS Database profiler** ([07-VisualStudioProfiler.md](07-VisualStudioProfiler.md)) exposes this instantly (a flood of identical small queries).
+- **Over-fetching** — `SELECT *`/loading whole entities when you need two columns. **Project** to a DTO (`Select`) so the DB returns only what's needed ([Ch19 §09](../19-EFCore/09-Performance.md)).
+- **Missing `AsNoTracking`** — read-only queries pay change-tracking overhead; add `AsNoTracking()` for reads ([Ch19 §03](../19-EFCore/03-ChangeTracking.md)).
 - **Missing indexes** — a slow query is often a missing index, not slow code. Check the query plan.
 - **Chatty round-trips** — many small queries; batch or restructure.
 
@@ -36,10 +36,10 @@ Database wins usually beat CPU micro-tuning by orders of magnitude — profile t
 
 ## 3. Async misuse
 
-- **Sync-over-async** — `.Result` / `.Wait()` / `.GetAwaiter().GetResult()` blocks a thread waiting on async work, causing **thread-pool starvation** under load (growing thread count + queue in counters — [03-DotnetCounters.md](03-DotnetCounters.md); blocked threads in a dump — [05-DotnetDump.md](05-DotnetDump.md)). Fix: **async all the way** — `await` instead of blocking ([CSharpBook Ch08](../08-Concurrency/README.md)).
-- **Not using async for I/O** — synchronous I/O ties up threads. Use the async APIs ([Ch02 §04](../15-IO/01-FileSystem.md)).
+- **Sync-over-async** — `.Result` / `.Wait()` / `.GetAwaiter().GetResult()` blocks a thread waiting on async work, causing **thread-pool starvation** under load (growing thread count + queue in counters — [03-DotnetCounters.md](03-DotnetCounters.md); blocked threads in a dump — [05-DotnetDump.md](05-DotnetDump.md)). Fix: **async all the way** — `await` instead of blocking ([Ch08](../08-Concurrency/README.md)).
+- **Not using async for I/O** — synchronous I/O ties up threads. Use the async APIs ([Ch15 §01](../15-IO/01-FileSystem.md)).
 - **Async over trivial sync work** — wrapping CPU-trivial work in `Task.Run` adds overhead without benefit.
-- **Missing `CancellationToken` flow** — work continues after the caller gave up, wasting resources ([Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)).
+- **Missing `CancellationToken` flow** — work continues after the caller gave up, wasting resources ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)).
 
 Thread-pool starvation from sync-over-async is one of the most common "the app is mysteriously slow/unresponsive under load" causes.
 
@@ -47,10 +47,10 @@ Thread-pool starvation from sync-over-async is one of the most common "the app i
 
 ## 4. Caching what you recompute / refetch
 
-Repeatedly computing or fetching the same thing is wasted work. Add a cache at the right layer ([Ch06](../20-DataAndCaching/README.md)):
+Repeatedly computing or fetching the same thing is wasted work. Add a cache at the right layer ([Ch20](../20-DataAndCaching/README.md)):
 
-- **In-memory cache** (`IMemoryCache`) for hot, per-instance data; **distributed/HybridCache** for shared/scaled data (with stampede protection — [Ch06 §05](../20-DataAndCaching/05-HybridCache.md)).
-- **Output caching** for whole responses ([Ch04 §15](../20-DataAndCaching/06-OutputCaching.md)).
+- **In-memory cache** (`IMemoryCache`) for hot, per-instance data; **distributed/HybridCache** for shared/scaled data (with stampede protection — [Ch20 §05](../20-DataAndCaching/05-HybridCache.md)).
+- **Output caching** for whole responses ([Ch20 §06](../20-DataAndCaching/06-OutputCaching.md)).
 - **Memoize** expensive pure computations.
 
 But cache deliberately — wrong invalidation causes stale-data bugs. Cache the things profiling shows are recomputed/refetched hot.
@@ -59,10 +59,10 @@ But cache deliberately — wrong invalidation causes stale-data bugs. Cache the 
 
 ## 5. Doing avoidable work
 
-- **Reflection in hot paths** — cache `MethodInfo`/`PropertyInfo` or use source generators ([Ch01 / CSharpBook Ch12](../13-Reflection/README.md)); reflection per call is slow.
-- **Logging too much / expensive log args** — string-interpolating log messages that are filtered out, or logging in tight loops. Use structured logging with level checks ([Ch12 §02](../26-Observability/02-ILogger.md)).
-- **Serializing more than needed** / reflection-based serialization in hot paths — use System.Text.Json **source generation** ([Ch02 §05](../15-IO/05-SystemTextJson.md)).
-- **Exceptions for control flow** — throwing/catching is expensive (high exception count in counters — [03-DotnetCounters.md](03-DotnetCounters.md)); use `Try...` patterns / result types for expected cases ([CSharpBook Ch17](../36-BestPractices/README.md)).
+- **Reflection in hot paths** — cache `MethodInfo`/`PropertyInfo` or use source generators ([Ch13 / Ch13](../13-Reflection/README.md)); reflection per call is slow.
+- **Logging too much / expensive log args** — string-interpolating log messages that are filtered out, or logging in tight loops. Use structured logging with level checks ([Ch26 §02](../26-Observability/02-ILogger.md)).
+- **Serializing more than needed** / reflection-based serialization in hot paths — use System.Text.Json **source generation** ([Ch15 §05](../15-IO/05-SystemTextJson.md)).
+- **Exceptions for control flow** — throwing/catching is expensive (high exception count in counters — [03-DotnetCounters.md](03-DotnetCounters.md)); use `Try...` patterns / result types for expected cases ([Ch36](../36-BestPractices/README.md)).
 - **Regex compiled per call** — use a source-generated/compiled, cached `Regex`.
 
 ---
@@ -97,7 +97,7 @@ Async helps **I/O** (frees threads); wrapping trivial CPU work in `Task.Run` add
 
 ### Over-caching
 
-Caching everything causes stale-data bugs and memory growth. Cache what's *proven* hot, with correct invalidation/expiry ([Ch06](../20-DataAndCaching/README.md)).
+Caching everything causes stale-data bugs and memory growth. Cache what's *proven* hot, with correct invalidation/expiry ([Ch20](../20-DataAndCaching/README.md)).
 
 ### Re-measuring skipped
 
@@ -107,7 +107,7 @@ After applying a fix, **re-measure** to confirm it helped (and didn't regress). 
 
 ## Summary
 
-- The recurring .NET bottlenecks cluster into five themes: **excessive allocations** (GC pressure — fix with `Span`/`ArrayPool`/`StringBuilder`, avoid LINQ/boxing on hot paths), **database** (N+1/over-fetch — `Include`/project/`AsNoTracking`/index — often the biggest win), **async misuse** (**sync-over-async** → thread-pool starvation — go async all the way), **missing caching** (cache recomputed/refetched results — [Ch06](../20-DataAndCaching/README.md)), and **avoidable work** (reflection, over-logging, exceptions-as-flow, reflection serialization).
+- The recurring .NET bottlenecks cluster into five themes: **excessive allocations** (GC pressure — fix with `Span`/`ArrayPool`/`StringBuilder`, avoid LINQ/boxing on hot paths), **database** (N+1/over-fetch — `Include`/project/`AsNoTracking`/index — often the biggest win), **async misuse** (**sync-over-async** → thread-pool starvation — go async all the way), **missing caching** (cache recomputed/refetched results — [Ch20](../20-DataAndCaching/README.md)), and **avoidable work** (reflection, over-logging, exceptions-as-flow, reflection serialization).
 - These are **likely** suspects to recognize once profiling points at a hot spot — **not** an excuse to skip measuring ([01-Mindset.md](01-Mindset.md)).
 - For **data apps**, check the **database** dimension first (N+1 via the VS Database profiler — [07](07-VisualStudioProfiler.md)) — it usually dwarfs CPU/allocation micro-tuning.
 - Apply the fix matching the proven bottleneck, then **re-measure** to confirm the win.

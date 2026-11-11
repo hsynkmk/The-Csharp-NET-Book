@@ -65,7 +65,7 @@ The layout pass runs on every resize/orientation change and during scrolling:
 
 ## Build and deployment optimizations
 
-For release builds ([Ch19 Deployment](../34-Deployment/README.md)):
+For release builds ([Ch34 Deployment](../34-Deployment/README.md)):
 
 | Option | Effect |
 |---|---|
@@ -74,13 +74,13 @@ For release builds ([Ch19 Deployment](../34-Deployment/README.md)):
 | **ReadyToRun (R2R)** (Windows) | precompiled native code alongside IL — faster startup |
 | **Release config** | enables optimizations, disables debug overhead — **always profile/ship Release** |
 
-On **Android**, AOT (and startup tracing / profiled AOT) markedly improves cold start; on **iOS**, AOT is mandatory (no JIT allowed by the platform). **Trimming** shrinks size but can remove members accessed via reflection — test trimmed release builds, and use trim annotations/`DynamicDependency` where reflection is needed ([Ch01](../12-Runtime/README.md)).
+On **Android**, AOT (and startup tracing / profiled AOT) markedly improves cold start; on **iOS**, AOT is mandatory (no JIT allowed by the platform). **Trimming** shrinks size but can remove members accessed via reflection — test trimmed release builds, and use trim annotations/`DynamicDependency` where reflection is needed ([Ch12](../12-Runtime/README.md)).
 
 ---
 
 ## Measure, don't guess
 
-Profile real devices (not just the fast dev machine/emulator): use platform profilers, `dotnet-trace`/`dotnet-counters` where applicable ([Ch21 Performance & Tooling](../32-Performance/README.md)), and the Blazor/MAUI diagnostics. Measure cold start, scroll frame rate, and memory under realistic data — optimize the proven hot spots, not assumptions.
+Profile real devices (not just the fast dev machine/emulator): use platform profilers, `dotnet-trace`/`dotnet-counters` where applicable ([Ch32 Performance & Tooling](../32-Performance/README.md)), and the Blazor/MAUI diagnostics. Measure cold start, scroll frame rate, and memory under realistic data — optimize the proven hot spots, not assumptions.
 
 ---
 
@@ -115,6 +115,6 @@ Debug builds and un-optimized release builds are far slower/larger. Ship Release
 - **Lists**: use **`CollectionView`** (virtualizing, never inside a ScrollView/stack) with **lightweight templates**, **compiled bindings** (`x:DataType`), and **incremental loading**.
 - **Images**: **downsample to display size** and **cache** — the top fix for mobile memory/OOM crashes.
 - **Layout**: prefer **Grid**, avoid deep nesting; **build**: ship **Release** with **AOT** (mandatory on iOS) and **trimming** (test for reflection breakage), R2R on Windows.
-- **Measure on real devices** ([Ch21](../32-Performance/README.md)) — optimize proven hot spots, not guesses.
+- **Measure on real devices** ([Ch32](../32-Performance/README.md)) — optimize proven hot spots, not guesses.
 
 → Next: [Questions.md](Questions.md)

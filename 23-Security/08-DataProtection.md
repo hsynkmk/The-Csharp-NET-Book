@@ -2,7 +2,7 @@
 
 ## Encrypting app-managed secrets safely
 
-The **Data Protection** API (`IDataProtector`) is ASP.NET Core's built-in system for **encrypting and signing** short pieces of data the app needs to protect — auth cookies, antiforgery tokens, password-reset/email-confirmation tokens, TempData, and any small app secret. It manages encryption keys (a **key ring**) with automatic rotation, so you get authenticated encryption without touching raw crypto ([Ch02 §11](../14-BCL/04-Cryptography.md)).
+The **Data Protection** API (`IDataProtector`) is ASP.NET Core's built-in system for **encrypting and signing** short pieces of data the app needs to protect — auth cookies, antiforgery tokens, password-reset/email-confirmation tokens, TempData, and any small app secret. It manages encryption keys (a **key ring**) with automatic rotation, so you get authenticated encryption without touching raw crypto ([Ch14 §04](../14-BCL/04-Cryptography.md)).
 
 ```csharp
 public class TokenService(IDataProtectionProvider provider) {
@@ -110,7 +110,7 @@ If the key that protected data is gone (key ring reset, not persisted), `Unprote
 
 ### Using Data Protection for long-term/large data
 
-It's designed for **short-lived, small** payloads (tokens, cookies), not long-term storage of large data. For that, use proper encryption + key management ([Ch02 §11](../14-BCL/04-Cryptography.md)).
+It's designed for **short-lived, small** payloads (tokens, cookies), not long-term storage of large data. For that, use proper encryption + key management ([Ch14 §04](../14-BCL/04-Cryptography.md)).
 
 ---
 

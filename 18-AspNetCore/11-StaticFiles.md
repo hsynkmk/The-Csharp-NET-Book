@@ -87,7 +87,7 @@ app.MapControllers();              // or MapGet API routes
 app.MapFallbackToFile("index.html");   // any unmatched path → index.html (client routing)
 ```
 
-`MapFallbackToFile` serves the SPA shell for unmatched routes — so `/products/42` (a client route, not a server file/endpoint) returns the app, which then renders the right view. Place it **last** so it doesn't shadow real endpoints/files. (Blazor: [Ch14](../27-Blazor/README.md).)
+`MapFallbackToFile` serves the SPA shell for unmatched routes — so `/products/42` (a client route, not a server file/endpoint) returns the app, which then renders the right view. Place it **last** so it doesn't shadow real endpoints/files. (Blazor: [Ch27](../27-Blazor/README.md).)
 
 ---
 

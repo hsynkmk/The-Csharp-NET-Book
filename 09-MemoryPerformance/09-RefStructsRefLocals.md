@@ -115,7 +115,7 @@ Increment(ref x);
 Console.WriteLine(x);   // 6
 ```
 
-Already familiar from [Chapter 01](../01-Fundamentals/06-Methods.md). The parameter is an alias for the caller's variable.
+Already familiar from [Chapter 01 §06](../01-Fundamentals/06-Methods.md). The parameter is an alias for the caller's variable.
 
 `ref readonly` parameter (C# 12+):
 

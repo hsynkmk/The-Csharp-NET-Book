@@ -1,4 +1,4 @@
-# Chapter 07 — Messaging — Q & A
+# Chapter 24 — Messaging — Q & A
 
 ---
 

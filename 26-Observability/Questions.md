@@ -1,4 +1,4 @@
-# Chapter 12 — Observability — Q & A
+# Chapter 26 — Observability — Q & A
 
 ---
 

@@ -1,6 +1,6 @@
 # 18 — Best Practices & Idioms
 
-> Maps to C# [17-BestPractices](../36-BestPractices/README.md). The conventions, naming, and idioms that make Java code look *native* — plus the canonical reference, *Effective Java*.
+> Maps to C# [36-BestPractices](../36-BestPractices/README.md). The conventions, naming, and idioms that make Java code look *native* — plus the canonical reference, *Effective Java*.
 
 ---
 

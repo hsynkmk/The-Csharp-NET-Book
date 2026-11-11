@@ -1,8 +1,8 @@
-# Chapter 18 — .NET Aspire
+# Chapter 33 — .NET Aspire
 
 > The cloud-native stack for .NET: an opinionated orchestration model for building, running, and observing multi-service applications. The AppHost wires your services and their backing resources (databases, caches, queues) into one runnable, observable system — locally and in the cloud.
 
-**Prerequisites**: Chapter 03 (Hosting & DI), Chapter 09 (Networking & HTTP), Chapter 12 (Observability). Familiarity with containers helps.
+**Prerequisites**: Chapter 17 (Hosting & DI), Chapter 21 (Networking & HTTP), Chapter 26 (Observability). Familiarity with containers helps.
 
 **Time to read**: ~6-8 hours.
 
@@ -26,7 +26,7 @@ Modern .NET apps are rarely a single process — they're an API, a worker, a dat
 | [06-Dashboard.md](06-Dashboard.md) | The developer dashboard: live logs, distributed traces, metrics, resource state, and environment variables — observability out of the box. |
 | [07-ConfigAndSecrets.md](07-ConfigAndSecrets.md) | Configuration flow from AppHost to services, parameters, connection strings, secrets, and per-environment values. |
 | [08-Deployment.md](08-Deployment.md) | From local run to production: the deployment manifest, `azd` (Azure Developer CLI), Aspire-to-Kubernetes, and how the app model maps to real infrastructure. |
-| [09-TestingAspire.md](09-TestingAspire.md) | `Aspire.Hosting.Testing` — spinning up the whole app graph in integration tests; relationship to `WebApplicationFactory` (Chapter 17). |
+| [09-TestingAspire.md](09-TestingAspire.md) | `Aspire.Hosting.Testing` — spinning up the whole app graph in integration tests; relationship to `WebApplicationFactory` (Chapter 31). |
 | [Questions.md](Questions.md) | ~25 drilling questions. |
 | [Coding.md](Coding.md) | Build an AppHost wiring an API + worker + Postgres + Redis; add an integration; read traces in the dashboard; write an Aspire integration test. |
 
@@ -46,6 +46,6 @@ After this chapter you should be able to:
 
 ## How this relates to the rest of the book
 
-Aspire is the **composition layer** over things covered elsewhere: it wires up Hosting & DI ([Ch03](../17-HostingDIConfig/README.md)), Observability ([Ch12](../26-Observability/README.md)), Resilience ([Ch11](../22-Resilience/README.md)), Configuration ([Ch13](../17-HostingDIConfig/README.md)), and Data/Caching ([Ch06](../20-DataAndCaching/README.md)) — and feeds Deployment ([Ch19](../34-Deployment/README.md)). Read those first for depth; this chapter shows how Aspire makes them work together with minimal ceremony.
+Aspire is the **composition layer** over things covered elsewhere: it wires up Hosting & DI ([Ch17](../17-HostingDIConfig/README.md)), Observability ([Ch26](../26-Observability/README.md)), Resilience ([Ch22](../22-Resilience/README.md)), Configuration ([Ch17](../17-HostingDIConfig/README.md)), and Data/Caching ([Ch20](../20-DataAndCaching/README.md)) — and feeds Deployment ([Ch34](../34-Deployment/README.md)). Read those first for depth; this chapter shows how Aspire makes them work together with minimal ceremony.
 
 → Begin: [01-WhatIsAspire.md](01-WhatIsAspire.md)

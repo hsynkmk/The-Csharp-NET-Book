@@ -56,7 +56,7 @@ public class OrderRepo(NpgsqlDataSource db) {     // injected, instrumented clie
 }
 ```
 
-The argument (`"ordersdb"`, `"cache"`) is the **resource name** — it must match the AppHost ([04-ServiceDiscovery.md](04-ServiceDiscovery.md)). The single call gives you a client that's already: connected (via the injected string), **traced and metered** (OpenTelemetry — [Ch12](../26-Observability/README.md)), **health-checked** (the dependency's health shows on `/health`), and often **resilient**. That's the value: consistent, instrumented client wiring without boilerplate.
+The argument (`"ordersdb"`, `"cache"`) is the **resource name** — it must match the AppHost ([04-ServiceDiscovery.md](04-ServiceDiscovery.md)). The single call gives you a client that's already: connected (via the injected string), **traced and metered** (OpenTelemetry — [Ch26](../26-Observability/README.md)), **health-checked** (the dependency's health shows on `/health`), and often **resilient**. That's the value: consistent, instrumented client wiring without boilerplate.
 
 ---
 
@@ -68,8 +68,8 @@ A client integration typically bundles:
 |---|---|
 | **Client registration** | the right client type in DI (`NpgsqlDataSource`, `IConnectionMultiplexer`, …) |
 | **Connection** | reads the injected connection string by name |
-| **Telemetry** | traces + metrics for the client's operations ([Ch12](../26-Observability/README.md)) |
-| **Health checks** | a check for the dependency, surfaced on `/health` ([Ch04 §16](../26-Observability/10-HealthChecks.md)) |
+| **Telemetry** | traces + metrics for the client's operations ([Ch26](../26-Observability/README.md)) |
+| **Health checks** | a check for the dependency, surfaced on `/health` ([Ch26 §10](../26-Observability/10-HealthChecks.md)) |
 | **Resilience / config** | sensible defaults, configurable via options |
 
 So a database query shows up as a span in your distributed trace, a Redis outage flips the readiness probe, and metrics flow to the dashboard — all from `AddNpgsqlDataSource("ordersdb")`.
@@ -78,7 +78,7 @@ So a database query shows up as a span in your distributed trace, a Redis outage
 
 ## Configuring integrations
 
-Client integrations expose options (often bound from configuration — [Ch13](../17-HostingDIConfig/README.md)) for tuning:
+Client integrations expose options (often bound from configuration — [Ch17](../17-HostingDIConfig/README.md)) for tuning:
 
 ```csharp
 builder.AddNpgsqlDataSource("ordersdb", settings => {
@@ -94,7 +94,7 @@ You can disable any of the bundled concerns (e.g., turn off a health check) or a
 
 ## EF Core integration
 
-For EF Core ([Ch05](../19-EFCore/README.md)), the integration registers the `DbContext` wired to the injected connection string, with health/telemetry:
+For EF Core ([Ch19](../19-EFCore/README.md)), the integration registers the `DbContext` wired to the injected connection string, with health/telemetry:
 
 ```csharp
 builder.AddNpgsqlDbContext<AppDbContext>("ordersdb");   // DbContext + connection + health + tracing

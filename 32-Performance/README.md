@@ -1,8 +1,8 @@
-# Chapter 21 — Performance & Tooling
+# Chapter 32 — Performance & Tooling
 
 > Measuring, finding, and fixing performance problems. BenchmarkDotNet for the small, dotnet-counters / dotnet-trace / dotnet-dump for the live.
 
-**Prerequisites**: CSharpBook Chapter 09 (Memory & Performance).
+**Prerequisites**: Chapter 09 (Memory & Performance).
 
 **Time to read**: ~6-8 hours.
 

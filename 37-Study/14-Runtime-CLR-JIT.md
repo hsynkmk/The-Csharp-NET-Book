@@ -343,7 +343,7 @@ A: Framework is Windows-only/legacy/maintenance; modern .NET is cross-platform, 
   "it allocates" is increasingly a claim to verify rather than assume.
 - **`ArrayPool<T>` / `MemoryPool<T>` / `RecyclableMemoryStream`** are the standard answers to LOH
   churn; `Span<T>` and `stackalloc` avoid the heap entirely for short-lived buffers
-  ([02](31-BCL-Essentials.md)).
+  ([31](31-BCL-Essentials.md)).
 - **Struct tearing**: a multi-field struct written without synchronization can be observed
   half-updated, because only naturally-aligned word-sized writes are atomic. Worth knowing before
   you "avoid locks" with a struct.

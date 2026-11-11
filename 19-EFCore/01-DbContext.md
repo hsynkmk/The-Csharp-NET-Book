@@ -2,7 +2,7 @@
 
 ## The unit of work and gateway to the database
 
-`DbContext` is the heart of EF Core: it represents a **session** with the database, exposes your tables as `DbSet<T>` properties, tracks changes to entities, and translates LINQ queries to SQL. It's simultaneously a **unit of work** (batches changes and saves them together) and a set of **repositories** (`DbSet<T>` per entity) — which is why wrapping it in *another* repository/UoW layer is often redundant ([Ch22](../36-BestPractices/README.md)).
+`DbContext` is the heart of EF Core: it represents a **session** with the database, exposes your tables as `DbSet<T>` properties, tracks changes to entities, and translates LINQ queries to SQL. It's simultaneously a **unit of work** (batches changes and saves them together) and a set of **repositories** (`DbSet<T>` per entity) — which is why wrapping it in *another* repository/UoW layer is often redundant ([Ch36](../36-BestPractices/README.md)).
 
 ```csharp
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options) {
@@ -47,7 +47,7 @@ await db.SaveChangesAsync();                                              // exe
 
 ## `DbContext` is scoped — and not thread-safe
 
-The single most important operational fact: **`DbContext` is not thread-safe** and is designed to be **short-lived** (one per unit of work / web request). EF Core registers it as **Scoped** ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)):
+The single most important operational fact: **`DbContext` is not thread-safe** and is designed to be **short-lived** (one per unit of work / web request). EF Core registers it as **Scoped** ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)):
 
 ```csharp
 // In ASP.NET Core, one DbContext per request (scoped). Don't share across requests/threads.
@@ -55,7 +55,7 @@ The single most important operational fact: **`DbContext` is not thread-safe** a
 
 Consequences:
 - **Never use one `DbContext` from multiple threads concurrently** — you'll get "A second operation was started on this context" exceptions or corruption. For parallel work, use a `DbContext` per task via `IDbContextFactory<T>` ([10-DbContextFactory.md](10-DbContextFactory.md)).
-- **Never inject a scoped `DbContext` into a singleton** (captive dependency — [Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)). In a singleton/background service, create a scope per work item and resolve the `DbContext` from it.
+- **Never inject a scoped `DbContext` into a singleton** (captive dependency — [Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)). In a singleton/background service, create a scope per work item and resolve the `DbContext` from it.
 - A `DbContext` accumulates tracked entities; a long-lived one grows memory and slows down. Keep it to one logical operation.
 
 ```csharp
@@ -101,7 +101,7 @@ builder.Services.AddDbContextPool<AppDbContext>(o =>
 
 ## Connection management
 
-You generally **don't** manage connections — EF Core opens a connection when needed (for a query or `SaveChanges`) and closes it immediately after, returning it to ADO.NET's connection pool. So the `DbContext` doesn't hold a connection open for its whole lifetime; connections are pooled at the ADO.NET level ([Ch06 §02](../20-DataAndCaching/README.md)). You only manage connections explicitly for advanced scenarios (sharing a connection across contexts, explicit transactions — [08-Transactions.md](08-Transactions.md)).
+You generally **don't** manage connections — EF Core opens a connection when needed (for a query or `SaveChanges`) and closes it immediately after, returning it to ADO.NET's connection pool. So the `DbContext` doesn't hold a connection open for its whole lifetime; connections are pooled at the ADO.NET level ([Ch20](../20-DataAndCaching/README.md)). You only manage connections explicitly for advanced scenarios (sharing a connection across contexts, explicit transactions — [08-Transactions.md](08-Transactions.md)).
 
 ```csharp
 // EF Core opens/closes the connection per operation; the connection STRING is what you configure:
@@ -131,7 +131,7 @@ Not thread-safe → "second operation started on this context" / corruption. One
 
 ### Injecting scoped `DbContext` into a singleton
 
-Captive dependency — the context lives forever and is shared across requests. Create a scope per operation in singletons/background services ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)).
+Captive dependency — the context lives forever and is shared across requests. Create a scope per operation in singletons/background services ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)).
 
 ### Long-lived contexts
 
@@ -150,7 +150,7 @@ Disposing a DI-managed scoped context yourself can cause "context disposed" erro
 ## Summary
 
 - **`DbContext`** is a **unit of work + repositories** (`DbSet<T>`) and the gateway to the DB — it queries (LINQ→SQL), tracks changes, and commits them atomically on **`SaveChanges`**.
-- It is **not thread-safe** and is **scoped/short-lived** (one per request/operation) — never share across threads or inject into singletons (use `IDbContextFactory` for parallelism/singletons — [10](10-DbContextFactory.md), [Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)).
+- It is **not thread-safe** and is **scoped/short-lived** (one per request/operation) — never share across threads or inject into singletons (use `IDbContextFactory` for parallelism/singletons — [10](10-DbContextFactory.md), [Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)).
 - Register with `AddDbContext` (or **`AddDbContextPool`** for high-throughput hot paths); EF opens/closes pooled connections per operation — you configure the connection string, not connections.
 - The DI **scope disposes** the context (don't dispose injected ones); dispose contexts you create yourself.
 - It's already a UoW + repository — wrapping it in another repository layer is usually redundant.

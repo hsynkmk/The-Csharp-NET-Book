@@ -1,4 +1,4 @@
-# Chapter 14 — Blazor — Q & A
+# Chapter 27 — Blazor — Q & A
 
 ---
 
@@ -124,7 +124,7 @@ As a cascading **`Task<AuthenticationState>`** (wrapping a `ClaimsPrincipal`) fr
 
 ### Q21. Is `AuthorizeView` a security boundary?
 
-No — it only shows/hides UI. A user can still call the underlying API. Real authorization must be enforced **server-side** where the operation runs ([Ch10](../23-Security/README.md)); component gating is UX.
+No — it only shows/hides UI. A user can still call the underlying API. Real authorization must be enforced **server-side** where the operation runs ([Ch23](../23-Security/README.md)); component gating is UX.
 
 ---
 

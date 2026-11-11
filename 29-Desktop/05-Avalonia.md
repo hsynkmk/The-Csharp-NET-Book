@@ -2,7 +2,7 @@
 
 ## Cross-platform XAML
 
-**Avalonia** is a mature, open-source UI framework that brings the **XAML + data binding + MVVM** model to **multiple platforms** — Windows, macOS, Linux, and (increasingly) mobile and WebAssembly — from a single codebase. It's not a Microsoft product, but it's conceptually close to WPF/WinUI ([02-WPF.md](02-WPF.md), [03-WinUI3.md](03-WinUI3.md)), so the concepts and much of the architecture transfer directly. For developers who want a *desktop* app that runs beyond Windows and prefer the WPF-style XAML/MVVM approach (rather than MAUI's native-control model — [Ch15](../28-MAUI/README.md)), Avalonia is the leading choice.
+**Avalonia** is a mature, open-source UI framework that brings the **XAML + data binding + MVVM** model to **multiple platforms** — Windows, macOS, Linux, and (increasingly) mobile and WebAssembly — from a single codebase. It's not a Microsoft product, but it's conceptually close to WPF/WinUI ([02-WPF.md](02-WPF.md), [03-WinUI3.md](03-WinUI3.md)), so the concepts and much of the architecture transfer directly. For developers who want a *desktop* app that runs beyond Windows and prefer the WPF-style XAML/MVVM approach (rather than MAUI's native-control model — [Ch28](../28-MAUI/README.md)), Avalonia is the leading choice.
 
 ```xml
 <Window xmlns="https://github.com/avaloniaui"
@@ -26,7 +26,7 @@
 | Rendering | native/DirectX | **own renderer (Skia)** — consistent across OSes | native widgets per platform |
 | Vendor | Microsoft | **open source / community** | Microsoft |
 
-Avalonia **draws its own controls** (via Skia) rather than wrapping each OS's native widgets — so the app looks **identical across platforms** (like Flutter's approach), which is a feature (consistency) or a trade-off (not pixel-native per OS) depending on your goal. This contrasts with MAUI, which maps to **native** controls per platform ([Ch15 §01](../28-MAUI/01-Overview.md)). For a consistent, themeable desktop UI across Win/macOS/Linux, Avalonia's self-rendered approach is ideal.
+Avalonia **draws its own controls** (via Skia) rather than wrapping each OS's native widgets — so the app looks **identical across platforms** (like Flutter's approach), which is a feature (consistency) or a trade-off (not pixel-native per OS) depending on your goal. This contrasts with MAUI, which maps to **native** controls per platform ([Ch28 §01](../28-MAUI/01-Overview.md)). For a consistent, themeable desktop UI across Win/macOS/Linux, Avalonia's self-rendered approach is ideal.
 
 ---
 
@@ -45,7 +45,7 @@ The upshot: if you know WPF/WinUI MVVM, you're ~90% of the way to Avalonia; the 
 
 ## MVVM and the shared foundation
 
-Avalonia uses the same MVVM stack as the rest of this part — **CommunityToolkit.Mvvm** (`[ObservableProperty]`, `[RelayCommand]`, `ObservableObject`) for boilerplate-free view-models, `ObservableCollection<T>` for lists, commands bound to controls, and **Generic Host / DI** ([Ch03](../17-HostingDIConfig/README.md), [Ch15 §06–07](../28-MAUI/06-MVVM.md)) for services. Because the pattern is identical, **view-models and application logic are portable** between Avalonia and WPF/WinUI — you can target Avalonia for cross-platform reach while reusing the same logic layer ([01-Comparison.md](01-Comparison.md)).
+Avalonia uses the same MVVM stack as the rest of this part — **CommunityToolkit.Mvvm** (`[ObservableProperty]`, `[RelayCommand]`, `ObservableObject`) for boilerplate-free view-models, `ObservableCollection<T>` for lists, commands bound to controls, and **Generic Host / DI** ([Ch17](../17-HostingDIConfig/README.md), [Ch28 §06–07](../28-MAUI/06-MVVM.md)) for services. Because the pattern is identical, **view-models and application logic are portable** between Avalonia and WPF/WinUI — you can target Avalonia for cross-platform reach while reusing the same logic layer ([01-Comparison.md](01-Comparison.md)).
 
 ---
 

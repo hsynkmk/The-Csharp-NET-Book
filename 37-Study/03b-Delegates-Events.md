@@ -124,4 +124,4 @@ A: It forbids capturing, so the compiler errors if you accidentally close over s
 - **Expression trees can be compiled at runtime** (`.Compile()`) into a delegate — the basis of fast reflection replacement (build once, cache, then call at near-direct speed). Note `.Compile()` uses reflection emit, so it is **not Native AOT compatible**; source generators are the AOT path ([26-Reflection-Metaprogramming.md](26-Reflection-Metaprogramming.md)).
 - **`Delegate.CreateDelegate`** turns a cached `MethodInfo` into a strongly-typed delegate — orders of magnitude faster than repeated `MethodInfo.Invoke`.
 
-→ Deeper: [`../05-DelegatesEvents/`](../05-DelegatesEvents/README.md) · Related: [03a-Generics.md](03a-Generics.md), [04-LINQ.md](04-LINQ.md)
+→ Deeper: [`05-DelegatesEvents`](../05-DelegatesEvents/README.md) · Related: [03a-Generics.md](03a-Generics.md), [04-LINQ.md](04-LINQ.md)

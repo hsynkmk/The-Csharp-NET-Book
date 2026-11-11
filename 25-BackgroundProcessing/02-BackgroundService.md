@@ -106,7 +106,7 @@ public class CleanupWorker(IServiceProvider services) : BackgroundService {
 }
 ```
 
-Each iteration gets a fresh scope (and a fresh `DbContext`) — like a request scope. Forgetting this and injecting a scoped service is a captive-dependency bug ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)); reusing one `DbContext` across iterations leaks/corrupts. (Detailed in [04-QueuedBackgroundWork.md](04-QueuedBackgroundWork.md).)
+Each iteration gets a fresh scope (and a fresh `DbContext`) — like a request scope. Forgetting this and injecting a scoped service is a captive-dependency bug ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)); reusing one `DbContext` across iterations leaks/corrupts. (Detailed in [04-QueuedBackgroundWork.md](04-QueuedBackgroundWork.md).)
 
 ---
 

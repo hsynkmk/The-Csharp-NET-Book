@@ -1,4 +1,4 @@
-# Chapter 15 — Build & Tooling
+# Chapter 30 — Build & Tooling
 
 > The CLI, csproj, NuGet, MSBuild, analyzers, EditorConfig, debugging, profiling. The stuff around the code that makes a productive developer.
 
@@ -19,7 +19,7 @@
 | [05-RoslynAnalyzers.md](05-RoslynAnalyzers.md) | Analyzers, code-fix providers, ruleset configuration, writing your own analyzer, treating warnings as errors. |
 | [06-EditorConfig.md](06-EditorConfig.md) | `.editorconfig` for C# style: naming rules, formatting, severity per-rule, repo-wide consistency. |
 | [07-Debugging.md](07-Debugging.md) | Breakpoints, conditional breakpoints, the watch window, debugger visualizers, `dotnet-dump`, `dotnet-trace`. |
-| [08-Profiling.md](../32-Performance/README.md) | `dotnet-counters`, PerfView, JetBrains dotMemory/dotTrace, finding allocations and hot spots. |
+| [32-Performance](../32-Performance/README.md) | `dotnet-counters`, PerfView, JetBrains dotMemory/dotTrace, finding allocations and hot spots. |
 | [Questions.md](Questions.md) | ~20 questions. |
 | [Coding.md](Coding.md) | ~10 problems: write a custom analyzer, optimize an allocation-heavy method using profiler data. |
 

@@ -1,8 +1,8 @@
-# Chapter 08 — Background Processing
+# Chapter 25 — Background Processing
 
 > Work that happens outside a request: hosted services, worker processes, queued jobs, and scheduled tasks. From `BackgroundService` to Hangfire and Quartz.NET — and how to make background work reliable at scale.
 
-**Prerequisites**: Chapter 03 (Hosting & DI), CSharpBook Chapter 08 (Concurrency).
+**Prerequisites**: Chapter 17 (Hosting & DI), Chapter 08 (Concurrency).
 
 **Time to read**: ~6-8 hours.
 
@@ -38,15 +38,15 @@ After this chapter you should be able to:
 - Write a long-running background loop that shuts down gracefully and survives exceptions.
 - Schedule recurring work without drift or overlap.
 - Make background jobs idempotent and safe to run on multiple instances.
-- Decide when in-process work suffices vs. when you need Hangfire/Quartz or a message broker (Chapter 07).
+- Decide when in-process work suffices vs. when you need Hangfire/Quartz or a message broker (Chapter 24).
 
 ---
 
-## How this relates to Messaging (Chapter 07)
+## How this relates to Messaging (Chapter 24)
 
 Background processing and messaging overlap: a message-broker consumer *is* often a hosted service. The distinction this book draws:
-- **Chapter 07 (Messaging)** — communication between services/processes via brokers (RabbitMQ, Kafka, Service Bus).
-- **Chapter 08 (this chapter)** — running work in the background *within* a process, plus scheduling and durable in-app job systems.
+- **Chapter 24 (Messaging)** — communication between services/processes via brokers (RabbitMQ, Kafka, Service Bus).
+- **Chapter 25 (this chapter)** — running work in the background *within* a process, plus scheduling and durable in-app job systems.
 
 They compose: a `BackgroundService` ([§02](02-BackgroundService.md)) is the typical host for a message consumer.
 

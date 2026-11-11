@@ -8,7 +8,7 @@ Building the app is half the job; **getting it installed and updated** on users'
 
 ## Self-contained vs framework-dependent
 
-First decision (shared with all .NET deployment — [Ch19 Deployment](../34-Deployment/README.md)): does the target machine have the .NET runtime?
+First decision (shared with all .NET deployment — [Ch34 Deployment](../34-Deployment/README.md)): does the target machine have the .NET runtime?
 
 | Deployment | Runtime | Size | Use |
 |---|---|---|---|
@@ -59,9 +59,9 @@ The simplest deployment: publish a self-contained folder (or single file) and di
 
 ## AOT and trimming for desktop
 
-- **Trimming** ([Ch19](../34-Deployment/README.md)) removes unused IL to shrink self-contained apps — but UI frameworks rely heavily on **reflection** (XAML loading, data binding), so trimming desktop UI apps is **risky** and often only partially supported. Test trimmed builds thoroughly; expect to add trim annotations or disable trimming for reflection-heavy UI.
+- **Trimming** ([Ch34](../34-Deployment/README.md)) removes unused IL to shrink self-contained apps — but UI frameworks rely heavily on **reflection** (XAML loading, data binding), so trimming desktop UI apps is **risky** and often only partially supported. Test trimmed builds thoroughly; expect to add trim annotations or disable trimming for reflection-heavy UI.
 - **Native AOT** is **largely not supported for full XAML UI frameworks** (WPF/WinUI rely on reflection/dynamic features AOT disallows). AOT suits console/server apps, not typical desktop UI. (WinForms has some limited AOT exploration, but it's not the norm.) Don't plan on AOT for a XAML desktop app; rely on R2R/self-contained publish for startup/size instead.
-- **ReadyToRun (R2R)** ([Ch19](../34-Deployment/README.md)) precompiles IL to native ahead of time (alongside IL), improving **startup** without AOT's restrictions — a safe optimization for desktop apps.
+- **ReadyToRun (R2R)** ([Ch34](../34-Deployment/README.md)) precompiles IL to native ahead of time (alongside IL), improving **startup** without AOT's restrictions — a safe optimization for desktop apps.
 
 ---
 
@@ -105,7 +105,7 @@ ClickOnce is great for internal auto-updating apps but isn't the path for Store 
 
 - Decide **self-contained** (bundles the runtime — frictionless on machines without .NET; **single-file** for one exe) vs **framework-dependent** (smaller, needs .NET installed) first.
 - **MSIX**: modern Windows packaging — clean install/uninstall, auto-update, app identity, **signing required** — recommended for **WinUI 3** and **Store** apps. **ClickOnce**: low-ceremony **auto-updating** install, ideal for **internal WPF/WinForms** tools. **Store** (MSIX) for consumer reach. **xcopy/WiX-MSI** for simple/controlled distribution.
-- **AOT generally isn't supported** for XAML UI frameworks (reflection-heavy), and **trimming is risky** — use **ReadyToRun** for safe startup gains instead ([Ch19](../34-Deployment/README.md)).
+- **AOT generally isn't supported** for XAML UI frameworks (reflection-heavy), and **trimming is risky** — use **ReadyToRun** for safe startup gains instead ([Ch34](../34-Deployment/README.md)).
 - **Code-sign** binaries/packages (mandatory for MSIX; recommended everywhere) to avoid SmartScreen warnings and establish trust; match the deployment mechanism to your audience (consumer vs enterprise).
 
 → Next: [Questions.md](Questions.md)

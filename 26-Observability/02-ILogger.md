@@ -2,7 +2,7 @@
 
 ## The logging pillar
 
-`ILogger<T>` is .NET's logging abstraction and the foundation of the **logs** pillar. It's introduced in [Ch03 §09](../17-HostingDIConfig/14-LoggingPrimer.md) (everyday usage); this file goes deeper on **structured logging**, scopes, the `[LoggerMessage]` source generator, and how logs fit observability (correlation with traces).
+`ILogger<T>` is .NET's logging abstraction and the foundation of the **logs** pillar. It's introduced in [Ch17 §14](../17-HostingDIConfig/14-LoggingPrimer.md) (everyday usage); this file goes deeper on **structured logging**, scopes, the `[LoggerMessage]` source generator, and how logs fit observability (correlation with traces).
 
 ```csharp
 public class OrderService(ILogger<OrderService> logger) {
@@ -69,7 +69,7 @@ using (logger.BeginScope("Processing order {OrderId} for {TenantId}", order.Id, 
 }
 ```
 
-Scopes flow via `AsyncLocal` ([Ch02 §12](../08-Concurrency/README.md)) — so every log in the operation (across awaits) shares the context. ASP.NET Core automatically creates a per-request scope with the request id, **and correlates logs with the current trace** (the `Activity` — [06-Activities.md](06-Activities.md)): logs written during a request carry its **TraceId/SpanId**, so you can pivot from a trace to its logs and back. This correlation across pillars is a core observability capability.
+Scopes flow via `AsyncLocal` ([Ch08](../08-Concurrency/README.md)) — so every log in the operation (across awaits) shares the context. ASP.NET Core automatically creates a per-request scope with the request id, **and correlates logs with the current trace** (the `Activity` — [06-Activities.md](06-Activities.md)): logs written during a request carry its **TraceId/SpanId**, so you can pivot from a trace to its logs and back. This correlation across pillars is a core observability capability.
 
 ---
 
@@ -86,7 +86,7 @@ public partial class OrderService {
 }
 ```
 
-The generator (CSharpBook Ch12 §05) produces a method that checks the level first (skipping all work if filtered out) and avoids the allocations the generic `Log*` extension methods incur (boxing `int`/`decimal` args, parsing the template each call). Use `[LoggerMessage]` for frequently-hit log statements — it's the recommended high-performance, AOT-friendly logging approach.
+The generator (Ch13 §05) produces a method that checks the level first (skipping all work if filtered out) and avoids the allocations the generic `Log*` extension methods incur (boxing `int`/`decimal` args, parsing the template each call). Use `[LoggerMessage]` for frequently-hit log statements — it's the recommended high-performance, AOT-friendly logging approach.
 
 ---
 
@@ -113,7 +113,7 @@ Loses structured fields and formats even when filtered out. Use `"...{Named}..."
 
 ### Logging the same error at every layer
 
-Re-logging an exception as it bubbles floods logs with duplicates. Log once, at the handling boundary (CSharpBook Ch17 §13).
+Re-logging an exception as it bubbles floods logs with duplicates. Log once, at the handling boundary (Ch36 §13).
 
 ### High-volume logging without levels/sampling
 

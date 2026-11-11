@@ -44,7 +44,7 @@ Best for          internal tools, line-of-biz,    new modern         cross-platf
 
 ## Avalonia — cross-platform XAML
 
-**Avalonia** is a mature, open-source, **cross-platform** XAML UI framework (Windows, macOS, Linux, and more) — not from Microsoft, but conceptually close to WPF/WinUI (XAML + binding + MVVM), so skills transfer ([05-Avalonia.md](05-Avalonia.md)). It's the go-to when you need a *desktop* app that runs beyond Windows and prefer the XAML/MVVM model (vs MAUI, which targets mobile+desktop with native controls — [Ch15](../28-MAUI/README.md)).
+**Avalonia** is a mature, open-source, **cross-platform** XAML UI framework (Windows, macOS, Linux, and more) — not from Microsoft, but conceptually close to WPF/WinUI (XAML + binding + MVVM), so skills transfer ([05-Avalonia.md](05-Avalonia.md)). It's the go-to when you need a *desktop* app that runs beyond Windows and prefer the XAML/MVVM model (vs MAUI, which targets mobile+desktop with native controls — [Ch28](../28-MAUI/README.md)).
 
 **Choose Avalonia when**: you need a cross-platform desktop app (Linux/macOS/Windows) with a WPF-like XAML/MVVM model.
 
@@ -52,9 +52,9 @@ Best for          internal tools, line-of-biz,    new modern         cross-platf
 
 ## The shared MVVM foundation
 
-A crucial point: **WPF, WinUI 3, and Avalonia all use XAML + data binding + MVVM** ([Ch15 §06](../28-MAUI/06-MVVM.md) covers MVVM in depth, and it applies here identically). So:
+A crucial point: **WPF, WinUI 3, and Avalonia all use XAML + data binding + MVVM** ([Ch28 §06](../28-MAUI/06-MVVM.md) covers MVVM in depth, and it applies here identically). So:
 
-- The **MVVM pattern**, `INotifyPropertyChanged`, commands, and **CommunityToolkit.Mvvm** source generators ([Ch15 §06](../28-MAUI/06-MVVM.md)) work across all three.
+- The **MVVM pattern**, `INotifyPropertyChanged`, commands, and **CommunityToolkit.Mvvm** source generators ([Ch28 §06](../28-MAUI/06-MVVM.md)) work across all three.
 - View-models and most application logic are **portable** between them — only the View (XAML dialect + controls) differs.
 - WinForms is the exception (event/designer model, not XAML/binding-first), though you can still apply MVVM-ish patterns.
 
@@ -102,7 +102,7 @@ With MVVM, view-models and services are portable across WPF/WinUI/Avalonia. The 
 ## Summary
 
 - Four desktop options on .NET 10: **WPF** (mature MVVM workhorse, huge ecosystem — serious Windows business apps), **WinUI 3** (modern Fluent, Windows App SDK — new modern Windows apps), **WinForms** (designer/event model — fast internal tools/utilities), and **Avalonia** (OSS **cross-platform** XAML — Win/macOS/Linux desktop).
-- **WPF, WinUI 3, and Avalonia share XAML + data binding + MVVM**, so MVVM, `INotifyPropertyChanged`, commands, and CommunityToolkit.Mvvm ([Ch15 §06](../28-MAUI/06-MVVM.md)) — and your **view-models/logic** — are portable across them; **WinForms** is the event/designer exception.
+- **WPF, WinUI 3, and Avalonia share XAML + data binding + MVVM**, so MVVM, `INotifyPropertyChanged`, commands, and CommunityToolkit.Mvvm ([Ch28 §06](../28-MAUI/06-MVVM.md)) — and your **view-models/logic** — are portable across them; **WinForms** is the event/designer exception.
 - Choose by: maintaining (keep it) vs new; modern Fluent (WinUI 3) vs mature ecosystem (WPF) vs speed/simplicity (WinForms) vs cross-platform (Avalonia/MAUI).
 - All four run on modern .NET and are supported — there's no universal "best," only the right fit.
 

@@ -87,7 +87,7 @@ This versioned release model makes deploys auditable and reversible — importan
 
 ## Helm in a .NET workflow
 
-A typical CI/CD flow ([09-CICD.md](07-CICD.md)) for a .NET service:
+A typical CI/CD flow ([07-CICD.md](07-CICD.md)) for a .NET service:
 
 1. Build & test the app, build the container image, push it to a registry (tagged with the build/version).
 2. `helm upgrade --install <release> ./chart --set image.tag=<version> -f values.<env>.yaml`.
@@ -100,8 +100,8 @@ The chart lives in your repo alongside the app (or in a chart repository); the p
 ## Alternatives and notes
 
 - **Kustomize** is a template-free alternative (overlay-based patching of base manifests) built into `kubectl` — some teams prefer it for its simplicity (no templating language). Helm vs Kustomize is a style choice; both solve per-environment variation.
-- **Aspir8** ([Ch18 §08](../33-Aspire/08-Deployment.md)) can generate Kubernetes manifests/Helm from a .NET Aspire app model — so Aspire users may get charts generated rather than hand-writing them.
-- Keep **secrets out of values files** committed to git ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)) — use sealed secrets, an external secret store (Key Vault CSI), or inject at deploy time, not plaintext in `values.prod.yaml`.
+- **Aspir8** ([Ch33 §08](../33-Aspire/08-Deployment.md)) can generate Kubernetes manifests/Helm from a .NET Aspire app model — so Aspire users may get charts generated rather than hand-writing them.
+- Keep **secrets out of values files** committed to git ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)) — use sealed secrets, an external secret store (Key Vault CSI), or inject at deploy time, not plaintext in `values.prod.yaml`.
 
 ---
 
@@ -134,6 +134,6 @@ Editing resources with `kubectl` outside Helm causes drift (Helm doesn't know ab
 - **Helm** is Kubernetes' package manager: it **templates** manifests into a reusable **chart** with **values** overridden per environment, eliminating duplicated YAML across dev/staging/prod.
 - A **chart** = `Chart.yaml` (metadata) + `values.yaml` (defaults) + `templates/` (manifests with `{{ .Values.x }}` placeholders); you override values via `-f values.<env>.yaml` or `--set key=value`.
 - Helm tracks installs as versioned **releases** — **`upgrade --install`**, **`rollback`**, **`history`** — giving auditable, reversible deploys (a fast undo raw `kubectl` lacks).
-- In .NET CI/CD: build/push the image, then `helm upgrade --install` with the new **pinned** image tag and the env's values — decoupling *what* (image) from *how configured* (values). Keep **secrets out of committed values**; **Kustomize** is a template-free alternative, and **Aspir8** can generate charts from Aspire ([Ch18](../33-Aspire/README.md)).
+- In .NET CI/CD: build/push the image, then `helm upgrade --install` with the new **pinned** image tag and the env's values — decoupling *what* (image) from *how configured* (values). Keep **secrets out of committed values**; **Kustomize** is a template-free alternative, and **Aspir8** can generate charts from Aspire ([Ch33](../33-Aspire/README.md)).
 
-→ Next: [06-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)
+→ Next: [04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)

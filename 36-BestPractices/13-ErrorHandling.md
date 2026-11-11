@@ -140,7 +140,7 @@ catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.TooManyReq
 Don't try/catch everywhere. Handle errors at **strategic boundaries**:
 
 - **Application entry points / global handlers** — catch-all that logs and returns a clean error (ASP.NET Core exception-handling middleware → `ProblemDetails`; a top-level handler in a console/worker).
-- **Integration boundaries** — wrap calls to external systems (DB, HTTP, files) where failure is expected, translate to domain errors or apply resilience (retry/circuit breaker — DotNetBook's Resilience chapter).
+- **Integration boundaries** — wrap calls to external systems (DB, HTTP, files) where failure is expected, translate to domain errors or apply resilience (retry/circuit breaker — [Chapter 22](../22-Resilience/README.md)).
 - **Domain logic** — mostly *don't* catch; let exceptions/results propagate to a boundary that can decide.
 
 ```csharp
@@ -167,7 +167,7 @@ public ValidationResult Validate(OrderRequest req) {
 }
 ```
 
-Validate untrusted input at the **boundary** (API edge, deserialization). Once validated, trust it internally (guard clauses there are for *programmer* errors, asserted not user-facing). DataAnnotations / FluentValidation handle this in ASP.NET (DotNetBook).
+Validate untrusted input at the **boundary** (API edge, deserialization). Once validated, trust it internally (guard clauses there are for *programmer* errors, asserted not user-facing). DataAnnotations / FluentValidation handle this in ASP.NET Core ([Chapter 18 §08](../18-AspNetCore/08-Validation.md)).
 
 ---
 
@@ -189,7 +189,7 @@ _logger.LogInformation("error");
 - **Log once** — at the boundary where you handle it. Logging-and-rethrowing at every layer floods logs with duplicates.
 - Never log secrets/PII.
 
-See [Chapter 12 §03](../13-Reflection/03-Attributes.md) for `CallerArgumentExpression`-powered context, and DotNetBook's Observability chapter for the full picture.
+See [Chapter 13 §03](../13-Reflection/03-Attributes.md) for `CallerArgumentExpression`-powered context, and [Chapter 26 — Observability](../26-Observability/README.md) for the full picture.
 
 ---
 

@@ -168,7 +168,7 @@ Use **`Stopwatch`** (monotonic) for elapsed time — never subtract `DateTime`s.
 ### Cryptography
 
 **Don't invent crypto.** Prefer high-level APIs (ASP.NET Core Data Protection, Identity) over
-assembling primitives ([10](19-Security-Auth.md)).
+assembling primitives ([19](19-Security-Auth.md)).
 
 | Need | Use |
 |---|---|
@@ -342,4 +342,4 @@ change, which makes a measured duration negative.
   writing your own `EventSource` gives you production diagnostics at near-zero cost when nobody is
   listening ([21b](21b-Performance-Tooling.md)).
 
-→ Deeper: [`../02-BCL/`](../14-BCL/README.md)
+→ Deeper: [`14-BCL`](../14-BCL/README.md)

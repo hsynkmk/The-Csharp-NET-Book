@@ -107,4 +107,4 @@ A: No, except niche cases. The GC self-tunes; manual collection usually hurts.
 - **`IAsyncDisposable`** for async cleanup (flush/close over the wire) — `await using` ([10](10-AsyncAwait.md)).
 - **Escape analysis (.NET 10)**: the JIT may stack-allocate provably non-escaping objects, cutting heap pressure automatically.
 
-→ Deeper: [`../09-MemoryPerformance/`](../09-MemoryPerformance/README.md), [`09-MemoryPerformance/02-GarbageCollection.md`](../09-MemoryPerformance/02-GarbageCollection.md)
+→ Deeper: [`09-MemoryPerformance`](../09-MemoryPerformance/README.md), [`09-MemoryPerformance/02-GarbageCollection.md`](../09-MemoryPerformance/02-GarbageCollection.md)

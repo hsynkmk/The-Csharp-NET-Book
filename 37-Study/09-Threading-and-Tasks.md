@@ -104,4 +104,4 @@ A: Start them (don't await individually), then `await Task.WhenAll(...)`. Starti
 - **`ThreadPool.SetMinThreads`** can paper over starvation temporarily but the real fix is removing blocking; measure pool queue length with `dotnet-counters` ([21a](21a-Aspire-Deployment.md)).
 - **Thread affinity**: pool threads aren't stable — never store thread-local state expecting the same thread across awaits, and never touch UI controls off the UI thread.
 
-→ Deeper: [`../08-Concurrency/`](../08-Concurrency/README.md), [`08-Concurrency/18-ThreadPoolInternals.md`](../08-Concurrency/18-ThreadPoolInternals.md)
+→ Deeper: [`08-Concurrency`](../08-Concurrency/README.md), [`08-Concurrency/18-ThreadPoolInternals.md`](../08-Concurrency/18-ThreadPoolInternals.md)

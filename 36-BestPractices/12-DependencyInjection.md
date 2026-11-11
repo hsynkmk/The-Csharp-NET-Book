@@ -17,7 +17,7 @@ public class OrderService(IOrderRepository repo, IEmailSender email) {
 }
 ```
 
-This file covers DI as a **language-level design principle and pattern** — the *why* and the *how* of structuring code around injected dependencies. The framework mechanics of the `Microsoft.Extensions.DependencyInjection` container (lifetimes, registration, scopes) are covered in depth in **DotNetBook's Hosting & DI chapter**; here we focus on the design discipline that applies regardless of container.
+This file covers DI as a **language-level design principle and pattern** — the *why* and the *how* of structuring code around injected dependencies. The framework mechanics of the `Microsoft.Extensions.DependencyInjection` container (lifetimes, registration, scopes) are covered in depth in **[Chapter 17 — Hosting, DI & Configuration](../17-HostingDIConfig/README.md)**; here we focus on the design discipline that applies regardless of container.
 
 ---
 
@@ -25,7 +25,7 @@ This file covers DI as a **language-level design principle and pattern** — the
 
 DI delivers the benefits SOLID promises:
 
-- **Testability** — inject a fake/mock in tests instead of hitting a real database/network (see [Chapter 16 §03](../31-Testing/03-Mocking.md)).
+- **Testability** — inject a fake/mock in tests instead of hitting a real database/network (see [Chapter 31 §03](../31-Testing/03-Mocking.md)).
 - **Loose coupling** — `OrderService` doesn't know or care whether the repository is SQL, in-memory, or a stub.
 - **Flexibility** — swap implementations (SQL → Postgres, SMTP → SendGrid) without touching the consumer.
 - **Explicit dependencies** — a class's constructor *documents* exactly what it needs. No hidden surprises.
@@ -112,7 +112,7 @@ The service locator anti-pattern (also `IServiceProvider.GetService` scattered t
 
 ## Lifetimes (the design implications)
 
-The container offers three lifetimes; the *design* concern is matching lifetime to state and thread-safety (mechanics in DotNetBook):
+The container offers three lifetimes; the *design* concern is matching lifetime to state and thread-safety (mechanics in [Chapter 17 §03](../17-HostingDIConfig/03-Lifetimes.md)):
 
 | Lifetime | One instance per | Use for |
 |---|---|---|

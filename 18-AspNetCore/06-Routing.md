@@ -60,7 +60,7 @@ products.MapGet("/{id:int}", (int id) => ...); // GET  /api/v1/products/42
 products.MapPost("/", (...) => ...);        // POST /api/v1/products
 ```
 
-`MapGroup` ([Ch04 §02](02-MinimalAPIs.md)) shares a path prefix and conventions (auth, filters, OpenAPI tags) across endpoints, and **nests**. The canonical way to organize Minimal API routes by resource/version.
+`MapGroup` ([Ch18 §02](02-MinimalAPIs.md)) shares a path prefix and conventions (auth, filters, OpenAPI tags) across endpoints, and **nests**. The canonical way to organize Minimal API routes by resource/version.
 
 ---
 
@@ -119,7 +119,7 @@ builder.Services.AddApiVersioning();
 // or header/query-based versioning
 ```
 
-Strategies: URL segment (`/v1/`), query (`?api-version=1.0`), or header. URL-segment versioning is the most explicit and cache-friendly. Plan versioning early for public APIs. (API evolution: [Ch22 §09](../36-BestPractices/README.md), CSharpBook Ch17 §04.)
+Strategies: URL segment (`/v1/`), query (`?api-version=1.0`), or header. URL-segment versioning is the most explicit and cache-friendly. Plan versioning early for public APIs. (API evolution: [Ch36](../36-BestPractices/README.md), Ch36 §04.)
 
 ---
 

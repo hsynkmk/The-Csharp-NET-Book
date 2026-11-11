@@ -1,4 +1,4 @@
-# Chapter 19 — Deployment — Coding Problems
+# Chapter 34 — Deployment — Coding Problems
 
 Containerize an ASP.NET Core app, publish as AOT, and deploy to Kubernetes. Each problem has a hidden solution — attempt it first.
 
@@ -90,7 +90,7 @@ Compile a Minimal API to a native binary and note what you must avoid.
 dotnet publish -c Release -r linux-x64
 ```
 
-Avoid `Reflection.Emit`, `Expression.Compile`, dynamic loading, and reflection-based serialization — use **System.Text.Json source generation** and resolve all AOT/trim warnings. Gains: fast startup, low memory, no runtime needed ([06-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
+Avoid `Reflection.Emit`, `Expression.Compile`, dynamic loading, and reflection-based serialization — use **System.Text.Json source generation** and resolve all AOT/trim warnings. Gains: fast startup, low memory, no runtime needed ([04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
 </details>
 
 ---
@@ -112,7 +112,7 @@ var json = JsonSerializer.Serialize(order, AppJsonContext.Default.Order);
 var order = JsonSerializer.Deserialize("...", AppJsonContext.Default.Order);
 ```
 
-The source generator emits serializers at compile time, so the trimmer/AOT can see the references — trim/AOT-safe, no reflection ([07-Trimming.md](../16-InteropAOT/05-Trimming.md), [Ch02 §05](../15-IO/05-SystemTextJson.md)).
+The source generator emits serializers at compile time, so the trimmer/AOT can see the references — trim/AOT-safe, no reflection ([05-Trimming.md](../16-InteropAOT/05-Trimming.md), [Ch15 §05](../15-IO/05-SystemTextJson.md)).
 </details>
 
 ---
@@ -124,8 +124,8 @@ For each, pick FDD/SCD + (AOT/R2R/none) and justify: (a) an Azure Function with 
 <details>
 <summary>Solution</summary>
 
-- **(a) Azure Function → self-contained + Native AOT**: cold start is dominated by startup; AOT gives near-instant launch and low memory (if the code is AOT-safe) ([06-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
-- **(b) WPF app → framework-dependent/self-contained + ReadyToRun**: AOT isn't supported for WPF; R2R speeds launch with full compatibility ([Ch16 §07](../29-Desktop/07-Packaging.md), [08-ReadyToRun.md](06-ReadyToRun.md)).
+- **(a) Azure Function → self-contained + Native AOT**: cold start is dominated by startup; AOT gives near-instant launch and low memory (if the code is AOT-safe) ([04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
+- **(b) WPF app → framework-dependent/self-contained + ReadyToRun**: AOT isn't supported for WPF; R2R speeds launch with full compatibility ([Ch29 §07](../29-Desktop/07-Packaging.md), [06-ReadyToRun.md](06-ReadyToRun.md)).
 - **(c) Containerized API → framework-dependent (on a runtime base image)**, optionally R2R: the base image supplies the runtime (small layers, runtime patched by the image); R2R if startup matters ([01-PublishModes.md](01-PublishModes.md)).
 </details>
 
@@ -186,7 +186,7 @@ Wire a connection string from a Secret and a feature flag from a ConfigMap into 
             valueFrom: { configMapKeyRef: { name: orderapi-config, key: new-checkout } }
 ```
 
-`__` maps to nested config keys (`ConnectionStrings:Db`). .NET reads these via the env provider — no K8s-specific code. (K8s Secrets are base64 — add encryption/an external store — [04-Kubernetes.md](04-Kubernetes.md), [Ch13 §07](../17-HostingDIConfig/13-Secrets.md).)
+`__` maps to nested config keys (`ConnectionStrings:Db`). .NET reads these via the env provider — no K8s-specific code. (K8s Secrets are base64 — add encryption/an external store — [04-Kubernetes.md](04-Kubernetes.md), [Ch17 §13](../17-HostingDIConfig/13-Secrets.md).)
 </details>
 
 ---
@@ -244,7 +244,7 @@ jobs:
       - run: dotnet test -c Release --no-build --collect:"XPlat Code Coverage"
 ```
 
-Each stage is a gate; `--no-restore`/`--no-build` avoid redundant work. Add vulnerability scanning (`dotnet list package --vulnerable`) and analyzers ([09-CICD.md](07-CICD.md)).
+Each stage is a gate; `--no-restore`/`--no-build` avoid redundant work. Add vulnerability scanning (`dotnet list package --vulnerable`) and analyzers ([07-CICD.md](07-CICD.md)).
 </details>
 
 ---
@@ -269,7 +269,7 @@ Extend the pipeline to containerize and deploy via Helm with a pinned tag.
       - run: helm upgrade --install orderapi ./chart --set image.tag=${{ github.sha }} -f values.prod.yaml
 ```
 
-Tag with the **commit SHA** (reproducible, rollback-able), push, then `helm upgrade --install` (create-or-update). Store registry/cluster creds in **secrets**/OIDC ([09-CICD.md](07-CICD.md), [05-Helm.md](05-Helm.md)).
+Tag with the **commit SHA** (reproducible, rollback-able), push, then `helm upgrade --install` (create-or-update). Store registry/cluster creds in **secrets**/OIDC ([07-CICD.md](07-CICD.md), [05-Helm.md](05-Helm.md)).
 </details>
 
 ---
@@ -288,7 +288,7 @@ az webapp deploy --resource-group rg --name myapp --slot staging --src-path ./pu
 az webapp deployment slot swap --resource-group rg --name myapp --slot staging --target-slot production
 ```
 
-Deploy to `staging`, verify, then **swap** (near-instant, warmed — no cold start). Swap back to roll back instantly — blue/green without Kubernetes ([10-AppService.md](../35-Azure/02-AppService.md)).
+Deploy to `staging`, verify, then **swap** (near-instant, warmed — no cold start). Swap back to roll back instantly — blue/green without Kubernetes ([02-AppService.md](../35-Azure/02-AppService.md)).
 </details>
 
 ---
@@ -313,7 +313,7 @@ The trimmer can't see which types `Type.GetType(typeName)` will load (it's a run
 - Annotate so the trimmer preserves the needed members, e.g. `[DynamicDependency(DynamicallyAccessedMemberTypes.PublicConstructors, typeof(KnownType))]`, or constrain the API with `[DynamicallyAccessedMembers]`.
 - **Better**: avoid runtime reflection — use a known factory/registration or a source generator so references are static and trim-safe.
 
-And always **test the trimmed artifact**, since this bug doesn't appear in `dotnet run` ([07-Trimming.md](../16-InteropAOT/05-Trimming.md)).
+And always **test the trimmed artifact**, since this bug doesn't appear in `dotnet run` ([05-Trimming.md](../16-InteropAOT/05-Trimming.md)).
 </details>
 
 ---
@@ -364,5 +364,5 @@ USER $APP_UID
 ENTRYPOINT ["./MyApi"]
 ```
 
-AOT produces a self-contained native binary, so the final image needs only **`runtime-deps` chiseled** (native OS deps, no .NET runtime) — the smallest, lowest-CVE production image ([03-ChiseledImages.md](03-ChiseledImages.md), [06-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
+AOT produces a self-contained native binary, so the final image needs only **`runtime-deps` chiseled** (native OS deps, no .NET runtime) — the smallest, lowest-CVE production image ([03-ChiseledImages.md](03-ChiseledImages.md), [04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
 </details>

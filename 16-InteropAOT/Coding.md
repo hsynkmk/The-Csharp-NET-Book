@@ -1,4 +1,4 @@
-# Chapter 14 — Interop & AOT — Coding Problems
+# Chapter 16 — Interop & AOT — Coding Problems
 
 ---
 
@@ -313,4 +313,4 @@ public static partial class Native {
 
 These problems cover modern interop (`[LibraryImport]`, function-pointer callbacks, SafeHandle) and the AOT/trimming workflow (source-gen serialization, fixing trim warnings, deployment-mode selection) — the practical skills for shipping fast, native-friendly .NET 10 binaries.
 
-→ Back to [Chapter 14 README](README.md). Next chapter: [Chapter 15 — Build & Tooling](../30-BuildTooling/README.md).
+→ Back to [Chapter 16 README](README.md). Next chapter: [Chapter 30 — Build & Tooling](../30-BuildTooling/README.md).

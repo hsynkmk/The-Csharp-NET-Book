@@ -147,7 +147,7 @@ NativeAOT compiles the full application to a single native executable. No JIT, n
 - Better trimming compatibility — more BCL paths annotated for trimming.
 - Improved diagnostics (better error messages for AOT-incompatible code).
 
-See [Chapter 14 §04](../16-InteropAOT/04-NativeAOT.md).
+See [Chapter 16 §04](../16-InteropAOT/04-NativeAOT.md).
 
 ---
 
@@ -185,7 +185,7 @@ See [Chapter 14 §04](../16-InteropAOT/04-NativeAOT.md).
 - **EventPipe** has lower overhead — production-safe profiling.
 - **OpenTelemetry** native integration with reduced overhead.
 
-See [Chapter 15 §07-08](../30-BuildTooling/07-Debugging.md).
+See [Chapter 30 §07-08](../30-BuildTooling/07-Debugging.md).
 
 ---
 

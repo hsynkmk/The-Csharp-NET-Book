@@ -124,7 +124,7 @@ public class DomainExceptionFilter : IExceptionFilter {
 }
 ```
 
-But for **app-wide** error handling, prefer **exception-handling middleware** (`UseExceptionHandler` → ProblemDetails — [12-ProblemDetails.md](12-ProblemDetails.md)), which catches everything (middleware, filters, endpoints), not just MVC actions. Use exception filters only for MVC-specific exception-to-result mapping; use middleware as the global boundary (CSharpBook Ch17 §13).
+But for **app-wide** error handling, prefer **exception-handling middleware** (`UseExceptionHandler` → ProblemDetails — [12-ProblemDetails.md](12-ProblemDetails.md)), which catches everything (middleware, filters, endpoints), not just MVC actions. Use exception filters only for MVC-specific exception-to-result mapping; use middleware as the global boundary (Ch36 §13).
 
 ---
 
@@ -135,7 +135,7 @@ But for **app-wide** error handling, prefer **exception-handling middleware** (`
 | **Middleware** | whole pipeline (all requests) | `HttpContext` | global concerns (auth, HTTPS, logging all requests) — [05-Middleware.md](05-Middleware.md) |
 | **MVC filters** | actions/controllers | model-bound args, action context, result | MVC cross-cutting (auth, validation, result shaping) |
 | **Endpoint filters** | Minimal endpoints/groups | bound arguments, result | Minimal API cross-cutting |
-| **DI decorators** | a specific service | the service's methods | service-level concerns (caching a repo) — [Ch03 §06](../17-HostingDIConfig/06-Decorate.md) |
+| **DI decorators** | a specific service | the service's methods | service-level concerns (caching a repo) — [Ch17 §06](../17-HostingDIConfig/06-Decorate.md) |
 
 Choose by **what you need to see**: middleware sees raw HTTP (runs before model binding); filters/endpoint-filters see bound arguments and endpoint metadata (run after binding); decorators wrap a service. Don't put endpoint-specific logic in middleware (it runs for everything) or global logic in a filter (it only covers MVC/that endpoint).
 
@@ -146,7 +146,7 @@ Choose by **what you need to see**: middleware sees raw HTTP (runs before model 
 - **Authorization** — `[Authorize]` (built-in authorization filter) / `.RequireAuthorization()` (endpoint).
 - **Validation** — auto in MVC `[ApiController]`; endpoint filter / FluentValidation in Minimal APIs ([08-Validation.md](08-Validation.md)).
 - **Logging / auditing / timing** — action/endpoint filters.
-- **Caching** — prefer built-in **output caching** ([15-OutputCaching.md](../20-DataAndCaching/06-OutputCaching.md)) over hand-rolled filters.
+- **Caching** — prefer built-in **output caching** ([06-OutputCaching.md](../20-DataAndCaching/06-OutputCaching.md)) over hand-rolled filters.
 - **Response transformation / enveloping** — result filters / endpoint filters.
 - **Anti-forgery** — `[ValidateAntiForgeryToken]` (MVC); automatic in Razor Pages.
 

@@ -114,7 +114,7 @@ var client = new ServiceBusClient(connectionStringWithKey);
 var client = new ServiceBusClient("myns.servicebus.windows.net", new DefaultAzureCredential());
 ```
 
-Prefer **`DefaultAzureCredential`** (managed identity in Azure, developer credentials locally) over connection strings with shared-access keys — no secrets to store/rotate/leak, access controlled by Azure RBAC. This is the modern Azure auth pattern across all Azure SDKs ([Ch20 Azure](../35-Azure/README.md)).
+Prefer **`DefaultAzureCredential`** (managed identity in Azure, developer credentials locally) over connection strings with shared-access keys — no secrets to store/rotate/leak, access controlled by Azure RBAC. This is the modern Azure auth pattern across all Azure SDKs ([Ch35 Azure](../35-Azure/README.md)).
 
 ---
 

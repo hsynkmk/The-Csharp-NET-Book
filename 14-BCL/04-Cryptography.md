@@ -4,7 +4,7 @@
 
 `System.Security.Cryptography` provides secure random generation, hashing, HMACs, symmetric and asymmetric encryption, key derivation, and digital signatures — production-grade implementations backed by the OS crypto libraries.
 
-> **The cardinal rule: don't invent crypto.** Use these well-vetted primitives at the lowest level, and prefer **high-level, hard-to-misuse APIs** where they exist. Most crypto vulnerabilities come from misusing correct primitives (wrong mode, reused nonce, no authentication, homemade password hashing). When possible, use a higher-level library or platform feature (ASP.NET Core Data Protection — [Ch10](../23-Security/README.md)) instead of assembling primitives yourself.
+> **The cardinal rule: don't invent crypto.** Use these well-vetted primitives at the lowest level, and prefer **high-level, hard-to-misuse APIs** where they exist. Most crypto vulnerabilities come from misusing correct primitives (wrong mode, reused nonce, no authentication, homemade password hashing). When possible, use a higher-level library or platform feature (ASP.NET Core Data Protection — [Ch23](../23-Security/README.md)) instead of assembling primitives yourself.
 
 ---
 
@@ -48,7 +48,7 @@ string token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));   // 128
 string urlToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 ```
 
-`Random`/`Random.Shared` is **predictable** — fine for games/sims/tests, a vulnerability for anything secret ([02-Numerics.md](01-Numerics.md)). This is the most common crypto mistake.
+`Random`/`Random.Shared` is **predictable** — fine for games/sims/tests, a vulnerability for anything secret ([01-Numerics.md](01-Numerics.md)). This is the most common crypto mistake.
 
 ---
 
@@ -99,7 +99,7 @@ byte[] hash = Rfc2898DeriveBytes.Pbkdf2(
 // store: salt + iterations + hash
 ```
 
-PBKDF2 is in the box. Even stronger options (Argon2id, scrypt, bcrypt) come via libraries — and **ASP.NET Core Identity** handles password hashing for you correctly ([Ch10](../23-Security/README.md)), which is what you should usually use rather than rolling your own. The key idea: passwords need a **deliberately slow, salted, per-user** derivation, not a fast hash.
+PBKDF2 is in the box. Even stronger options (Argon2id, scrypt, bcrypt) come via libraries — and **ASP.NET Core Identity** handles password hashing for you correctly ([Ch23](../23-Security/README.md)), which is what you should usually use rather than rolling your own. The key idea: passwords need a **deliberately slow, salted, per-user** derivation, not a fast hash.
 
 ---
 
@@ -121,7 +121,7 @@ aes.Encrypt(nonce, plaintext, ciphertext, tag);            // tag authenticates 
 
 **Use AES-GCM (or ChaCha20-Poly1305)** — they encrypt *and* authenticate. Plain `AES-CBC` without a MAC is vulnerable to tampering/padding-oracle attacks. The **nonce must be unique per message** under a given key (reusing a GCM nonce is catastrophic — it breaks confidentiality). Generate a fresh random nonce each time and store it alongside the ciphertext.
 
-> Even better: for app-data protection (cookies, tokens, short secrets), use **ASP.NET Core Data Protection** — it manages keys, rotation, and AEAD correctly so you don't touch `AesGcm` directly ([Ch10](../23-Security/README.md)).
+> Even better: for app-data protection (cookies, tokens, short secrets), use **ASP.NET Core Data Protection** — it manages keys, rotation, and AEAD correctly so you don't touch `AesGcm` directly ([Ch23](../23-Security/README.md)).
 
 ---
 
@@ -222,4 +222,4 @@ The biggest risk. Prefer ASP.NET Core Data Protection / Identity / a vetted libr
 - **Symmetric** = AEAD (**AES-GCM**/ChaCha20-Poly1305) with a **unique nonce per message**; **asymmetric** = ECDSA/RSA for signatures/key exchange.
 - **Zero secrets** with `CryptographicOperations.ZeroMemory`; .NET 10 adds **post-quantum** algorithms.
 
-→ Next: [12-Threading.md](../08-Concurrency/README.md)
+→ Next: [08-Concurrency](../08-Concurrency/README.md)

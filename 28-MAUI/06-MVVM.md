@@ -18,7 +18,7 @@ View (XAML)  ──binds──▶  ViewModel (C#)  ──uses──▶  Model / 
 - **ViewModel** — exposes **properties** the View binds to (data + UI state like `IsBusy`) and **commands** the View invokes; raises change notifications so the View updates. Has no reference to `Button`, `Page`, etc.
 - **View** — XAML + minimal code-behind; its `BindingContext` is the ViewModel; bindings wire controls to ViewModel properties/commands.
 
-The hard rule: **the ViewModel must not reference UI types.** That's what lets you unit-test it ([Ch17 Testing](../31-Testing/README.md)) and is the whole point of the separation.
+The hard rule: **the ViewModel must not reference UI types.** That's what lets you unit-test it ([Ch31 Testing](../31-Testing/README.md)) and is the whole point of the separation.
 
 ---
 
@@ -45,7 +45,7 @@ Every bindable property needs this notification pattern — tedious to repeat. T
 
 ## CommunityToolkit.Mvvm — eliminate the boilerplate
 
-**CommunityToolkit.Mvvm** uses **source generators** ([Ch01 / CSharpBook reflection](../12-Runtime/README.md)) to generate the `INotifyPropertyChanged` plumbing and commands from attributes at compile time — no runtime reflection, no hand-written boilerplate:
+**CommunityToolkit.Mvvm** uses **source generators** ([Chapter 13 §05](../13-Reflection/05-SourceGenerators.md)) to generate the `INotifyPropertyChanged` plumbing and commands from attributes at compile time — no runtime reflection, no hand-written boilerplate:
 
 ```csharp
 public partial class CounterViewModel : ObservableObject {

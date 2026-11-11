@@ -1,4 +1,4 @@
-# Chapter 10 — Identity & Security — Q & A
+# Chapter 23 — Identity & Security — Q & A
 
 ---
 

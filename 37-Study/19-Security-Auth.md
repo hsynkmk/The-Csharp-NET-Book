@@ -28,7 +28,7 @@ app.MapControllers();
 ```
 
 Routing first so auth can read the endpoint's `[Authorize]` metadata; authentication before
-authorization because there's nothing to authorize otherwise ([04](16-AspNetCore.md)).
+authorization because there's nothing to authorize otherwise ([16](16-AspNetCore.md)).
 
 **Endpoints are public by default.** The secure-by-default pattern is a **fallback policy** that
 requires authentication, with explicit `[AllowAnonymous]` opt-outs:
@@ -174,7 +174,7 @@ automatically. A cookie-authenticated SPA does need header-based antiforgery.
 Stay as high-level as possible: **Data Protection** for cookies and short-lived tokens,
 **Identity** for passwords and accounts, an **IdP via OIDC** for login and SSO, a **secret store**
 (Key Vault) for secrets at rest. Only then, primitives — and by the rules in
-[02](31-BCL-Essentials.md): `RandomNumberGenerator`, a slow salted KDF for passwords, AEAD with a
+[31](31-BCL-Essentials.md): `RandomNumberGenerator`, a slow salted KDF for passwords, AEAD with a
 unique nonce, `FixedTimeEquals`. Encrypt in transit with TLS 1.2/1.3, mTLS between services.
 
 ---

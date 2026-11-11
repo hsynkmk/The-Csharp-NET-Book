@@ -4,13 +4,13 @@
 
 Testing code that uses `DbContext` raises a question: do you mock EF, use a fake provider, or hit a real database? The answer depends on what you're testing — and the popular shortcut (the InMemory provider) has serious traps. The fidelity ladder: **InMemory** (low) → **SQLite in-memory** (medium) → **Testcontainers** (high, real DB).
 
-> CSharpBook Ch16 §05 covers integration testing with `WebApplicationFactory` and Testcontainers generally; this file is the EF-specific guidance.
+> Ch31 §05 covers integration testing with `WebApplicationFactory` and Testcontainers generally; this file is the EF-specific guidance.
 
 ---
 
 ## Don't mock `DbContext`/`DbSet`
 
-Mocking `DbSet`/`IQueryable` (Moq etc.) to fake EF is **a bad idea**: `IQueryable` over a mock runs LINQ-to-Objects, not LINQ-to-Entities — so it won't catch translation errors, behaves differently for async, and you end up testing your mock setup, not real behavior. Don't mock EF; use a real (or realistic) provider instead. For testing a *service* that depends on a repository abstraction, mock the **repository interface** (CSharpBook Ch16 §03), not `DbContext`.
+Mocking `DbSet`/`IQueryable` (Moq etc.) to fake EF is **a bad idea**: `IQueryable` over a mock runs LINQ-to-Objects, not LINQ-to-Entities — so it won't catch translation errors, behaves differently for async, and you end up testing your mock setup, not real behavior. Don't mock EF; use a real (or realistic) provider instead. For testing a *service* that depends on a repository abstraction, mock the **repository interface** (Ch31 §03), not `DbContext`.
 
 ---
 
@@ -79,7 +79,7 @@ public class PostgresFixture : IAsyncLifetime {
 }
 ```
 
-Testcontainers gives the **highest fidelity** — your real DB engine, real migrations, real SQL, real constraints and behaviors — catching everything the others miss. Cost: needs Docker, slower startup. Best practice: **start the container once per collection** (`IAsyncLifetime` + `ICollectionFixture` — CSharpBook Ch16 §01/§05) and reset data between tests, rather than a container per test. Use Testcontainers for the tests that must trust real DB behavior (complex queries, DB-specific features, migration validation).
+Testcontainers gives the **highest fidelity** — your real DB engine, real migrations, real SQL, real constraints and behaviors — catching everything the others miss. Cost: needs Docker, slower startup. Best practice: **start the container once per collection** (`IAsyncLifetime` + `ICollectionFixture` — Ch31 §01/§05) and reset data between tests, rather than a container per test. Use Testcontainers for the tests that must trust real DB behavior (complex queries, DB-specific features, migration validation).
 
 ---
 
@@ -100,9 +100,9 @@ Testcontainers gives the **highest fidelity** — your real DB engine, real migr
 
 ## What to test where
 
-- **Unit-test business logic** that depends on data via a **repository interface mock** — fast, no DB (CSharpBook Ch16 §03).
+- **Unit-test business logic** that depends on data via a **repository interface mock** — fast, no DB (Ch31 §03).
 - **Integration-test EF query/mapping logic** against **SQLite or Testcontainers** — does the query translate, return the right data, enforce constraints?
-- **Integration-test the full API** with `WebApplicationFactory` + a real-ish DB (CSharpBook Ch16 §05, [Ch17 Testing](../31-Testing/README.md)) — the whole vertical slice.
+- **Integration-test the full API** with `WebApplicationFactory` + a real-ish DB (Ch31 §05, [Ch31 Testing](../31-Testing/README.md)) — the whole vertical slice.
 - **Validate migrations** against Testcontainers (apply them to a real engine).
 
 Match the test type to what you're verifying; don't integration-test pure business logic, and don't unit-test (mock) the data layer.
@@ -143,6 +143,6 @@ SQLite differs from your production engine for some features. For DB-specific be
 - Fidelity ladder: **InMemory** (low — not relational, no constraints/translation; Microsoft advises against it), **SQLite in-memory** (medium — real SQL engine; the good **default**, keep the connection open), **Testcontainers** (high — your real DB; for query-heavy/DB-specific/migration tests, start once per collection).
 - **Unit-test business logic** via repository mocks; **integration-test EF queries/mapping** against SQLite/Testcontainers; **validate migrations** against the real engine.
 - Ensure **test isolation** (unique data, Respawn, or transaction rollback); don't trust InMemory or SQLite for production-DB-specific behavior.
-- General testing patterns (`WebApplicationFactory`, Testcontainers, fixtures): CSharpBook Ch16, [Ch17 Testing](../31-Testing/README.md).
+- General testing patterns (`WebApplicationFactory`, Testcontainers, fixtures): Ch31, [Ch31 Testing](../31-Testing/README.md).
 
 → Next: [Questions.md](Questions.md)

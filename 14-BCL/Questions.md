@@ -1,4 +1,4 @@
-# Chapter 02 — BCL — Q & A
+# Chapter 14 — BCL — Q & A
 
 ---
 
@@ -160,7 +160,7 @@ Distributed tracing: an `Activity` is a span (operation with timing, tags, paren
 
 ### Q27. Why is reflection slow and how do you mitigate it?
 
-Each operation is metadata lookup + dynamic dispatch + boxing (~hundreds of ns vs ~1 ns direct). Cache `MemberInfo`, compile to typed delegates (`Expression`/`Delegate.CreateDelegate`), or — best — use **source generators** (compile-time, AOT-safe). See CSharpBook Ch12.
+Each operation is metadata lookup + dynamic dispatch + boxing (~hundreds of ns vs ~1 ns direct). Cache `MemberInfo`, compile to typed delegates (`Expression`/`Delegate.CreateDelegate`), or — best — use **source generators** (compile-time, AOT-safe). See Ch13.
 
 ---
 

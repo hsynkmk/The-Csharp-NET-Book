@@ -101,7 +101,7 @@ options.OnRejected = async (context, ct) => {
 };
 ```
 
-A good rate limiter tells clients **when to retry** via the `Retry-After` header so well-behaved clients back off (and Polly's retry can honor it — [Ch11](../22-Resilience/README.md)). Returning a clear 429 (ideally ProblemDetails) lets clients distinguish throttling from other errors.
+A good rate limiter tells clients **when to retry** via the `Retry-After` header so well-behaved clients back off (and Polly's retry can honor it — [Ch22](../22-Resilience/README.md)). Returning a clear 429 (ideally ProblemDetails) lets clients distinguish throttling from other errors.
 
 ---
 
@@ -116,7 +116,7 @@ The built-in limiter is **per-instance** (in-memory). Across a multi-instance de
 | Concern | Tool |
 |---|---|
 | Too many requests | **Rate limiting** (this file) |
-| Slow/unreliable downstreams | **Resilience** (retry, circuit breaker — [Ch11](../22-Resilience/README.md)) |
+| Slow/unreliable downstreams | **Resilience** (retry, circuit breaker — [Ch22](../22-Resilience/README.md)) |
 | Overload of a scarce resource | **Concurrency limiter** (here) or a `SemaphoreSlim` |
 | Malicious traffic / DDoS | **Gateway/WAF/CDN** (upstream of the app) |
 
@@ -158,6 +158,6 @@ Don't throttle `/health` (it'd cause false unhealthy signals). `DisableRateLimit
 - Four algorithms: **fixed window** (simple, edge-burst), **sliding window** (smoother), **token bucket** (sustained rate + bursts), **concurrency** (simultaneous requests). Pick per endpoint cost.
 - Use **`PartitionedRateLimiter`** to limit **per client** (user/API-key/IP) — a single global limit lets one client starve others.
 - Emit **`Retry-After`** on 429 so clients back off; apply policies via `RequireRateLimiting`/`[EnableRateLimiting]`, exempt infra endpoints.
-- Built-in limits are **per-instance** — use distributed/gateway limiting for global quotas across multiple instances. Rate limiting (protect from clients) complements **resilience** (protect from dependencies, [Ch11](../22-Resilience/README.md)).
+- Built-in limits are **per-instance** — use distributed/gateway limiting for global quotas across multiple instances. Rate limiting (protect from clients) complements **resilience** (protect from dependencies, [Ch22](../22-Resilience/README.md)).
 
-→ Next: [15-OutputCaching.md](../20-DataAndCaching/06-OutputCaching.md)
+→ Next: [06-OutputCaching.md](../20-DataAndCaching/06-OutputCaching.md)

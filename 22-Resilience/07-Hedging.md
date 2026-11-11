@@ -49,7 +49,7 @@ Like retry ([04-Retry.md](04-Retry.md)), hedging runs the operation **more than 
 Hedged POST /charge → attempt 1 AND attempt 2 both reach the server → DOUBLE CHARGE
 ```
 
-Hedging is safe only for **idempotent** operations (reads, GETs, idempotent-keyed writes). Never hedge non-idempotent writes without an idempotency key ([Ch07 §07](../24-Messaging/07-Patterns.md)) — and even then, concurrent duplicates stress the dedup logic. In practice, **hedge reads, not writes.**
+Hedging is safe only for **idempotent** operations (reads, GETs, idempotent-keyed writes). Never hedge non-idempotent writes without an idempotency key ([Ch24 §07](../24-Messaging/07-Patterns.md)) — and even then, concurrent duplicates stress the dedup logic. In practice, **hedge reads, not writes.**
 
 ---
 

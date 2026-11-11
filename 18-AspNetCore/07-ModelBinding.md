@@ -46,7 +46,7 @@ Only **one body** parameter is allowed (the body is a single stream). MVC's `[Ap
 
 ## Simple type conversion
 
-The binder converts route/query/header **strings** to target types via `TryParse`/`IParsable<T>` (CSharpBook Ch04 §06):
+The binder converts route/query/header **strings** to target types via `TryParse`/`IParsable<T>` (Ch04 §06):
 
 ```csharp
 app.MapGet("/items", (int page, bool active, DateTime since, Guid id) => ...);
@@ -77,7 +77,7 @@ app.MapPost("/orders", (CreateOrder dto) => ...);   // dto bound from JSON body 
 public record CreateOrder(int CustomerId, List<LineItem> Items, decimal Total);
 ```
 
-Complex types bind from the JSON body using **System.Text.Json** (the same serializer/options as [Ch13 §05](../15-IO/05-SystemTextJson.md) / [Ch02 §05](../15-IO/05-SystemTextJson.md)). Records work great as DTOs (immutable, bind via constructor). Configure binding-wide JSON options:
+Complex types bind from the JSON body using **System.Text.Json** (the same serializer/options as [Ch15 §05](../15-IO/05-SystemTextJson.md) / [Ch15 §05](../15-IO/05-SystemTextJson.md)). Records work great as DTOs (immutable, bind via constructor). Configure binding-wide JSON options:
 
 ```csharp
 builder.Services.ConfigureHttpJsonOptions(o => {

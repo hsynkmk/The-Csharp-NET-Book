@@ -128,7 +128,7 @@ Debug.Assert(index >= 0, "index must be non-negative");    // Debug-only asserti
 Debug.WriteLine($"value = {value}");
 ```
 
-`Debug.Assert` fires only in Debug builds — a cheap invariant check. `[Conditional("DEBUG")]` elides call sites in Release (see [Chapter 12 §03](../13-Reflection/03-Attributes.md)).
+`Debug.Assert` fires only in Debug builds — a cheap invariant check. `[Conditional("DEBUG")]` elides call sites in Release (see [Chapter 13 §03](../13-Reflection/03-Attributes.md)).
 
 ---
 
@@ -167,7 +167,7 @@ dotnet-trace collect -p <pid> --profile gc-verbose    # GC events
 # produces a .nettrace, view in PerfView / Visual Studio / speedscope
 ```
 
-Low-overhead, no debugger needed — safe in production. See [08-Profiling.md](../32-Performance/README.md).
+Low-overhead, no debugger needed — safe in production. See [32-Performance](../32-Performance/README.md).
 
 ### `dotnet-gcdump` — heap snapshot for leaks
 
@@ -229,4 +229,4 @@ For startup bugs, `Debugger.Launch()` / `System.Diagnostics.Debugger.Break()` in
 - Ship portable PDBs + SourceLink to step into source.
 - Debug with Debug builds; for Release-only issues, capture dumps/traces.
 
-→ Next: [08-Profiling.md](../32-Performance/README.md)
+→ Next: [32-Performance](../32-Performance/README.md)

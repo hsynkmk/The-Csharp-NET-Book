@@ -2,7 +2,7 @@
 
 ## A hosted service that drains a channel
 
-The standard in-process job pattern: a **`Channel<T>`** ([01-ChannelOfT.md](01-ChannelOfT.md)) holds queued work, and a **`BackgroundService`** ([Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)) consumes it. Producers (API endpoints, other services) enqueue and return immediately; the background worker processes items independently. This decouples request latency from work duration without any external broker.
+The standard in-process job pattern: a **`Channel<T>`** ([01-ChannelOfT.md](01-ChannelOfT.md)) holds queued work, and a **`BackgroundService`** ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)) consumes it. Producers (API endpoints, other services) enqueue and return immediately; the background worker processes items independently. This decouples request latency from work duration without any external broker.
 
 ```csharp
 // 1. The queue abstraction (registered as a singleton, shared by producers + consumer)
@@ -59,7 +59,7 @@ This is the canonical pattern: a singleton queue, a `BackgroundService` consumer
 
 ## The scope-per-item rule
 
-A `BackgroundService` is a **singleton**, but work items often need **scoped** services (a `DbContext`, a repository, the current operation's services). You can't inject scoped services into the singleton worker (captive dependency — [Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)). The fix, shown above: **create a DI scope per work item** and resolve scoped services from it:
+A `BackgroundService` is a **singleton**, but work items often need **scoped** services (a `DbContext`, a repository, the current operation's services). You can't inject scoped services into the singleton worker (captive dependency — [Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)). The fix, shown above: **create a DI scope per work item** and resolve scoped services from it:
 
 ```csharp
 await using var scope = services.CreateAsyncScope();
@@ -68,13 +68,13 @@ var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();   // scoped, 
 // scope disposed → db disposed, like end-of-request
 ```
 
-Each work item gets a fresh scope (its own `DbContext`, etc.), exactly like a web request gets a scope. This is the single most important detail in background-queue code — forgetting it leads to sharing one `DbContext` across all items (thread-safety violations, stale data — [Ch05 §01](../19-EFCore/01-DbContext.md)).
+Each work item gets a fresh scope (its own `DbContext`, etc.), exactly like a web request gets a scope. This is the single most important detail in background-queue code — forgetting it leads to sharing one `DbContext` across all items (thread-safety violations, stale data — [Ch19 §01](../19-EFCore/01-DbContext.md)).
 
 ---
 
 ## Error handling per item
 
-Wrap each item's processing in try/catch so **one failing item doesn't tear down the worker** (an unhandled exception in `ExecuteAsync` stops the `BackgroundService` by default — [Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)):
+Wrap each item's processing in try/catch so **one failing item doesn't tear down the worker** (an unhandled exception in `ExecuteAsync` stops the `BackgroundService` by default — [Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)):
 
 ```csharp
 try { await work(scope.ServiceProvider, ct); }
@@ -97,13 +97,13 @@ protected override async Task ExecuteAsync(CancellationToken stoppingToken) {
 }
 ```
 
-`ReadAllAsync(stoppingToken)` stops yielding when cancellation is requested, so in-flight items finish (within the host's shutdown timeout — [Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)) and queued-but-unstarted items are dropped (in-memory). If you must not lose queued work on shutdown, use a **durable** queue (a broker — later in this chapter) instead of an in-memory channel.
+`ReadAllAsync(stoppingToken)` stops yielding when cancellation is requested, so in-flight items finish (within the host's shutdown timeout — [Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)) and queued-but-unstarted items are dropped (in-memory). If you must not lose queued work on shutdown, use a **durable** queue (a broker — later in this chapter) instead of an in-memory channel.
 
 ---
 
 ## In-process queue vs broker — when to graduate
 
-This in-process pattern (the same ground as [Ch08 Background Processing](../25-BackgroundProcessing/README.md)) is great for:
+This in-process pattern (the same ground as [Ch25 Background Processing](../25-BackgroundProcessing/README.md)) is great for:
 - Offloading slow work from the request path (send email, generate a report, call a slow API) **within one app**.
 - Work where losing queued items on restart is acceptable.
 
@@ -147,6 +147,6 @@ Ignoring `stoppingToken` prevents graceful shutdown (forced termination, dropped
 - **Create a DI scope per work item** (`CreateAsyncScope`) so each job can use scoped services (`DbContext`) — the singleton worker can't inject them directly (captive dependency).
 - **Wrap each item in try/catch** so one failure doesn't stop the worker; log/retry/dead-letter failed items.
 - Honor the **stopping token** for graceful shutdown (in-flight items finish within the shutdown timeout; queued items are dropped — in-memory).
-- Use this for in-process offloading where losing queued items on restart is OK; **graduate to a broker** for durability, cross-service delivery, independent scaling, and built-in delivery guarantees. (See also [Ch08](../25-BackgroundProcessing/README.md).)
+- Use this for in-process offloading where losing queued items on restart is OK; **graduate to a broker** for durability, cross-service delivery, independent scaling, and built-in delivery guarantees. (See also [Ch25](../25-BackgroundProcessing/README.md).)
 
 → Next: [03-RabbitMQ.md](03-RabbitMQ.md)

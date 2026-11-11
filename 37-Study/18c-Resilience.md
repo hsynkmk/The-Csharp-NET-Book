@@ -135,7 +135,7 @@ Call-level strategies aren't enough:
 - **Graceful degradation** is a per-dependency decision: which features must work when the
   recommendation service is down?
 - **Health checks + graceful shutdown** make the system resilient to instance churn
-  ([04](16-AspNetCore.md), [20c](20c-BackgroundProcessing.md)).
+  ([16](16-AspNetCore.md), [20c](20c-BackgroundProcessing.md)).
 
 ---
 
@@ -274,10 +274,10 @@ A: For non-idempotent operations — if the first attempt succeeded but the resp
   latency still looks fine.
 - **Load shedding is the strategy people forget**: when you're saturated, rejecting some requests
   fast (429) preserves service for the rest. Rate limiting at the edge is the same idea applied
-  proactively ([04](16-AspNetCore.md)).
+  proactively ([16](16-AspNetCore.md)).
 - **`Microsoft.Extensions.Resilience` binds pipeline options to configuration**, so you can tune
   break duration and retry counts per environment and validate them at startup — far better than
-  constants compiled into the code ([03](15-DI-Hosting-Config.md)).
+  constants compiled into the code ([15](15-DI-Hosting-Config.md)).
 - **The idempotency key belongs to the client, not the server.** The client generates it once for
   a logical operation and reuses it across every retry — which is what makes retry-after-timeout
   correct rather than hopeful.
@@ -289,7 +289,7 @@ A: For non-idempotent operations — if the first attempt succeeded but the resp
   ([18b](18b-Http-gRPC-SignalR.md)).
 - **Test the failure paths.** Chaos experiments, or at minimum an integration test with a
   Testcontainer you stop mid-test, are the only way to know your fallback actually works
-  ([17](28-Testing.md)).
+  ([28](28-Testing.md)).
 - **A half-open circuit is a single point of contention** under high concurrency — the trial call
   matters, so make sure your breaker only admits one and doesn't stampede the recovering
   dependency with the full load the instant it closes.

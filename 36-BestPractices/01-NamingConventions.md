@@ -2,7 +2,7 @@
 
 ## Why conventions matter
 
-Consistent naming makes code readable without thinking — you instantly know `_count` is a private field, `Count` is a public member, and `count` is a local. The .NET ecosystem follows a well-established set of conventions; matching them makes your code look like it belongs. These are the conventions enforced by the BCL, the C# style analyzers, and `.editorconfig` (see [Chapter 15 §06](../30-BuildTooling/06-EditorConfig.md)).
+Consistent naming makes code readable without thinking — you instantly know `_count` is a private field, `Count` is a public member, and `count` is a local. The .NET ecosystem follows a well-established set of conventions; matching them makes your code look like it belongs. These are the conventions enforced by the BCL, the C# style analyzers, and `.editorconfig` (see [Chapter 30 §06](../30-BuildTooling/06-EditorConfig.md)).
 
 ---
 

@@ -1,4 +1,4 @@
-# Chapter 21 — Performance & Tooling — Coding Problems
+# Chapter 32 — Performance & Tooling — Coding Problems
 
 Profile a sample app, find and fix regressions. Each problem has a hidden solution — attempt it first.
 
@@ -128,7 +128,7 @@ public Task<Order?> GetOrderAsync(int id, CancellationToken ct = default)
     => _httpClient.GetFromJsonAsync<Order>($"/orders/{id}", ct);
 ```
 
-Never block on async with `.Result`/`.Wait()`; propagate `await` up the call chain ([10-CommonWins.md](10-CommonWins.md), [CSharpBook Ch08](../08-Concurrency/README.md)).
+Never block on async with `.Result`/`.Wait()`; propagate `await` up the call chain ([10-CommonWins.md](10-CommonWins.md), [Ch08](../08-Concurrency/README.md)).
 </details>
 
 ---
@@ -157,7 +157,7 @@ var rows = await db.Orders
     .ToListAsync();
 ```
 
-The VS **Database** profiler exposes N+1 as a flood of identical small queries ([07-VisualStudioProfiler.md](07-VisualStudioProfiler.md), [Ch05 §02](../19-EFCore/02-Querying.md)).
+The VS **Database** profiler exposes N+1 as a flood of identical small queries ([07-VisualStudioProfiler.md](07-VisualStudioProfiler.md), [Ch19 §02](../19-EFCore/02-Querying.md)).
 </details>
 
 ---
@@ -182,7 +182,7 @@ int Sum(ReadOnlySpan<char> csv) {
 }
 ```
 
-`Span<char>` slices the original string without allocating substrings or an array — a major GC-pressure win on hot paths ([10-CommonWins.md](10-CommonWins.md), [CSharpBook Ch09 §05](../09-MemoryPerformance/README.md)). Verify with allocation profiling ([04-DotnetTrace.md](04-DotnetTrace.md)).
+`Span<char>` slices the original string without allocating substrings or an array — a major GC-pressure win on hot paths ([10-CommonWins.md](10-CommonWins.md), [Ch09](../09-MemoryPerformance/README.md)). Verify with allocation profiling ([04-DotnetTrace.md](04-DotnetTrace.md)).
 </details>
 
 ---
@@ -203,7 +203,7 @@ public class StatsService(HybridCache cache, IStatsRepo repo) {
 }
 ```
 
-`HybridCache` caches the result and provides **stampede protection** (concurrent requests for a cold key don't all recompute) ([Ch06 §05](../20-DataAndCaching/05-HybridCache.md)). Cache only what profiling shows is hot, with sensible expiry ([10-CommonWins.md](10-CommonWins.md)).
+`HybridCache` caches the result and provides **stampede protection** (concurrent requests for a cold key don't all recompute) ([Ch20 §05](../20-DataAndCaching/05-HybridCache.md)). Cache only what profiling shows is hot, with sensible expiry ([10-CommonWins.md](10-CommonWins.md)).
 </details>
 
 ---
@@ -290,7 +290,7 @@ Invalid input is a *common* case here, so throwing/catching per call is expensiv
 public int Parse(string s) => int.TryParse(s, out var n) ? n : 0;
 ```
 
-Reserve exceptions for genuinely exceptional cases; use `Try...`/result patterns for expected failures ([10-CommonWins.md](10-CommonWins.md), [CSharpBook Ch17](../36-BestPractices/README.md)). Exception count in counters drops.
+Reserve exceptions for genuinely exceptional cases; use `Try...`/result patterns for expected failures ([10-CommonWins.md](10-CommonWins.md), [Ch36](../36-BestPractices/README.md)). Exception count in counters drops.
 </details>
 
 ---
@@ -314,7 +314,7 @@ public class OrderMetrics {
 dotnet-counters monitor -p <pid> --counters MyApp.Orders
 ```
 
-The `Meter`/`Counter` ([Ch12 §05](../26-Observability/05-Metrics.md)) is published via EventPipe and shown live by dotnet-counters ([03-DotnetCounters.md](03-DotnetCounters.md), [09-ETW-EventPipe.md](09-ETW-EventPipe.md)) — no full observability backend needed for local diagnosis.
+The `Meter`/`Counter` ([Ch26 §05](../26-Observability/05-Metrics.md)) is published via EventPipe and shown live by dotnet-counters ([03-DotnetCounters.md](03-DotnetCounters.md), [09-ETW-EventPipe.md](09-ETW-EventPipe.md)) — no full observability backend needed for local diagnosis.
 </details>
 
 ---

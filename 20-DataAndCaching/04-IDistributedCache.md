@@ -75,7 +75,7 @@ byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(product);          // JSON (r
 
 This is the fundamental trade-off vs `IMemoryCache`: a distributed cache is **shared and survives instance restarts**, but each access costs serialization + a network round-trip (sub-millisecond to Redis, but not free). So:
 - Cache items worth the round-trip (expensive to compute/fetch, reused across instances).
-- Use an efficient serializer (System.Text.Json with source-gen, or MessagePack/protobuf for hot paths — [Ch02 §05](../15-IO/05-SystemTextJson.md)).
+- Use an efficient serializer (System.Text.Json with source-gen, or MessagePack/protobuf for hot paths — [Ch15 §05](../15-IO/05-SystemTextJson.md)).
 - Don't cache tiny, cheap-to-recompute values in a distributed cache (the round-trip may cost more than recomputing).
 
 ---
@@ -112,8 +112,8 @@ Use **`IMemoryCache`** for hot per-instance data; **`IDistributedCache`** when i
 
 - **Shared session / token state** across instances (sticky-session-free scaling).
 - **Expensive shared computations** reused by all instances.
-- **Rate-limit counters** that must be global ([Ch04 §14](../18-AspNetCore/14-RateLimiting.md)).
-- **Output cache backing store** for multi-instance consistency ([Ch04 §15](06-OutputCaching.md)).
+- **Rate-limit counters** that must be global ([Ch18 §14](../18-AspNetCore/14-RateLimiting.md)).
+- **Output cache backing store** for multi-instance consistency ([Ch20 §06](06-OutputCaching.md)).
 - Reducing load on a shared database from many app instances.
 
 ---
@@ -138,7 +138,7 @@ Large serialized blobs are slow to transfer and pressure the cache server. Cache
 
 ### Redis unavailability
 
-If Redis is down, cache calls fail/timeout — make sure the app degrades gracefully (treat a cache miss/error as "fetch from source"), and apply resilience (timeouts, circuit breaker — [Ch11](../22-Resilience/README.md)). Don't let a cache outage take down the app.
+If Redis is down, cache calls fail/timeout — make sure the app degrades gracefully (treat a cache miss/error as "fetch from source"), and apply resilience (timeouts, circuit breaker — [Ch22](../22-Resilience/README.md)). Don't let a cache outage take down the app.
 
 ### Stale data without invalidation
 

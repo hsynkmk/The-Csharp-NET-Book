@@ -4,7 +4,7 @@
 
 When your app calls another API, it usually must authenticate — most commonly with a **bearer token** (JWT/OAuth access token), sometimes with a client certificate or API key. This file covers the **client side**: acquiring tokens, attaching them to requests, refreshing them, and the OAuth client-credentials flow for service-to-service auth.
 
-> The **server side** (validating tokens, issuing them, ASP.NET Core Identity, OAuth/OIDC) is **[Chapter 10 — Identity & Security](../23-Security/README.md)**. Here we're the *caller*.
+> The **server side** (validating tokens, issuing them, ASP.NET Core Identity, OAuth/OIDC) is **[Chapter 23 — Identity & Security](../23-Security/README.md)**. Here we're the *caller*.
 
 ```csharp
 // Attach a bearer token to a single request
@@ -20,7 +20,7 @@ public class BearerTokenHandler(ITokenProvider tokens) : DelegatingHandler {
 builder.Services.AddHttpClient<ApiClient>().AddHttpMessageHandler<BearerTokenHandler>();
 ```
 
-A `DelegatingHandler` ([03-DelegatingHandlers.md](04-DelegatingHandlers.md)) is the clean place to attach auth — every outbound call gets the token without per-call code.
+A `DelegatingHandler` ([04-DelegatingHandlers.md](04-DelegatingHandlers.md)) is the clean place to attach auth — every outbound call gets the token without per-call code.
 
 ---
 
@@ -64,7 +64,7 @@ Hand-coding token acquisition, caching, refresh, and the various OAuth flows is 
 - **`Microsoft.Extensions.ServiceDiscovery` / `IHttpClientFactory` + a token handler** — wire a token provider into the handler pipeline.
 - **IdentityModel** (`Duende.IdentityModel`) — helpers for token endpoints, client credentials, token caching.
 - **`Microsoft.Identity.Web` / MSAL** — for Microsoft Entra ID (Azure AD): acquires and caches tokens, handles refresh, supports managed identity. The standard for Azure-hosted services calling Azure-protected APIs.
-- **Managed identity** (`DefaultAzureCredential`) — for Azure-to-Azure calls, **no secrets at all** ([Ch20 Azure](../35-Azure/README.md)).
+- **Managed identity** (`DefaultAzureCredential`) — for Azure-to-Azure calls, **no secrets at all** ([Ch35 Azure](../35-Azure/README.md)).
 
 ```csharp
 // Microsoft.Identity.Web — acquire a token for a downstream API (handles caching/refresh)
@@ -123,7 +123,7 @@ Bearer tokens (OAuth) are the modern default for most APIs; the others fit speci
 
 ## Secrets management
 
-Whatever the scheme, the **credentials are secrets** — handle them properly ([Ch03 §07](../17-HostingDIConfig/07-IConfiguration.md), [Ch10](../23-Security/README.md)):
+Whatever the scheme, the **credentials are secrets** — handle them properly ([Ch17 §07](../17-HostingDIConfig/07-IConfiguration.md), [Ch23](../23-Security/README.md)):
 - **Never** hardcode client secrets / API keys / passwords in source or `appsettings.json`.
 - Local dev → User Secrets; production → environment variables or a **secret store** (Azure Key Vault, AWS Secrets Manager).
 - **Best**: use **managed identity** (`DefaultAzureCredential`) for Azure-to-Azure calls — no secret to store, rotate, or leak at all.
@@ -164,6 +164,6 @@ Scattering token attachment per call is repetitive and error-prone. Centralize i
 - **Service-to-service** auth uses the **OAuth client-credentials** flow (client id + secret → access token); **cache the token** and **refresh before expiry** (don't fetch per request).
 - **Use a library** (MSAL/`Microsoft.Identity.Web`, IdentityModel) or **managed identity** (`DefaultAzureCredential`, no secrets) — don't hand-roll OAuth flows/caching/refresh.
 - Handle **token expiry** with refresh-and-retry-once on 401 (clone the single-use request); other schemes (API key, mTLS) fit specific needs.
-- **Secrets** (client secrets/API keys) belong in User Secrets (dev) / env vars or a vault (prod), never in source — or eliminate them with managed identity. Server-side validation/issuance: [Ch10](../23-Security/README.md).
+- **Secrets** (client secrets/API keys) belong in User Secrets (dev) / env vars or a vault (prod), never in source — or eliminate them with managed identity. Server-side validation/issuance: [Ch23](../23-Security/README.md).
 
 → Next: [06-Sockets.md](06-Sockets.md)

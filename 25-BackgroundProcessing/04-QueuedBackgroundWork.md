@@ -2,7 +2,7 @@
 
 ## Offloading work from the request path
 
-The most common background pattern: a request handler **enqueues** work and returns immediately; a `BackgroundService` **dequeues** and processes it. This decouples request latency from work duration — the user gets a fast 202 response, the slow work (email, report, external API call) happens off the request thread. In-process, this uses a **`Channel<T>`** ([Ch07 §01](../24-Messaging/01-ChannelOfT.md)); the consumer is a hosted service ([02-BackgroundService.md](02-BackgroundService.md)).
+The most common background pattern: a request handler **enqueues** work and returns immediately; a `BackgroundService` **dequeues** and processes it. This decouples request latency from work duration — the user gets a fast 202 response, the slow work (email, report, external API call) happens off the request thread. In-process, this uses a **`Channel<T>`** ([Ch24 §01](../24-Messaging/01-ChannelOfT.md)); the consumer is a hosted service ([02-BackgroundService.md](02-BackgroundService.md)).
 
 ```
 HTTP request → handler enqueues a work item → returns 202 (fast)
@@ -12,7 +12,7 @@ HTTP request → handler enqueues a work item → returns 202 (fast)
        BackgroundService consumer → processes items (slow, off-request)
 ```
 
-> This overlaps with [Ch07 §02 (Background Queues)](../24-Messaging/02-BackgroundQueues.md) — that file frames it from the messaging angle; here it's the canonical background-processing pattern with the **scope-per-item** rule front and center.
+> This overlaps with [Ch24 §02 (Background Queues)](../24-Messaging/02-BackgroundQueues.md) — that file frames it from the messaging angle; here it's the canonical background-processing pattern with the **scope-per-item** rule front and center.
 
 ---
 
@@ -101,7 +101,7 @@ await using var scope = services.CreateAsyncScope();
 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();    // fresh, isolated per item
 ```
 
-A `DbContext` is scoped and not thread-safe ([Ch05 §01](../19-EFCore/01-DbContext.md)); sharing one across many background items is a serious bug. The scope-per-item pattern mirrors the per-request scope — each unit of work is isolated. (Same rule for any scoped service.)
+A `DbContext` is scoped and not thread-safe ([Ch19 §01](../19-EFCore/01-DbContext.md)); sharing one across many background items is a serious bug. The scope-per-item pattern mirrors the per-request scope — each unit of work is isolated. (Same rule for any scoped service.)
 
 ---
 
@@ -141,7 +141,7 @@ Bound the parallelism (`MaxDegreeOfParallelism`) so you don't overwhelm downstre
 
 ## In-process vs durable queue
 
-This in-process queue loses unprocessed items on restart/crash (the channel is in memory). For **durability**, use a broker ([Ch07](../24-Messaging/README.md)) or a durable job library ([06-Hangfire.md](06-Hangfire.md)/[07-QuartzNet.md](07-QuartzNet.md)):
+This in-process queue loses unprocessed items on restart/crash (the channel is in memory). For **durability**, use a broker ([Ch24](../24-Messaging/README.md)) or a durable job library ([06-Hangfire.md](06-Hangfire.md)/[07-QuartzNet.md](07-QuartzNet.md)):
 
 - **In-process channel** — fast, simple; fine when losing queued items on restart is acceptable (e.g., best-effort notifications).
 - **Durable broker/job store** — when you must not lose work (the job must run even across a crash/restart).
@@ -184,6 +184,6 @@ The enqueued closure outlives the request; don't capture the request's `HttpCont
 - **Create a fresh DI scope per work item** (`CreateAsyncScope`) and resolve scoped services (`DbContext`) from it — the singleton consumer can't inject them, and sharing one across items corrupts state. This is the cardinal rule.
 - Capture **plain data** in the enqueued closure (not request-scoped objects); resolve scoped services from the per-item scope's provider.
 - Use a **bounded** channel for back-pressure (`Wait`) or load-shedding (`Drop*`); bound parallelism (`MaxDegreeOfParallelism`) to protect downstreams; wrap each item in try/catch.
-- In-memory queues lose items on restart — use a **broker** ([Ch07](../24-Messaging/README.md)) or **durable job store** ([06](06-Hangfire.md)/[07](07-QuartzNet.md)) when work must not be lost.
+- In-memory queues lose items on restart — use a **broker** ([Ch24](../24-Messaging/README.md)) or **durable job store** ([06](06-Hangfire.md)/[07](07-QuartzNet.md)) when work must not be lost.
 
 → Next: [05-ScheduledTasks.md](05-ScheduledTasks.md)

@@ -2,7 +2,7 @@
 
 ## The traces pillar
 
-A **trace** follows one request across services, recording each step (**span**) with timing and parent/child relationships — the pillar that shows *where time went* and *where a failure occurred* in a distributed call ([01-WhatIsObservability.md](01-WhatIsObservability.md)). In .NET, a span is an **`Activity`**, created from an **`ActivitySource`** — which **is** the OpenTelemetry tracing API ([Ch02 §08](../14-BCL/03-Diagnostics.md)).
+A **trace** follows one request across services, recording each step (**span**) with timing and parent/child relationships — the pillar that shows *where time went* and *where a failure occurred* in a distributed call ([01-WhatIsObservability.md](01-WhatIsObservability.md)). In .NET, a span is an **`Activity`**, created from an **`ActivitySource`** — which **is** the OpenTelemetry tracing API ([Ch14 §03](../14-BCL/03-Diagnostics.md)).
 
 ```csharp
 private static readonly ActivitySource Source = new("Shop.Orders", "1.0");
@@ -22,7 +22,7 @@ public async Task<Order> PlaceOrderAsync(OrderRequest req) {
 }
 ```
 
-> The `Activity`/`ActivitySource` mechanics (null-when-no-listener, tags, events, status) are in [Ch02 §08](../14-BCL/03-Diagnostics.md). This file focuses on **distributed tracing**: spans, context propagation, and reading traces.
+> The `Activity`/`ActivitySource` mechanics (null-when-no-listener, tags, events, status) are in [Ch14 §03](../14-BCL/03-Diagnostics.md). This file focuses on **distributed tracing**: spans, context propagation, and reading traces.
 
 ---
 
@@ -40,7 +40,7 @@ Trace (TraceId: abc123)
     span "publish OrderPlaced"         [8ms]
 ```
 
-A child `Activity` automatically links to the current one (`Activity.Current`, flowed via `AsyncLocal` — [Ch02 §12](../08-Concurrency/README.md)), building the tree. Each span has a **TraceId** (shared across the whole trace) and a **SpanId** (unique per span), plus timing, tags (attributes), events, and status. Reading the tree, you see exactly which operation dominated the latency or failed — the core value of tracing.
+A child `Activity` automatically links to the current one (`Activity.Current`, flowed via `AsyncLocal` — [Ch08](../08-Concurrency/README.md)), building the tree. Each span has a **TraceId** (shared across the whole trace) and a **SpanId** (unique per span), plus timing, tags (attributes), events, and status. Reading the tree, you see exactly which operation dominated the latency or failed — the core value of tracing.
 
 ---
 
@@ -53,7 +53,7 @@ Service A (span X, trace abc) → HTTP call with header: traceparent: 00-abc...-
 Service B receives it → its spans are children of X, in trace abc → ONE end-to-end trace across A and B
 ```
 
-In .NET this is **automatic**: `HttpClient` injects `traceparent` on outbound calls, and ASP.NET Core extracts it on inbound requests (when tracing is enabled — [07-OpenTelemetry.md](07-OpenTelemetry.md)) — so a request's trace flows seamlessly across service boundaries with no manual work. For non-HTTP transports (messaging), you propagate the context in message headers ([Ch07](../24-Messaging/README.md)) so a trace continues through a queue. This propagation is what makes a microservices request observable end-to-end.
+In .NET this is **automatic**: `HttpClient` injects `traceparent` on outbound calls, and ASP.NET Core extracts it on inbound requests (when tracing is enabled — [07-OpenTelemetry.md](07-OpenTelemetry.md)) — so a request's trace flows seamlessly across service boundaries with no manual work. For non-HTTP transports (messaging), you propagate the context in message headers ([Ch24](../24-Messaging/README.md)) so a trace continues through a queue. This propagation is what makes a microservices request observable end-to-end.
 
 ---
 
@@ -89,7 +89,7 @@ Trace shows: span "inventory" failed (TraceId abc123)
 
 ## Near-zero cost when uncollected
 
-`StartActivity` returns **`null`** when no listener (tracing/OTel) is subscribed — so the `activity?.` calls no-op, and instrumentation costs ~nothing when not collecting ([Ch02 §08](../14-BCL/03-Diagnostics.md)). This means you can **instrument liberally** — add spans around meaningful operations — without worrying about overhead in environments where tracing is off. Create the `ActivitySource` **once** (static).
+`StartActivity` returns **`null`** when no listener (tracing/OTel) is subscribed — so the `activity?.` calls no-op, and instrumentation costs ~nothing when not collecting ([Ch14 §03](../14-BCL/03-Diagnostics.md)). This means you can **instrument liberally** — add spans around meaningful operations — without worrying about overhead in environments where tracing is off. Create the `ActivitySource` **once** (static).
 
 ---
 
@@ -110,7 +110,7 @@ Sampling controls trace cost while keeping enough data to diagnose problems. **T
 
 ### Not propagating context across non-HTTP boundaries
 
-HTTP propagates `traceparent` automatically; **messaging/queues don't** — you must propagate the context in message headers, or the trace breaks at the queue ([Ch07](../24-Messaging/README.md)).
+HTTP propagates `traceparent` automatically; **messaging/queues don't** — you must propagate the context in message headers, or the trace breaks at the queue ([Ch24](../24-Messaging/README.md)).
 
 ### Creating `ActivitySource` per operation
 

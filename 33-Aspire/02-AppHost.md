@@ -29,7 +29,7 @@ builder.Build().Run();
 
 ## `DistributedApplication.CreateBuilder`
 
-The AppHost mirrors the familiar host-builder pattern ([Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)): `DistributedApplication.CreateBuilder(args)` returns a builder, you add resources to it, then `Build().Run()`. But instead of registering DI services, you're declaring **resources** in an *app model* — an in-memory graph that Aspire materializes (starting containers, launching projects, injecting configuration) when it runs.
+The AppHost mirrors the familiar host-builder pattern ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)): `DistributedApplication.CreateBuilder(args)` returns a builder, you add resources to it, then `Build().Run()`. But instead of registering DI services, you're declaring **resources** in an *app model* — an in-memory graph that Aspire materializes (starting containers, launching projects, injecting configuration) when it runs.
 
 ---
 
@@ -107,7 +107,7 @@ Without `WithReference`, the consumer doesn't get the dependency's connection st
 
 ### Startup races (no `WaitFor`)
 
-A service may start before its database container is accepting connections, causing transient startup errors. Use `WaitFor` (and rely on resilience — [Ch11](../22-Resilience/README.md)) to order/retry.
+A service may start before its database container is accepting connections, causing transient startup errors. Use `WaitFor` (and rely on resilience — [Ch22](../22-Resilience/README.md)) to order/retry.
 
 ### Losing data on restart
 

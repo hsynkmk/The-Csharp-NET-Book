@@ -24,7 +24,7 @@
 | [Questions.md](Questions.md) | Drilling questions. |
 | [Coding.md](Coding.md) | Unit and integration tests, mocks, containers, components, property tests, flaky-test fixes. |
 
-**Benchmarking** (BenchmarkDotNet) lives in [Chapter 32 — Performance](../32-Performance/02-BenchmarkDotNet.md), next to the profilers.
+**Benchmarking** (BenchmarkDotNet) lives in [Chapter 32 §02 — Performance](../32-Performance/02-BenchmarkDotNet.md), next to the profilers.
 
 ---
 

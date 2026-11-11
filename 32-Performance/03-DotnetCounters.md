@@ -2,7 +2,7 @@
 
 ## Live metrics from a running process
 
-**`dotnet-counters`** is a command-line tool that shows **live performance counters** from a running .NET process — GC activity, exception rate, thread-pool state, heap size, JIT stats, and any custom `Meter`-based counters ([Ch12 §05](../26-Observability/05-Metrics.md)). It's the **first tool to reach for** when a live app is misbehaving ("it's slow / using too much memory / pegging CPU") because it gives an immediate, low-overhead, near-real-time view of *what the runtime is doing* — without attaching a debugger or stopping the process. It answers "what's happening *right now*?" before you dig deeper with a trace ([04-DotnetTrace.md](04-DotnetTrace.md)) or dump ([05-DotnetDump.md](05-DotnetDump.md)).
+**`dotnet-counters`** is a command-line tool that shows **live performance counters** from a running .NET process — GC activity, exception rate, thread-pool state, heap size, JIT stats, and any custom `Meter`-based counters ([Ch26 §05](../26-Observability/05-Metrics.md)). It's the **first tool to reach for** when a live app is misbehaving ("it's slow / using too much memory / pegging CPU") because it gives an immediate, low-overhead, near-real-time view of *what the runtime is doing* — without attaching a debugger or stopping the process. It answers "what's happening *right now*?" before you dig deeper with a trace ([04-DotnetTrace.md](04-DotnetTrace.md)) or dump ([05-DotnetDump.md](05-DotnetDump.md)).
 
 ```bash
 dotnet-counters monitor --process-id 1234                          # live dashboard
@@ -25,7 +25,7 @@ dotnet-counters collect -p 1234 --format csv -o counters.csv       # record to a
 | **Exception Count** | exceptions/sec (high → exceptions used for control flow / a failing path) |
 | **ThreadPool Thread Count** | growing → thread-pool starvation (sync-over-async — [10-CommonWins.md](10-CommonWins.md)) |
 | **ThreadPool Queue Length** | work waiting for threads (starvation signal) |
-| **Monitor Lock Contention Count** | lock contention ([CSharpBook Ch08](../08-Concurrency/README.md)) |
+| **Monitor Lock Contention Count** | lock contention ([Ch08](../08-Concurrency/README.md)) |
 
 Reading these quickly narrows the problem: high allocation rate + frequent Gen2 → a memory/GC issue; growing thread-pool count + queue → starvation; high exception count → an error path or exceptions-as-control-flow.
 
@@ -46,7 +46,7 @@ It tells you the *category* of problem; you then use the deeper tool (trace/dump
 
 ## Custom metrics
 
-`dotnet-counters` shows any counters published via the `Meter` API ([Ch12 §05](../26-Observability/05-Metrics.md)) — so your app's own business metrics appear alongside runtime ones:
+`dotnet-counters` shows any counters published via the `Meter` API ([Ch26 §05](../26-Observability/05-Metrics.md)) — so your app's own business metrics appear alongside runtime ones:
 
 ```bash
 dotnet-counters monitor -p 1234 --counters MyApp.Orders   # your custom Meter
@@ -91,7 +91,7 @@ A single snapshot misses trends. Use `monitor` to watch live, or `collect` to re
 
 - **`dotnet-counters`** shows **live runtime counters** (GC heap/collections, allocation rate, CPU, exceptions, **thread-pool count/queue**, lock contention) plus custom `Meter` counters — the **low-overhead first tool** for a misbehaving live process (no restart, cross-platform, production-safe).
 - It **categorizes** the problem fast: climbing heap/allocation → GC/leak; growing thread-pool count+queue → **starvation** (often sync-over-async); high CPU → capture a trace; spiking exceptions → a failing path.
-- It reads via **EventPipe** ([09-ETW-EventPipe.md](09-ETW-EventPipe.md)) and shows your app's **custom metrics** ([Ch12 §05](../26-Observability/05-Metrics.md)) live.
+- It reads via **EventPipe** ([09-ETW-EventPipe.md](09-ETW-EventPipe.md)) and shows your app's **custom metrics** ([Ch26 §05](../26-Observability/05-Metrics.md)) live.
 - Use it for **triage**, then escalate to **dotnet-trace** (CPU/alloc hot spots — [04](04-DotnetTrace.md)) or **dotnet-dump** (heap/leaks — [05](05-DotnetDump.md)) for the exact cause.
 
 → Next: [04-DotnetTrace.md](04-DotnetTrace.md)

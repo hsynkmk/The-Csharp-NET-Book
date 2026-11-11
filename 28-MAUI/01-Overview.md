@@ -21,8 +21,8 @@ Your code (C#/XAML)
 - **A single project** that targets multiple platforms (`net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, `net10.0-windows`) — one `.csproj`, one set of source files, platform-specific code only where needed ([08-PlatformSpecific.md](08-PlatformSpecific.md)).
 - **Native UI** via the **handler** architecture — each cross-platform control is realized by a platform handler that creates and manages the real native view (a leaner, more extensible model than Xamarin.Forms' renderers).
 - **Cross-platform APIs** ("Essentials") for device features — GPS, sensors, battery, preferences, file picker, connectivity — through one API surface that works on every platform.
-- **Shared .NET BCL** — the same C#, the same libraries, the same NuGet ecosystem ([Ch02 BCL](../14-BCL/README.md)) across all targets.
-- **The .NET Generic Host** ([Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)) — MAUI apps are configured with a `MauiAppBuilder` that wires up **dependency injection**, configuration, and logging just like ASP.NET Core ([07-DependencyInjection.md](07-DependencyInjection.md)).
+- **Shared .NET BCL** — the same C#, the same libraries, the same NuGet ecosystem ([Ch14 BCL](../14-BCL/README.md)) across all targets.
+- **The .NET Generic Host** ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)) — MAUI apps are configured with a `MauiAppBuilder` that wires up **dependency injection**, configuration, and logging just like ASP.NET Core ([07-DependencyInjection.md](07-DependencyInjection.md)).
 
 ---
 
@@ -73,13 +73,13 @@ The key mental model: **you program against the abstraction; handlers bridge to 
 
 ## MAUI vs Blazor Hybrid vs web
 
-MAUI gives you **native UI**. If you'd rather build the UI with web technologies (Blazor components) inside a native shell, **Blazor Hybrid** ([09-BlazorHybrid.md](09-BlazorHybrid.md)) hosts a `BlazorWebView` in a MAUI app — your Blazor components ([Ch14](../27-Blazor/README.md)) render in an embedded web view with full native-device access. Choose:
+MAUI gives you **native UI**. If you'd rather build the UI with web technologies (Blazor components) inside a native shell, **Blazor Hybrid** ([09-BlazorHybrid.md](09-BlazorHybrid.md)) hosts a `BlazorWebView` in a MAUI app — your Blazor components ([Ch27](../27-Blazor/README.md)) render in an embedded web view with full native-device access. Choose:
 
 | You want | Use |
 |---|---|
 | Native look/feel, platform-idiomatic UI | MAUI (XAML/C#) |
 | Reuse Blazor components / web skills in a native app | MAUI Blazor Hybrid |
-| Reach via the browser, no install | Blazor WebAssembly / Server ([Ch14](../27-Blazor/README.md)) |
+| Reach via the browser, no install | Blazor WebAssembly / Server ([Ch27](../27-Blazor/README.md)) |
 
 ---
 
@@ -116,7 +116,7 @@ Each platform needs SDKs/workloads (Android SDK, Xcode for iOS/macOS, Windows SD
 
 - **.NET MAUI** builds **native** apps for **iOS, Android, macOS, and Windows** from **one C# codebase** — the successor to Xamarin.Forms, on modern .NET.
 - Cross-platform controls map to **real native widgets** via the **handler** architecture; you program the abstraction, handlers bridge to native at runtime (native look, feel, and performance).
-- A **single project** multi-targets the platforms (`net10.0-android`/`-ios`/`-maccatalyst`/`-windows`) with a `Platforms/` folder for per-OS code; **`MauiProgram.CreateMauiApp()`** bootstraps the app with **DI/config/logging** via the Generic Host ([Ch03](../17-HostingDIConfig/README.md)).
+- A **single project** multi-targets the platforms (`net10.0-android`/`-ios`/`-maccatalyst`/`-windows`) with a `Platforms/` folder for per-OS code; **`MauiProgram.CreateMauiApp()`** bootstraps the app with **DI/config/logging** via the Generic Host ([Ch17](../17-HostingDIConfig/README.md)).
 - **Essentials** APIs expose device features cross-platform; share the majority of code (logic, view-models) and drop to platform specifics only where OSes differ.
 - For web-tech UI in a native shell, use **Blazor Hybrid** ([09-BlazorHybrid.md](09-BlazorHybrid.md)); choose MAUI for native UX, Blazor web for browser reach.
 

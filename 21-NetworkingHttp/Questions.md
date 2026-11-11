@@ -1,4 +1,4 @@
-# Chapter 09 — Networking & HTTP — Q & A
+# Chapter 21 — Networking & HTTP — Q & A
 
 ---
 
@@ -148,7 +148,7 @@ A large message may arrive in **multiple frames** — loop `ReceiveAsync` until 
 
 ### Q25. When should you reach for System.IO.Pipelines in networking?
 
-For **high-throughput custom protocol parsers** over sockets — it solves partial reads (TCP framing), buffer pooling, leftover-copying, and back-pressure (it's what Kestrel uses). Don't use it for ordinary HTTP/gRPC/SignalR (which use it internally) or simple/low-volume socket code. Full mechanics: CSharpBook Ch13 §03.
+For **high-throughput custom protocol parsers** over sockets — it solves partial reads (TCP framing), buffer pooling, leftover-copying, and back-pressure (it's what Kestrel uses). Don't use it for ordinary HTTP/gRPC/SignalR (which use it internally) or simple/low-volume socket code. Full mechanics: Ch15 §03.
 
 ---
 

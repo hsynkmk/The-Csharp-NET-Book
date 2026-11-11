@@ -2,7 +2,7 @@
 
 ## The modern Windows UI
 
-**WinUI 3** is Microsoft's modern, forward-looking Windows UI framework, shipped as part of the **Windows App SDK**. It delivers the latest **Fluent Design** controls and visuals (the look of modern Windows 11 apps) and — crucially — is **decoupled from the OS**: it ships via the App SDK NuGet packages rather than being baked into Windows, so you get the newest controls without waiting for a Windows release. For *new* Windows apps that should look modern, WinUI 3 is Microsoft's recommended path. It uses the familiar **XAML + data binding + MVVM** model, so concepts and view-models carry over from WPF ([02-WPF.md](02-WPF.md)) and MAUI ([Ch15 §06](../28-MAUI/06-MVVM.md)).
+**WinUI 3** is Microsoft's modern, forward-looking Windows UI framework, shipped as part of the **Windows App SDK**. It delivers the latest **Fluent Design** controls and visuals (the look of modern Windows 11 apps) and — crucially — is **decoupled from the OS**: it ships via the App SDK NuGet packages rather than being baked into Windows, so you get the newest controls without waiting for a Windows release. For *new* Windows apps that should look modern, WinUI 3 is Microsoft's recommended path. It uses the familiar **XAML + data binding + MVVM** model, so concepts and view-models carry over from WPF ([02-WPF.md](02-WPF.md)) and MAUI ([Ch28 §06](../28-MAUI/06-MVVM.md)).
 
 ```xml
 <Window x:Class="MyApp.MainWindow"
@@ -24,7 +24,7 @@ Some history clarifies the landscape:
 - **UWP** (Universal Windows Platform) introduced WinUI 2 — modern controls, but tied to the UWP sandbox/lifecycle and to Windows releases.
 - **WinUI 3 + Windows App SDK** decouples that modern UI stack from UWP and from the OS: you build a **standard .NET desktop app** (full Win32 capabilities, normal .NET access) that uses the modern WinUI controls. It's "modern Windows UI without the UWP constraints."
 
-So WinUI 3 gives you Fluent UI **and** the freedom of a normal desktop app (full file system, P/Invoke, the whole BCL — [Ch02](../14-BCL/README.md)), unlike the old UWP sandbox.
+So WinUI 3 gives you Fluent UI **and** the freedom of a normal desktop app (full file system, P/Invoke, the whole BCL — [Ch14](../14-BCL/README.md)), unlike the old UWP sandbox.
 
 ---
 
@@ -65,7 +65,7 @@ If you want a polished, modern Windows aesthetic without hand-building it, WinUI
 
 ## MVVM and DI
 
-WinUI 3 uses the same MVVM approach as the rest of this part — **CommunityToolkit.Mvvm** (`[ObservableProperty]`, `[RelayCommand]`) for boilerplate-free view-models, bound via `{x:Bind}`/`{Binding}`, with **Generic Host** DI ([Ch03](../17-HostingDIConfig/README.md)) bootstrapping services and resolving windows/pages. Because the pattern matches WPF/MAUI/Avalonia, **view-models and services are portable** — you can share logic across a WinUI 3 app and others, differing only in the View layer ([01-Comparison.md](01-Comparison.md)).
+WinUI 3 uses the same MVVM approach as the rest of this part — **CommunityToolkit.Mvvm** (`[ObservableProperty]`, `[RelayCommand]`) for boilerplate-free view-models, bound via `{x:Bind}`/`{Binding}`, with **Generic Host** DI ([Ch17](../17-HostingDIConfig/README.md)) bootstrapping services and resolving windows/pages. Because the pattern matches WPF/MAUI/Avalonia, **view-models and services are portable** — you can share logic across a WinUI 3 app and others, differing only in the View layer ([01-Comparison.md](01-Comparison.md)).
 
 ---
 

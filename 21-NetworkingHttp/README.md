@@ -1,8 +1,8 @@
-# Chapter 09 — Networking & HTTP
+# Chapter 21 — Networking & HTTP
 
 > HttpClient (the right way), IHttpClientFactory, gRPC, SignalR, WebSockets. The protocols and clients that talk between services.
 
-**Prerequisites**: Chapter 03 (Hosting & DI), CSharpBook Chapter 08 (Concurrency).
+**Prerequisites**: Chapter 17 (Hosting & DI), Chapter 08 (Concurrency).
 
 **Time to read**: ~8-10 hours.
 
@@ -12,17 +12,17 @@
 
 | File | What it covers |
 |---|---|
-| [01-HttpClient.md](02-HttpClient.md) | The big picture: HttpRequestMessage, HttpResponseMessage, SocketsHttpHandler. |
-| [02-IHttpClientFactory.md](03-IHttpClientFactory.md) | Why singletons leak sockets, how the factory pools handlers, named and typed clients. |
-| [03-DelegatingHandlers.md](04-DelegatingHandlers.md) | The handler chain: logging, retry, auth, metrics. |
-| [04-Resilience.md](../22-Resilience/09-HttpResilience.md) | `AddStandardResilienceHandler` (.NET 8+), Polly integration. |
+| [02-HttpClient.md](02-HttpClient.md) | The big picture: HttpRequestMessage, HttpResponseMessage, SocketsHttpHandler. |
+| [03-IHttpClientFactory.md](03-IHttpClientFactory.md) | Why singletons leak sockets, how the factory pools handlers, named and typed clients. |
+| [04-DelegatingHandlers.md](04-DelegatingHandlers.md) | The handler chain: logging, retry, auth, metrics. |
+| [09-HttpResilience.md](../22-Resilience/09-HttpResilience.md) | `AddStandardResilienceHandler` (.NET 8+), Polly integration. |
 | [05-Authentication.md](05-Authentication.md) | Bearer tokens, OAuth client credentials, certificate auth. |
 | [06-Sockets.md](06-Sockets.md) | Raw TCP, UDP, when you need to drop below HTTP. |
 | [07-gRPC.md](07-gRPC.md) | grpc-dotnet — unary, server-streaming, client-streaming, bidirectional; interceptors. |
 | [08-SignalR.md](08-SignalR.md) | Real-time hubs, client SDKs, scale-out via Redis backplane. |
 | [09-WebSockets.md](09-WebSockets.md) | Raw `ClientWebSocket` and server-side WebSocket middleware. |
-| [10-Pipelines.md](../15-IO/03-Pipelines.md) | System.IO.Pipelines for high-throughput protocol code. |
+| [03-Pipelines.md](../15-IO/03-Pipelines.md) | System.IO.Pipelines for high-throughput protocol code. |
 | [Questions.md](Questions.md) | Drilling. |
 | [Coding.md](Coding.md) | Build a resilient HttpClient, a gRPC service, a SignalR hub. |
 
-→ Begin: [01-HttpClient.md](02-HttpClient.md)
+→ Begin: [02-HttpClient.md](02-HttpClient.md)

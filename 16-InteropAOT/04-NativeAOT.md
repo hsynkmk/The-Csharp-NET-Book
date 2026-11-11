@@ -196,14 +196,14 @@ For apps, `<PublishAot>true</PublishAot>` enables the analyzers. Fix all `IL2xxx
 
 ## Recent AOT improvements (.NET 10 → .NET 11)
 
-- **.NET 10**: smaller binaries and faster AOT compilation, more of the BCL and ASP.NET Core annotated as AOT-safe, and clearer warnings that point at the offending code. See [Chapter 11 — .NET 10 runtime](../11-ModernFeatures/08-DotNet10Runtime.md).
+- **.NET 10**: smaller binaries and faster AOT compilation, more of the BCL and ASP.NET Core annotated as AOT-safe, and clearer warnings that point at the offending code. See [Chapter 11 §08 — .NET 10 runtime](../11-ModernFeatures/08-DotNet10Runtime.md).
 - **.NET 11**:
   - The **.NET SDK's own CLI host is Native-AOT compiled** by default, so `dotnet` commands start faster.
   - Interface dispatch goes through a **shared helper**, which shrinks code.
   - `Assembly.GetCallingAssembly()` now works under Native AOT.
   - MAUI can opt in to Native AOT (Android support is experimental).
 
-  See [Chapter 11 — .NET 11](../11-ModernFeatures/10-DotNet11.md).
+  See [Chapter 11 §10 — .NET 11](../11-ModernFeatures/10-DotNet11.md).
 
 ---
 

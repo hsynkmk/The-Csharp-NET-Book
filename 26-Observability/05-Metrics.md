@@ -2,7 +2,7 @@
 
 ## The metrics pillar
 
-Metrics are numeric measurements aggregated over time — requests/sec, error rate, p99 latency, queue depth, active connections — the cheap, always-on pillar for dashboards, alerting, and trends ([01-WhatIsObservability.md](01-WhatIsObservability.md)). .NET's metrics API is **`System.Diagnostics.Metrics`** (`Meter`, `Counter`, `Histogram`, gauges), which **is** the OpenTelemetry metrics API ([Ch02 §08](../14-BCL/03-Diagnostics.md)) — so instrumenting with it is OTel-ready.
+Metrics are numeric measurements aggregated over time — requests/sec, error rate, p99 latency, queue depth, active connections — the cheap, always-on pillar for dashboards, alerting, and trends ([01-WhatIsObservability.md](01-WhatIsObservability.md)). .NET's metrics API is **`System.Diagnostics.Metrics`** (`Meter`, `Counter`, `Histogram`, gauges), which **is** the OpenTelemetry metrics API ([Ch14 §03](../14-BCL/03-Diagnostics.md)) — so instrumenting with it is OTel-ready.
 
 ```csharp
 private static readonly Meter Meter = new("Shop.Orders", "1.0");
@@ -17,7 +17,7 @@ public async Task PlaceAsync(Order o) {
 }
 ```
 
-> The instrument types and basics are in [Ch02 §08](../14-BCL/03-Diagnostics.md). This file focuses on metrics as an **observability** pillar: instrument types, dimensions, cardinality, and what to measure.
+> The instrument types and basics are in [Ch14 §03](../14-BCL/03-Diagnostics.md). This file focuses on metrics as an **observability** pillar: instrument types, dimensions, cardinality, and what to measure.
 
 ---
 
@@ -38,7 +38,7 @@ public async Task PlaceAsync(Order o) {
 Meter.CreateObservableGauge("orders.queue.depth", () => _queue.Count);   // sampled on collection
 ```
 
-Create `Meter`s and instruments **once** (static), like sources ([Ch02 §08](../14-BCL/03-Diagnostics.md)); they cost ~nothing when no collector is listening.
+Create `Meter`s and instruments **once** (static), like sources ([Ch14 §03](../14-BCL/03-Diagnostics.md)); they cost ~nothing when no collector is listening.
 
 ---
 
@@ -86,7 +86,7 @@ Resource metrics (USE):  pool utilization, queue saturation/depth, GC time, thre
 Business metrics:        orders placed, revenue, signups (low-cardinality dimensions)
 ```
 
-Measure RED for your services (rate/errors/duration — the basis of SLOs and alerts), USE for resources (catch saturation before it cascades — [Ch11 §01](../22-Resilience/01-WhyResilience.md)), and meaningful business metrics. Much of RED/USE is provided automatically by built-in instrumentation ([08-AspNetTelemetry.md](08-AspNetTelemetry.md)).
+Measure RED for your services (rate/errors/duration — the basis of SLOs and alerts), USE for resources (catch saturation before it cascades — [Ch22 §01](../22-Resilience/01-WhyResilience.md)), and meaningful business metrics. Much of RED/USE is provided automatically by built-in instrumentation ([08-AspNetTelemetry.md](08-AspNetTelemetry.md)).
 
 ---
 

@@ -18,14 +18,14 @@ public class AppUser : IdentityUser { public string? DisplayName { get; set; } }
 public class AppDbContext(DbContextOptions o) : IdentityDbContext<AppUser>(o) { }
 ```
 
-`IdentityDbContext` adds the user/role/claim tables; `IdentityUser` is the base user (extend it with your fields). Identity manages the schema via EF migrations ([Ch05 §05](../19-EFCore/05-Migrations.md)).
+`IdentityDbContext` adds the user/role/claim tables; `IdentityUser` is the base user (extend it with your fields). Identity manages the schema via EF migrations ([Ch19 §05](../19-EFCore/05-Migrations.md)).
 
 ---
 
 ## Don't roll your own auth
 
 The cardinal rule: **don't build your own user/password system.** Secure account management is full of subtle, security-critical details that are easy to get catastrophically wrong:
-- **Password hashing** — must be a slow, salted, per-user KDF (PBKDF2/bcrypt/Argon2), not a fast hash like SHA-256 ([Ch02 §11](../14-BCL/04-Cryptography.md)). Identity uses PBKDF2 with proper salting and iteration counts, and rehashes on upgrade.
+- **Password hashing** — must be a slow, salted, per-user KDF (PBKDF2/bcrypt/Argon2), not a fast hash like SHA-256 ([Ch14 §04](../14-BCL/04-Cryptography.md)). Identity uses PBKDF2 with proper salting and iteration counts, and rehashes on upgrade.
 - **Account lockout** — throttle brute-force attempts.
 - **Secure token generation** — for password reset / email confirmation (cryptographically random, time-limited, single-use).
 - **Timing-safe comparisons**, **2FA**, **password policies**.

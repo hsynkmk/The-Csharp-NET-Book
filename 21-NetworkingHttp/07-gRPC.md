@@ -71,7 +71,7 @@ public class OrdersController(OrderService.OrderServiceClient client) {
 }
 ```
 
-`AddGrpcClient` registers a strongly-typed client that integrates with `IHttpClientFactory` ([02-IHttpClientFactory.md](03-IHttpClientFactory.md)) — so it gets handler pooling, delegating handlers (auth — [05-Authentication.md](05-Authentication.md)), and resilience ([04-Resilience.md](../22-Resilience/09-HttpResilience.md)). The generated client method is a normal `async` call that handles serialization and the HTTP/2 transport.
+`AddGrpcClient` registers a strongly-typed client that integrates with `IHttpClientFactory` ([03-IHttpClientFactory.md](03-IHttpClientFactory.md)) — so it gets handler pooling, delegating handlers (auth — [05-Authentication.md](05-Authentication.md)), and resilience ([09-HttpResilience.md](../22-Resilience/09-HttpResilience.md)). The generated client method is a normal `async` call that handles serialization and the HTTP/2 transport.
 
 ---
 
@@ -140,7 +140,7 @@ public class LoggingInterceptor(ILogger<LoggingInterceptor> log) : Interceptor {
 builder.Services.AddGrpc(o => o.Interceptors.Add<LoggingInterceptor>());
 ```
 
-Use interceptors for cross-cutting concerns across all gRPC methods, analogous to ASP.NET Core filters/middleware ([Ch04 §09](../18-AspNetCore/09-Filters.md)).
+Use interceptors for cross-cutting concerns across all gRPC methods, analogous to ASP.NET Core filters/middleware ([Ch18 §09](../18-AspNetCore/09-Filters.md)).
 
 ---
 
@@ -153,7 +153,7 @@ app.UseGrpcWeb();
 app.MapGrpcService<OrderServiceImpl>().EnableGrpcWeb();
 ```
 
-gRPC-Web enables Blazor WebAssembly and JS clients to call gRPC services (with some streaming limitations). For purely browser-facing APIs, REST/JSON is often simpler; use gRPC-Web when you want gRPC's contracts/efficiency from a browser client. (Blazor: [Ch14](../27-Blazor/README.md).)
+gRPC-Web enables Blazor WebAssembly and JS clients to call gRPC services (with some streaming limitations). For purely browser-facing APIs, REST/JSON is often simpler; use gRPC-Web when you want gRPC's contracts/efficiency from a browser client. (Blazor: [Ch27](../27-Blazor/README.md).)
 
 ---
 
@@ -177,7 +177,7 @@ Server errors should be `RpcException` with a meaningful `StatusCode` (NotFound,
 
 ### Breaking the `.proto` contract
 
-Changing field numbers/types breaks wire compatibility. Follow protobuf evolution rules (add new fields with new numbers; don't reuse/renumber) — like API versioning ([Ch04 §06](../18-AspNetCore/06-Routing.md)).
+Changing field numbers/types breaks wire compatibility. Follow protobuf evolution rules (add new fields with new numbers; don't reuse/renumber) — like API versioning ([Ch18 §06](../18-AspNetCore/06-Routing.md)).
 
 ### Not reusing the client/channel
 

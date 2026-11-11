@@ -1,8 +1,8 @@
-# Chapter 12 — Observability
+# Chapter 26 — Observability
 
 > The three pillars: logs, metrics, traces. Plus distributed tracing, structured logging, and OpenTelemetry — the open standard the entire industry is converging on.
 
-**Prerequisites**: Chapter 03 (Hosting & DI), Chapter 09 (HTTP).
+**Prerequisites**: Chapter 17 (Hosting & DI), Chapter 21 (HTTP).
 
 **Time to read**: ~6-8 hours.
 

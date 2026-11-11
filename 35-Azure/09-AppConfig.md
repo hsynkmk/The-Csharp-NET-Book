@@ -2,7 +2,7 @@
 
 ## Centralized configuration and feature flags
 
-**Azure App Configuration** is a managed service for **centralizing configuration** across multiple apps/services and managing **feature flags**. Instead of each service carrying its own `appsettings.json` (with duplicated/drifting values), shared settings live in one place, are updated without redeploying, and flow into apps via a **configuration provider** ([Ch13 §02](../17-HostingDIConfig/08-ConfigProviders.md)). It complements Key Vault ([07-KeyVault.md](07-KeyVault.md)) (which handles *secrets*) — App Config holds *non-secret* settings and feature flags, and can reference Key Vault for the secret bits. It's especially valuable for **multi-service** systems where consistent, dynamic configuration matters.
+**Azure App Configuration** is a managed service for **centralizing configuration** across multiple apps/services and managing **feature flags**. Instead of each service carrying its own `appsettings.json` (with duplicated/drifting values), shared settings live in one place, are updated without redeploying, and flow into apps via a **configuration provider** ([Ch17 §08](../17-HostingDIConfig/08-ConfigProviders.md)). It complements Key Vault ([07-KeyVault.md](07-KeyVault.md)) (which handles *secrets*) — App Config holds *non-secret* settings and feature flags, and can reference Key Vault for the secret bits. It's especially valuable for **multi-service** systems where consistent, dynamic configuration matters.
 
 ```csharp
 builder.Configuration.AddAzureAppConfiguration(options => {
@@ -17,7 +17,7 @@ builder.Configuration.AddAzureAppConfiguration(options => {
 
 ## Why centralize configuration
 
-For a single app, `appsettings.json` is fine ([Ch13](../17-HostingDIConfig/README.md)). But across **many services/instances**, problems appear:
+For a single app, `appsettings.json` is fine ([Ch17](../17-HostingDIConfig/README.md)). But across **many services/instances**, problems appear:
 
 - **Duplication/drift** — the same setting copied into many files diverges over time.
 - **Redeploy to change config** — a setting change means rebuilding/redeploying each app.
@@ -36,7 +36,7 @@ App Config stores **key-value** pairs, with **labels** to distinguish variants o
 options.Select("MyApp:*", labelFilter: "Production");   // load only Production-labeled values
 ```
 
-A key like `MyApp:Timeout` can have a `Development` label value and a `Production` label value; the app selects by its environment ([Ch13 §03](../17-HostingDIConfig/09-ConfigLayering.md)). This gives clean per-environment configuration from a single store, instead of separate files per environment.
+A key like `MyApp:Timeout` can have a `Development` label value and a `Production` label value; the app selects by its environment ([Ch17 §09](../17-HostingDIConfig/09-ConfigLayering.md)). This gives clean per-environment configuration from a single store, instead of separate files per environment.
 
 ---
 
@@ -52,7 +52,7 @@ builder.Services.AddAzureAppConfiguration();   // middleware that triggers refre
 app.UseAzureAppConfiguration();
 ```
 
-When you update the sentinel key in App Config, apps refresh their settings (read via `IOptionsMonitor<T>` for the live value — [Ch13 §05](../17-HostingDIConfig/11-Options.md)). This lets you **change behavior centrally and have it propagate** to running apps within the interval — powerful for tuning timeouts, toggling behavior, or coordinated config changes across a fleet.
+When you update the sentinel key in App Config, apps refresh their settings (read via `IOptionsMonitor<T>` for the live value — [Ch17 §11](../17-HostingDIConfig/11-Options.md)). This lets you **change behavior centrally and have it propagate** to running apps within the interval — powerful for tuning timeouts, toggling behavior, or coordinated config changes across a fleet.
 
 ---
 
@@ -80,7 +80,7 @@ Feature flags support:
 - **Percentage rollouts** (enable for X% of users — gradual release).
 - **Targeting** (specific users/groups) and time-windows.
 
-This decouples **deployment** from **release** — ship code with a feature off, then enable it (for some/all users) via the flag, and roll back instantly by toggling it off. It's the foundation of progressive delivery / canary-style feature rollout (complementing deployment strategies — [Ch19 §09](../34-Deployment/07-CICD.md)).
+This decouples **deployment** from **release** — ship code with a feature off, then enable it (for some/all users) via the flag, and roll back instantly by toggling it off. It's the foundation of progressive delivery / canary-style feature rollout (complementing deployment strategies — [Ch34 §07](../34-Deployment/07-CICD.md)).
 
 ---
 
@@ -96,7 +96,7 @@ Dynamic refresh requires configuring a **sentinel key** + refresh interval and t
 
 ### Reading refreshed values via `IOptions<T>`
 
-`IOptions<T>` reads once and won't reflect a refresh. Use `IOptionsMonitor<T>` for values that change at runtime ([Ch13 §05](../17-HostingDIConfig/11-Options.md)).
+`IOptions<T>` reads once and won't reflect a refresh. Use `IOptionsMonitor<T>` for values that change at runtime ([Ch17 §11](../17-HostingDIConfig/11-Options.md)).
 
 ### Confusing deployment with release
 
@@ -110,7 +110,7 @@ Connect to App Config with **`DefaultAzureCredential` + RBAC**, not an access-ke
 
 ## Summary
 
-- **Azure App Configuration** centralizes **non-secret** configuration and **feature flags** across services — solving duplication/drift, enabling **change-without-redeploy**, central audit, and **per-environment labels** — flowing into apps via a **configuration provider** ([Ch13 §02](../17-HostingDIConfig/08-ConfigProviders.md)).
+- **Azure App Configuration** centralizes **non-secret** configuration and **feature flags** across services — solving duplication/drift, enabling **change-without-redeploy**, central audit, and **per-environment labels** — flowing into apps via a **configuration provider** ([Ch17 §08](../17-HostingDIConfig/08-ConfigProviders.md)).
 - It stores **key-value** pairs with **labels** (the idiomatic per-environment separation) and supports **dynamic refresh** (sentinel key + interval + middleware) so running apps pick up central changes via **`IOptionsMonitor<T>`** without restart.
 - **Feature Management** provides declarative **feature flags** (on/off, **percentage rollout**, targeting) that **decouple deployment from release** — ship code with a feature off, enable it centrally, roll back by toggling.
 - Use it **with Key Vault** (App Config for settings/flags, **Key Vault for secrets** via references — [07-KeyVault.md](07-KeyVault.md)); connect with **managed identity** ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)).

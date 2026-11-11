@@ -558,4 +558,4 @@ What changed:
 
 These problems compress two decades of C# evolution. Once these refactors feel natural, you've internalized the modern idiom.
 
-→ Back to [Chapter 11 README](README.md). Next chapter: [Chapter 12 — Reflection](../13-Reflection/README.md).
+→ Back to [Chapter 11 README](README.md). Next chapter: [Chapter 13 — Reflection](../13-Reflection/README.md).

@@ -1,6 +1,6 @@
 # 15 — Dependency Injection, Hosting & Configuration
 
-> Covers the book's **Chapter 03 (Hosting & DI)** and **Chapter 13 (Configuration)** — they
+> Covers the book's **Chapter 17 (Hosting & DI)** and **Chapter 17 (Configuration)** — they
 > describe one mechanism and interview questions move freely between them.
 
 ## ⚡ 30-second answer
@@ -184,7 +184,7 @@ structured, queryable fields ([20a](20a-Observability.md)).
 |---|---|---|
 | **Options validation** | startup (`ValidateOnStart`) | the deploy fails — good |
 | **Argument guards** | call time | programmer error → exception |
-| **Request/model validation** | per request | user error → 400 ([04](16-AspNetCore.md)) |
+| **Request/model validation** | per request | user error → 400 ([16](16-AspNetCore.md)) |
 
 ---
 
@@ -384,7 +384,7 @@ A: Resolving services from the container inside a class hides true dependencies 
   ([22](22-Architecture-Patterns.md)).
 - **Azure App Configuration** centralizes settings and feature flags with dynamic refresh across
   many services, complementing (not replacing) file/env providers plus Key Vault for secrets
-  ([20](33-Azure.md)).
+  ([33](33-Azure.md)).
 
 
 - **Validation of lifetimes**: enable `ValidateScopes`/`ValidateOnBuild` (on by default in Development) to catch captive dependencies at startup.

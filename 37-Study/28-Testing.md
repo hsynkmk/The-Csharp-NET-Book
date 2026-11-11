@@ -163,7 +163,7 @@ public class Bench
 ```
 
 It handles what naive `Stopwatch` timing gets wrong: **JIT warmup** (Tier 0 vs Tier 1 —
-[01](14-Runtime-CLR-JIT.md)), **dead-code elimination** (which is why you return results), GC
+[14](14-Runtime-CLR-JIT.md)), **dead-code elimination** (which is why you return results), GC
 noise, and statistics. Read Mean/StdDev (low StdDev = trustworthy), Ratio vs baseline, and
 Allocated/Gen0. **Always Release, never with a debugger attached.**
 

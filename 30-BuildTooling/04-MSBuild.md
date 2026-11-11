@@ -163,7 +163,7 @@ MSBuild walks up from each project looking for these files and imports them auto
 - `.props` → first (defaults you might override in the csproj).
 - `.targets` → last (final overrides and shared targets).
 
-This is how you apply consistent settings to every project in a repo without copy-pasting. See [Chapter 15 §02](02-Csproj.md).
+This is how you apply consistent settings to every project in a repo without copy-pasting. See [Chapter 30 §02](02-Csproj.md).
 
 ---
 

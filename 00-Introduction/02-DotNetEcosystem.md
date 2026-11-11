@@ -113,7 +113,7 @@ If you publish with `PublishAot=true`:
 - The compiler + ILCompiler produce a **single native binary** at publish time.
 - No JIT at runtime. Startup is instant (~10ms vs ~80ms typical).
 - Trade-off: no dynamic code generation, no reflection emit, smaller available API surface.
-- See [Chapter 14 — Native AOT](../16-InteropAOT/04-NativeAOT.md).
+- See [Chapter 16 §04 — Native AOT](../16-InteropAOT/04-NativeAOT.md).
 
 ---
 

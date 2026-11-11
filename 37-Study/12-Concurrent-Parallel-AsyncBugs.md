@@ -113,4 +113,4 @@ A: Starting a task without awaiting it — exceptions go unobserved, completion/
 - **Async + cancellation + timeouts** compose with linked `CancellationTokenSource`; combine a request token with `CancelAfter` for per-operation deadlines ([10](10-AsyncAwait.md), [18c](18c-Resilience.md)).
 - **Lock-free isn't always faster**: under low contention a plain `lock` can beat a CAS-retry loop; measure.
 
-→ Deeper: [`../08-Concurrency/`](../08-Concurrency/README.md)
+→ Deeper: [`08-Concurrency`](../08-Concurrency/README.md)

@@ -2,7 +2,7 @@
 
 ## Where EF Core apps get slow
 
-EF Core makes data access easy — and easy to make slow. The common culprits: N+1 queries, fetching too much, tracking when you don't need it, chatty round-trips, and over-materializing. Most EF performance wins come from a handful of patterns. As always: **measure first** ([Ch21](../32-Performance/README.md)) — log the SQL and find the actual hot queries before optimizing.
+EF Core makes data access easy — and easy to make slow. The common culprits: N+1 queries, fetching too much, tracking when you don't need it, chatty round-trips, and over-materializing. Most EF performance wins come from a handful of patterns. As always: **measure first** ([Ch32](../32-Performance/README.md)) — log the SQL and find the actual hot queries before optimizing.
 
 ---
 
@@ -133,7 +133,7 @@ o.UseNpgsql(cs).LogTo(Console.WriteLine, LogLevel.Information).EnableSensitiveDa
 ```
 
 - **Log the SQL** — see exactly what EF generates; spot N+1 (repeated query shapes), missing indexes (slow scans), and over-fetching. `EnableSensitiveDataLogging` shows parameter values (**dev only** — it logs data).
-- **`dotnet-trace`/`dotnet-counters`** — EF emits events; correlate with overall perf ([Ch21](../32-Performance/README.md)).
+- **`dotnet-trace`/`dotnet-counters`** — EF emits events; correlate with overall perf ([Ch32](../32-Performance/README.md)).
 - **Database tooling** — `EXPLAIN`/query plans reveal missing indexes (an EF problem is often a *database* problem — no index on a filtered column).
 - **Watch the round-trip count** — many small queries (latency-bound) often beats one giant join only if you're not N+1-ing.
 

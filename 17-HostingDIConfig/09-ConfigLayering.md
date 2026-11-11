@@ -2,7 +2,7 @@
 
 ## Overriding settings across sources
 
-Layering is configuration's defining feature: multiple providers ([02-Providers.md](08-ConfigProviders.md)) merge into one `IConfiguration`, and **later sources override earlier ones** for the same key. This is what enables "base defaults in JSON, environment-specific overrides, secrets from the environment, ad-hoc overrides from the command line" — each layer refining the one below.
+Layering is configuration's defining feature: multiple providers ([08-ConfigProviders.md](08-ConfigProviders.md)) merge into one `IConfiguration`, and **later sources override earlier ones** for the same key. This is what enables "base defaults in JSON, environment-specific overrides, secrets from the environment, ad-hoc overrides from the command line" — each layer refining the one below.
 
 ```
 appsettings.json                 ← base defaults (committed)
@@ -16,7 +16,7 @@ Environment variables            ← container/host config; secrets in prod
 Command-line arguments           ← highest precedence, ad-hoc
 ```
 
-> Introduced in [Ch03 §07](07-IConfiguration.md). This file focuses on the **precedence model**, environment-specific files, and override mechanics.
+> Introduced in [Ch17 §07](07-IConfiguration.md). This file focuses on the **precedence model**, environment-specific files, and override mechanics.
 
 ---
 
@@ -105,7 +105,7 @@ Later providers override earlier ones. If an env var isn't taking effect, it's l
 
 ### Secrets in committed JSON
 
-`appsettings.json`/`.Development.json` are committed — no secrets. Layer secrets from User Secrets (dev) / env vars / Key Vault (prod) ([07-Secrets.md](13-Secrets.md)).
+`appsettings.json`/`.Development.json` are committed — no secrets. Layer secrets from User Secrets (dev) / env vars / Key Vault (prod) ([13-Secrets.md](13-Secrets.md)).
 
 ### Array override surprises
 
@@ -126,6 +126,6 @@ If `ASPNETCORE_ENVIRONMENT` is unset, it defaults to **Production** — so dev-o
 - **Layering** merges providers into one `IConfiguration` with **later sources overriding earlier** (registration order, last wins) — only the **specified keys** override; the rest fall through to lower layers.
 - Default precedence: appsettings.json → appsettings.{Environment}.json → User Secrets (dev) → env vars → command line. The host loads the environment file by `ASPNETCORE_ENVIRONMENT` (defaults to **Production** if unset).
 - **Environment files hold only what differs** from the base (avoid full copies/drift); override nested keys individually (`Smtp__UseSsl`); arrays override **by index** (a sharp edge — not whole-array replacement).
-- Pattern: **non-secret defaults in committed JSON**, **secrets/variable overrides from the environment** (User Secrets dev, env vars / Key Vault prod — [07-Secrets.md](13-Secrets.md)); mark environment/optional files `optional: true`.
+- Pattern: **non-secret defaults in committed JSON**, **secrets/variable overrides from the environment** (User Secrets dev, env vars / Key Vault prod — [13-Secrets.md](13-Secrets.md)); mark environment/optional files `optional: true`.
 
-→ Next: [04-Reload.md](10-ConfigReload.md)
+→ Next: [10-ConfigReload.md](10-ConfigReload.md)

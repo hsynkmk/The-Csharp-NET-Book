@@ -2,7 +2,7 @@
 
 ## Enterprise messaging on Azure
 
-**Azure Service Bus** is Azure's fully-managed enterprise message broker — the cloud equivalent of RabbitMQ ([Ch07 §03](../24-Messaging/03-RabbitMQ.md)) — for reliable, asynchronous, decoupled communication between services. It offers **queues** (point-to-point) and **topics/subscriptions** (publish-subscribe), with enterprise features: **sessions** (ordered/grouped processing), **dead-lettering** (poison-message handling), scheduled/deferred delivery, duplicate detection, and transactions. The .NET client is `Azure.Messaging.ServiceBus`, following the standard Azure SDK pattern ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)) — construct with a namespace + `DefaultAzureCredential`, register in DI.
+**Azure Service Bus** is Azure's fully-managed enterprise message broker — the cloud equivalent of RabbitMQ ([Ch24 §03](../24-Messaging/03-RabbitMQ.md)) — for reliable, asynchronous, decoupled communication between services. It offers **queues** (point-to-point) and **topics/subscriptions** (publish-subscribe), with enterprise features: **sessions** (ordered/grouped processing), **dead-lettering** (poison-message handling), scheduled/deferred delivery, duplicate detection, and transactions. The .NET client is `Azure.Messaging.ServiceBus`, following the standard Azure SDK pattern ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)) — construct with a namespace + `DefaultAzureCredential`, register in DI.
 
 ```csharp
 builder.Services.AddAzureClients(c =>
@@ -18,7 +18,7 @@ await sender.SendMessageAsync(new ServiceBusMessage(BinaryData.FromObjectAsJson(
 
 ## Queues vs topics
 
-Service Bus has two messaging shapes ([Ch07 §01](../24-Messaging/01-ChannelOfT.md) covers the general concepts):
+Service Bus has two messaging shapes ([Ch24 §01](../24-Messaging/01-ChannelOfT.md) covers the general concepts):
 
 - **Queue** — **point-to-point**: one queue, messages consumed by *one* receiver (competing consumers for scale). Use for work distribution / commands where exactly one handler should process each message.
 - **Topic + subscriptions** — **publish-subscribe**: a publisher sends to a topic; *each* subscription gets its own copy, optionally filtered. Use for broadcasting an event to multiple independent consumers (each subscription is an independent queue with its own cursor).
@@ -51,7 +51,7 @@ processor.ProcessErrorAsync += args => { /* log */ return Task.CompletedTask; };
 await processor.StartProcessingAsync();
 ```
 
-Service Bus is **at-least-once**: a message is locked while being processed and removed on **complete**; if processing fails (or the lock expires), it's redelivered. So handlers must be **idempotent** ([Ch07 §07](../24-Messaging/07-Patterns.md)) — a redelivery shouldn't double-process.
+Service Bus is **at-least-once**: a message is locked while being processed and removed on **complete**; if processing fails (or the lock expires), it's redelivered. So handlers must be **idempotent** ([Ch24 §07](../24-Messaging/07-Patterns.md)) — a redelivery shouldn't double-process.
 
 ---
 
@@ -67,7 +67,7 @@ After receiving (in PeekLock mode), you **settle** the message:
 await args.DeadLetterMessageAsync(args.Message, "ParseError", "Body was not valid JSON");
 ```
 
-Messages also auto-dead-letter after exceeding **`MaxDeliveryCount`** (too many failed attempts). The **DLQ** is essential operationally — it isolates poison messages so one bad message doesn't stall processing, and gives you a place to investigate/replay failures ([Ch07 §07](../24-Messaging/07-Patterns.md)).
+Messages also auto-dead-letter after exceeding **`MaxDeliveryCount`** (too many failed attempts). The **DLQ** is essential operationally — it isolates poison messages so one bad message doesn't stall processing, and gives you a place to investigate/replay failures ([Ch24 §07](../24-Messaging/07-Patterns.md)).
 
 ---
 
@@ -101,7 +101,7 @@ These are why Service Bus is "enterprise" messaging vs a simple queue — it sup
 
 ### Non-idempotent handlers (at-least-once)
 
-Service Bus redelivers on failure/lock-expiry, so a handler can run more than once per message. Make handlers **idempotent** (dedupe by id, or use duplicate detection) — never assume exactly-once ([Ch07 §07](../24-Messaging/07-Patterns.md)).
+Service Bus redelivers on failure/lock-expiry, so a handler can run more than once per message. Make handlers **idempotent** (dedupe by id, or use duplicate detection) — never assume exactly-once ([Ch24 §07](../24-Messaging/07-Patterns.md)).
 
 ### Ignoring the dead-letter queue
 
@@ -124,7 +124,7 @@ Prefer **managed identity + `DefaultAzureCredential`** over namespace connection
 ## Summary
 
 - **Azure Service Bus** is Azure's managed enterprise broker — **queues** (point-to-point, one consumer per message) and **topics/subscriptions** (pub-sub, each subscription gets a filtered copy) — for reliable, decoupled async messaging; client is `Azure.Messaging.ServiceBus` with **managed identity** ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)).
-- Consume with **`ServiceBusProcessor`** (concurrency, error callbacks); it's **at-least-once**, so **settle** messages — **Complete** (success), **Abandon** (retry), **Dead-letter** (poison) — and make handlers **idempotent** ([Ch07 §07](../24-Messaging/07-Patterns.md)).
+- Consume with **`ServiceBusProcessor`** (concurrency, error callbacks); it's **at-least-once**, so **settle** messages — **Complete** (success), **Abandon** (retry), **Dead-letter** (poison) — and make handlers **idempotent** ([Ch24 §07](../24-Messaging/07-Patterns.md)).
 - The **dead-letter queue** isolates poison/failed messages (auto after `MaxDeliveryCount`) so they don't block the queue — monitor it. **Sessions** give **FIFO ordering within a `SessionId`** for entities where order matters.
 - Enterprise features — scheduled/deferred delivery, **duplicate detection**, transactions, TTL, auto-forward — support complex reliable workflows; watch **lock expiry** on long processing and prefer keyless auth.
 

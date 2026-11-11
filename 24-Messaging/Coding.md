@@ -1,4 +1,4 @@
-# Chapter 07 — Messaging — Coding Problems
+# Chapter 24 — Messaging — Coding Problems
 
 Build an in-process channel queue, a background consumer, then port to a broker — adding idempotency, the outbox, and dead-lettering.
 
@@ -263,4 +263,4 @@ The principle: in-process for single-app non-durable offload; a broker for durab
 
 You can now build in-process channel queues with background consumers, port to a durable broker with manual ack and dead-lettering, make consumers idempotent, implement the outbox for atomic DB-write-and-publish, use MassTransit's higher-level model, and choose the right messaging technology and ordering strategy per scenario.
 
-→ Back to [Chapter 07 README](README.md) · Next chapter: [Chapter 08 — Background Processing](../25-BackgroundProcessing/README.md)
+→ Back to [Chapter 24 README](README.md) · Next chapter: [Chapter 25 — Background Processing](../25-BackgroundProcessing/README.md)

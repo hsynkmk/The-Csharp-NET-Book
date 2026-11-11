@@ -2,7 +2,7 @@
 
 ## Decoupling deployment from release
 
-A **feature flag** (feature toggle) is a switch that turns a piece of functionality on or off **at runtime, without deploying code**. Its central value is **decoupling deployment from release**: you can ship code with a feature **off**, deploy it safely (it's dormant), then **enable** it later — for everyone, a percentage of users, or specific groups — and **roll it back instantly** by flipping the switch (no redeploy). This enables progressive/canary rollouts ([Ch19 §09](../34-Deployment/07-CICD.md)), A/B testing, kill-switches for risky features, and trunk-based development (merge incomplete features behind a flag). In .NET, the **`Microsoft.FeatureManagement`** library provides this, and it integrates with **Azure App Configuration** ([Ch20 §09](../35-Azure/09-AppConfig.md)) for centralized control.
+A **feature flag** (feature toggle) is a switch that turns a piece of functionality on or off **at runtime, without deploying code**. Its central value is **decoupling deployment from release**: you can ship code with a feature **off**, deploy it safely (it's dormant), then **enable** it later — for everyone, a percentage of users, or specific groups — and **roll it back instantly** by flipping the switch (no redeploy). This enables progressive/canary rollouts ([Ch34 §07](../34-Deployment/07-CICD.md)), A/B testing, kill-switches for risky features, and trunk-based development (merge incomplete features behind a flag). In .NET, the **`Microsoft.FeatureManagement`** library provides this, and it integrates with **Azure App Configuration** ([Ch35 §09](../35-Azure/09-AppConfig.md)) for centralized control.
 
 ```csharp
 builder.Services.AddFeatureManagement();   // reads flags from configuration ([Ch13])
@@ -24,7 +24,7 @@ public class CheckoutController(IFeatureManager features) {
 
 - **Deploy ≠ release** — ship code dark, enable when ready. Deployment becomes low-risk (the code is inert until flagged on); release becomes a config change, not a deploy.
 - **Instant rollback** — a misbehaving feature is disabled by flipping the flag, far faster and safer than rolling back a deployment.
-- **Progressive rollout** — enable for 5% → 25% → 100%, watching telemetry ([Ch12](../26-Observability/README.md)) at each step to catch problems with limited blast radius (canary — [Ch19 §09](../34-Deployment/07-CICD.md)).
+- **Progressive rollout** — enable for 5% → 25% → 100%, watching telemetry ([Ch26](../26-Observability/README.md)) at each step to catch problems with limited blast radius (canary — [Ch34 §07](../34-Deployment/07-CICD.md)).
 - **Targeting / A-B testing** — enable for specific users/segments to test or gradually onboard.
 - **Trunk-based development** — merge incomplete work behind an off flag instead of long-lived branches.
 
@@ -39,7 +39,7 @@ This is why feature flags are a cornerstone of modern continuous delivery.
 - **Percentage filter** — enable for X% of requests/users (gradual rollout).
 - **Targeting filter** — enable for named users/groups, with percentage rollout per group (e.g., "all internal users + 10% of everyone else").
 - **Time window filter** — enable between dates (scheduled releases, promotions).
-- **Custom filters** — your own logic (per tenant — [07-MultiTenancy.md](21-MultiTenancy.md), per region, etc.).
+- **Custom filters** — your own logic (per tenant — [21-MultiTenancy.md](21-MultiTenancy.md), per region, etc.).
 
 ```json
 { "FeatureManagement": {
@@ -55,10 +55,10 @@ Filters turn a binary toggle into a **controlled rollout mechanism** — the sam
 
 ## Where flags live
 
-Flags are read via the standard configuration system ([Ch13](../17-HostingDIConfig/README.md)), so their **source** can be:
+Flags are read via the standard configuration system ([Ch17](../17-HostingDIConfig/README.md)), so their **source** can be:
 
 - **`appsettings.json`** — simple, but changing a flag means a redeploy/restart (loses the "change without deploy" benefit). Fine for static toggles.
-- **Azure App Configuration** ([Ch20 §09](../35-Azure/09-AppConfig.md)) — **centralized, dynamic**: change a flag in the portal and running apps pick it up (via refresh — [Ch13 §04](../17-HostingDIConfig/10-ConfigReload.md)) **without redeploy** — the full benefit. The recommended backing for real feature management.
+- **Azure App Configuration** ([Ch35 §09](../35-Azure/09-AppConfig.md)) — **centralized, dynamic**: change a flag in the portal and running apps pick it up (via refresh — [Ch17 §10](../17-HostingDIConfig/10-ConfigReload.md)) **without redeploy** — the full benefit. The recommended backing for real feature management.
 - A database or third-party flag service (LaunchDarkly, etc.) for advanced targeting/auditing.
 
 For the decouple-deploy-from-release benefit, the flag source must be **changeable at runtime** (App Config or a flag service) — a flag baked into `appsettings.json` only toggles on redeploy.
@@ -71,7 +71,7 @@ Flags add power but also **debt** if unmanaged:
 
 - **Remove stale flags** — a fully-rolled-out feature's flag is dead weight (and a source of confusion/bugs from the now-unused off path). Treat flag removal as part of finishing a feature.
 - **Avoid flag explosion / interaction** — many interacting flags create a combinatorial test matrix; keep flags few and short-lived where possible.
-- **Test both paths** — code behind a flag means *both* on and off states must work and be tested ([Ch17](../31-Testing/README.md)) until the flag is removed.
+- **Test both paths** — code behind a flag means *both* on and off states must work and be tested ([Ch31](../31-Testing/README.md)) until the flag is removed.
 - **Audit/permissions** — flag changes alter production behavior; control who can change them and log changes (App Config / a flag service provides this).
 
 Flags are a means to safer delivery, not permanent forks — the discipline is to **roll out, then clean up**.
@@ -82,7 +82,7 @@ Flags are a means to safer delivery, not permanent forks — the discipline is t
 
 ### Flags in `appsettings.json` for dynamic control
 
-A flag baked into deployed config only changes on redeploy — losing the "release without deploy" benefit. Use **App Configuration** (or a flag service) for runtime-changeable flags ([Ch20 §09](../35-Azure/09-AppConfig.md)).
+A flag baked into deployed config only changes on redeploy — losing the "release without deploy" benefit. Use **App Configuration** (or a flag service) for runtime-changeable flags ([Ch35 §09](../35-Azure/09-AppConfig.md)).
 
 ### Stale flags never removed
 
@@ -106,7 +106,7 @@ A flag change alters production behavior instantly — without access control/au
 
 - A **feature flag** turns functionality on/off **at runtime without deploying** — its core value is **decoupling deployment from release**: ship code dark, enable when ready (for all / a %/ specific groups), and **roll back instantly** by flipping the switch.
 - In .NET, **`Microsoft.FeatureManagement`** (`IFeatureManager` / `<feature>` tags) reads flags from configuration; **feature filters** (percentage, targeting, time window, custom) turn a toggle into a **controlled rollout** (canary, A/B, scheduled).
-- For the full benefit the flag source must be **runtime-changeable** — **Azure App Configuration** ([Ch20 §09](../35-Azure/09-AppConfig.md)) gives centralized, dynamic flags picked up without redeploy; flags in `appsettings.json` only change on deploy.
-- Apply **operational discipline**: **remove stale flags**, avoid flag explosion, **test both on/off paths**, and **control/audit** flag changes — flags enable safer continuous delivery ([Ch19 §09](../34-Deployment/07-CICD.md)), not permanent forks.
+- For the full benefit the flag source must be **runtime-changeable** — **Azure App Configuration** ([Ch35 §09](../35-Azure/09-AppConfig.md)) gives centralized, dynamic flags picked up without redeploy; flags in `appsettings.json` only change on deploy.
+- Apply **operational discipline**: **remove stale flags**, avoid flag explosion, **test both on/off paths**, and **control/audit** flag changes — flags enable safer continuous delivery ([Ch34 §07](../34-Deployment/07-CICD.md)), not permanent forks.
 
-→ Next: [09-Versioning.md](23-Versioning.md)
+→ Next: [23-Versioning.md](23-Versioning.md)

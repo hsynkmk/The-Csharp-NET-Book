@@ -231,7 +231,7 @@ MyTool.pdb   ← debug symbols
 
 You can `scp` `MyTool` to a Linux machine and run it without installing .NET.
 
-To make it smaller, add trimming (more on this in Chapter 14):
+To make it smaller, add trimming (more on this in Chapter 16):
 ```bash
 dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true -p:PublishTrimmed=true
 ```
@@ -571,7 +571,7 @@ Console.WriteLine($"Process arch: {System.Runtime.InteropServices.RuntimeInforma
 dotnet run hello.cs
 ```
 
-No `.csproj` needed — the SDK synthesizes one. `Environment.Version` shows the runtime version actually executing your code. (File-based apps are covered in CSharpBook Chapter 11.)
+No `.csproj` needed — the SDK synthesizes one. `Environment.Version` shows the runtime version actually executing your code. (File-based apps are covered in Chapter 11.)
 
 </details>
 
@@ -597,7 +597,7 @@ dotnet tool install -g ilspycmd
 ilspycmd bin/Debug/net10.0/IlDemo.dll | head -40
 ```
 
-You'll see IL opcodes (`ldstr`, `call`, `ret`) — not C#, not machine code. This is what the JIT compiles to native at runtime. It demonstrates the compile-to-IL, JIT-at-runtime model from [01-WhatIsDotNet.md](06-WhatIsDotNet.md).
+You'll see IL opcodes (`ldstr`, `call`, `ret`) — not C#, not machine code. This is what the JIT compiles to native at runtime. It demonstrates the compile-to-IL, JIT-at-runtime model from [06-WhatIsDotNet.md](06-WhatIsDotNet.md).
 
 </details>
 
@@ -621,7 +621,7 @@ dotnet publish -c Release -r linux-x64 --self-contained -o out-scd
 du -sh out-scd                         # large (~70 MB) — includes the runtime
 ```
 
-Framework-dependent output is tiny but needs the matching runtime present. Self-contained is large but runs anywhere of that RID with nothing pre-installed. This is the practical face of "SDK builds, runtime runs." (Publish modes: [Chapter 19](../34-Deployment/README.md) and CSharpBook Chapter 14.)
+Framework-dependent output is tiny but needs the matching runtime present. Self-contained is large but runs anywhere of that RID with nothing pre-installed. This is the practical face of "SDK builds, runtime runs." (Publish modes: [Chapter 34](../34-Deployment/README.md) and Chapter 16.)
 
 </details>
 
@@ -674,7 +674,7 @@ For each, name the runtime (answers below):
 4. **Native AOT** (no JIT, single native binary).
 5. **CoreCLR** (via the .NET Desktop Runtime).
 
-You rarely choose the runtime explicitly — the workload selects it (only AOT is opt-in). See [03-Runtimes.md](08-RuntimesAndSDKs.md).
+You rarely choose the runtime explicitly — the workload selects it (only AOT is opt-in). See [08-RuntimesAndSDKs.md](08-RuntimesAndSDKs.md).
 
 </details>
 
@@ -705,9 +705,9 @@ This is the mental index you'll build as you read.
 
 ---
 
-You now have a working .NET installation, understand SDK vs runtime, have seen IL and the publish models, and can map needs to chapters. The deep chapters start at [Chapter 01 — Runtime & CLR](../12-Runtime/README.md).
+You now have a working .NET installation, understand SDK vs runtime, have seen IL and the publish models, and can map needs to chapters. The deep chapters start at [Chapter 12 — Runtime & CLR](../12-Runtime/README.md).
 
-→ Back to [Chapter 00 README](README.md) · Next chapter: [Chapter 01 — Runtime & CLR](../12-Runtime/README.md)
+→ Back to [Chapter 00 README](README.md) · Next chapter: [Chapter 12 — Runtime & CLR](../12-Runtime/README.md)
 
 ---
 

@@ -136,7 +136,7 @@ key.Value = 2;            // ⚠ — mutated while a dictionary key! hash change
 dict.ContainsKey(key);    // FALSE — looks in the wrong bucket; the entry is "lost"
 ```
 
-**Hash keys must be immutable** (at least the fields used in `GetHashCode`). Mutating a key after insertion corrupts the collection. This is a strong argument for **immutable types as keys** — records and `readonly struct`s are ideal. See [Chapter 17 §07](07-ImmutabilityPatterns.md).
+**Hash keys must be immutable** (at least the fields used in `GetHashCode`). Mutating a key after insertion corrupts the collection. This is a strong argument for **immutable types as keys** — records and `readonly struct`s are ideal. See [Chapter 36 §07](07-ImmutabilityPatterns.md).
 
 ---
 
@@ -162,7 +162,7 @@ var unique = customers.Distinct(new CustomerByEmailComparer());
 var set = new HashSet<Customer>(new CustomerByEmailComparer());
 ```
 
-`IEqualityComparer<T>` decouples equality from the type — pass it to `Dictionary`, `HashSet`, `Distinct`, `GroupBy`, `ToDictionary`, etc. Use `StringComparer.Ordinal`/`OrdinalIgnoreCase` for string keys (faster and culture-stable — see [Chapter 13 §08](../15-IO/08-Globalization.md)).
+`IEqualityComparer<T>` decouples equality from the type — pass it to `Dictionary`, `HashSet`, `Distinct`, `GroupBy`, `ToDictionary`, etc. Use `StringComparer.Ordinal`/`OrdinalIgnoreCase` for string keys (faster and culture-stable — see [Chapter 15 §08](../15-IO/08-Globalization.md)).
 
 ---
 
@@ -178,7 +178,7 @@ a.Equals(b, StringComparison.Ordinal);
 a.Equals(b, StringComparison.OrdinalIgnoreCase);
 ```
 
-For string `==` the comparison is ordinal, but methods like `string.Equals(b)` and sorting can be culture-sensitive. For identifiers, keys, and protocol strings, specify `StringComparison.Ordinal[IgnoreCase]` explicitly. See [Chapter 13 §08](../15-IO/08-Globalization.md).
+For string `==` the comparison is ordinal, but methods like `string.Equals(b)` and sorting can be culture-sensitive. For identifiers, keys, and protocol strings, specify `StringComparison.Ordinal[IgnoreCase]` explicitly. See [Chapter 15 §08](../15-IO/08-Globalization.md).
 
 ---
 

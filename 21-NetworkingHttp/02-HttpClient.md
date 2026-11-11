@@ -2,7 +2,7 @@
 
 ## The client for HTTP
 
-`HttpClient` is the .NET type for making HTTP requests — calling REST APIs, downloading files, talking to other services. It's a high-level wrapper over `SocketsHttpHandler` (the managed HTTP engine — [Ch02 §10](01-SystemNet.md)) that handles connection pooling, HTTP/2 and HTTP/3, redirects, compression, and more.
+`HttpClient` is the .NET type for making HTTP requests — calling REST APIs, downloading files, talking to other services. It's a high-level wrapper over `SocketsHttpHandler` (the managed HTTP engine — [Ch21 §01](01-SystemNet.md)) that handles connection pooling, HTTP/2 and HTTP/3, redirects, compression, and more.
 
 ```csharp
 // JSON helpers (System.Net.Http.Json) — the everyday case
@@ -15,7 +15,7 @@ response.EnsureSuccessStatusCode();
 var products = await response.Content.ReadFromJsonAsync<List<Product>>(ct);
 ```
 
-> The **#1 lifetime rule** (don't `new` one per request) and the modern way to obtain clients are in [02-IHttpClientFactory.md](03-IHttpClientFactory.md). This file covers the request/response model itself.
+> The **#1 lifetime rule** (don't `new` one per request) and the modern way to obtain clients are in [03-IHttpClientFactory.md](03-IHttpClientFactory.md). This file covers the request/response model itself.
 
 ---
 
@@ -58,7 +58,7 @@ await foreach (var item in client.GetFromJsonAsAsyncEnumerable<Item>("/items", c
     Process(item);
 ```
 
-The JSON extension methods use **System.Text.Json** (configure via `JsonSerializerOptions` — [Ch13 §05](../15-IO/05-SystemTextJson.md)). They handle serialization/deserialization and content types. `GetFromJsonAsync` returns `null`/throws on non-success depending on the overload — check status when it matters. For AOT, pass a source-generated `JsonTypeInfo`.
+The JSON extension methods use **System.Text.Json** (configure via `JsonSerializerOptions` — [Ch15 §05](../15-IO/05-SystemTextJson.md)). They handle serialization/deserialization and content types. `GetFromJsonAsync` returns `null`/throws on non-success depending on the overload — check status when it matters. For AOT, pass a source-generated `JsonTypeInfo`.
 
 ---
 
@@ -75,7 +75,7 @@ var product = await response.Content.ReadFromJsonAsync<Product>(ct);
 ```
 
 - **`EnsureSuccessStatusCode()`** throws `HttpRequestException` for non-2xx — convenient for "any failure is exceptional."
-- For **expected** non-success (404 = not found, 409 = conflict), check `StatusCode` and handle it as control flow rather than catching exceptions ([Ch04 §12](../18-AspNetCore/12-ProblemDetails.md), CSharpBook Ch17 §13).
+- For **expected** non-success (404 = not found, 409 = conflict), check `StatusCode` and handle it as control flow rather than catching exceptions ([Ch18 §12](../18-AspNetCore/12-ProblemDetails.md), Ch36 §13).
 - `HttpRequestException` carries the status code (`.StatusCode`) in modern .NET.
 
 A transport failure (DNS, connection refused, timeout) throws `HttpRequestException` (or `TaskCanceledException`/`TimeoutException` for timeouts) — distinct from an HTTP error status.
@@ -97,7 +97,7 @@ cts.CancelAfter(TimeSpan.FromSeconds(5));
 var r = await client.GetAsync(url, cts.Token);
 ```
 
-`HttpClient.Timeout` is a blunt instrument (whole-request, per-client). For granular control, use a **`CancellationToken`** per request (forward the request's token so a disconnected client cancels the outbound call) and link it with a timeout CTS. A timeout surfaces as `TaskCanceledException`/`TimeoutException`. (Resilience-based timeouts in [04-Resilience.md](../22-Resilience/09-HttpResilience.md).)
+`HttpClient.Timeout` is a blunt instrument (whole-request, per-client). For granular control, use a **`CancellationToken`** per request (forward the request's token so a disconnected client cancels the outbound call) and link it with a timeout CTS. A timeout surfaces as `TaskCanceledException`/`TimeoutException`. (Resilience-based timeouts in [09-HttpResilience.md](../22-Resilience/09-HttpResilience.md).)
 
 ---
 
@@ -113,7 +113,7 @@ await using var stream = await response.Content.ReadAsStreamAsync(ct);
 await stream.CopyToAsync(destinationFile, ct);   // stream to disk, constant memory
 ```
 
-`HttpCompletionOption.ResponseHeadersRead` returns as soon as headers arrive (default `ResponseContentRead` buffers the whole body first). Combined with `ReadAsStreamAsync`, this streams large downloads/uploads at constant memory — essential for files or large payloads. Pair with `System.IO.Pipelines` ([10-Pipelines.md](../15-IO/03-Pipelines.md)) for high-throughput parsing.
+`HttpCompletionOption.ResponseHeadersRead` returns as soon as headers arrive (default `ResponseContentRead` buffers the whole body first). Combined with `ReadAsStreamAsync`, this streams large downloads/uploads at constant memory — essential for files or large payloads. Pair with `System.IO.Pipelines` ([03-Pipelines.md](../15-IO/03-Pipelines.md)) for high-throughput parsing.
 
 ---
 
@@ -134,7 +134,7 @@ var request = new HttpRequestMessage(HttpMethod.Get, url) {
 
 ### `new HttpClient()` per request
 
-The cardinal HTTP bug — socket exhaustion (`TIME_WAIT` buildup) under load. Reuse a shared instance or use `IHttpClientFactory` ([02-IHttpClientFactory.md](03-IHttpClientFactory.md)). (Covered there in depth.)
+The cardinal HTTP bug — socket exhaustion (`TIME_WAIT` buildup) under load. Reuse a shared instance or use `IHttpClientFactory` ([03-IHttpClientFactory.md](03-IHttpClientFactory.md)). (Covered there in depth.)
 
 ### Expecting it to throw on 4xx/5xx
 
@@ -164,6 +164,6 @@ Not passing the request's token means an outbound call continues after the clien
 - The model is **`HttpRequestMessage`** (method/URI/headers/content) → **`HttpResponseMessage`** (status/headers/`Content`); use explicit `SendAsync` for fine control, helpers otherwise.
 - It **doesn't throw on 4xx/5xx** — call `EnsureSuccessStatusCode()` for exceptional failures, or check `StatusCode` for expected non-success.
 - Control timeouts with a per-request **`CancellationToken`** (+ linked timeout CTS); **stream** large responses with `ResponseHeadersRead` + `ReadAsStreamAsync`.
-- The lifetime rule (never `new` per request) and obtaining clients properly are in [02-IHttpClientFactory.md](03-IHttpClientFactory.md).
+- The lifetime rule (never `new` per request) and obtaining clients properly are in [03-IHttpClientFactory.md](03-IHttpClientFactory.md).
 
-→ Next: [02-IHttpClientFactory.md](03-IHttpClientFactory.md)
+→ Next: [03-IHttpClientFactory.md](03-IHttpClientFactory.md)

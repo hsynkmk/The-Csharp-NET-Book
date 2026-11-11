@@ -1,4 +1,4 @@
-# Chapter 01 — Runtime & CLR — Hands-On
+# Chapter 12 — Runtime & CLR — Hands-On
 
 These exercises make the runtime internals tangible: inspect IL, watch tiered compilation and the JIT's output, observe the GC, dump method tables, build an unloadable plugin, and measure P/Invoke overhead. Run on .NET 10, Release config where noted.
 
@@ -90,7 +90,7 @@ Watch `gen-0-gc-count` climb fast, `gen-2-gc-count` slowly, `gc-heap-size`, `all
 <ServerGarbageCollection>true</ServerGarbageCollection>
 ```
 
-This makes the generational model and GC modes from [04-GCDeepDive.md](../09-MemoryPerformance/02-GarbageCollection.md) concrete.
+This makes the generational model and GC modes from [02-GarbageCollection.md](../09-MemoryPerformance/02-GarbageCollection.md) concrete.
 
 </details>
 
@@ -124,7 +124,7 @@ public class BoxingBench {
 }
 ```
 
-`ObjectSum` allocates ~1000 boxes (visible in the `Allocated` column); `GenericSum` allocates only the backing array. This shows value-type generic **specialization** from [05-TypeSystem.md](03-RuntimeTypeSystem.md) — `List<int>` stores raw ints inline.
+`ObjectSum` allocates ~1000 boxes (visible in the `Allocated` column); `GenericSum` allocates only the backing array. This shows value-type generic **specialization** from [03-RuntimeTypeSystem.md](03-RuntimeTypeSystem.md) — `List<int>` stores raw ints inline.
 
 </details>
 
@@ -153,7 +153,7 @@ dotnet-dump analyze <dumpfile>
   > dumpmt -md <mt-addr>    # the method table: methods, vtable slots, EEClass
 ```
 
-You'll see `Dog`'s vtable with `Speak` pointing at `Dog.Speak` (the override reusing the base slot) — the dispatch mechanism from [05-TypeSystem.md](03-RuntimeTypeSystem.md).
+You'll see `Dog`'s vtable with `Speak` pointing at `Dog.Speak` (the override reusing the base slot) — the dispatch mechanism from [03-RuntimeTypeSystem.md](03-RuntimeTypeSystem.md).
 
 </details>
 
@@ -192,7 +192,7 @@ for (int i = 0; wr.IsAlive && i < 10; i++) { GC.Collect(); GC.WaitForPendingFina
 Console.WriteLine($"Unloaded: {!wr.IsAlive}");   // True if no references linger
 ```
 
-Key points from [06-Assemblies.md](04-Assemblies.md): the contract `IPlugin` lives in the Default context (shared type), the plugin loads in a **collectible** ALC, and unload completes only after all references drop (note the method returns *no* live plugin references). If `Unloaded: False`, something is rooting the context.
+Key points from [04-Assemblies.md](04-Assemblies.md): the contract `IPlugin` lives in the Default context (shared type), the plugin loads in a **collectible** ALC, and unload completes only after all references drop (note the method returns *no* live plugin references). If `Unloaded: False`, something is rooting the context.
 
 </details>
 
@@ -249,7 +249,7 @@ public static partial class Native {
 [Benchmark] public int WithoutTransition(){ int s=0; for(int i=0;i<1000;i++) s+=Native.AbsFast(-i); return s; }
 ```
 
-`WithoutTransition` is measurably faster — it skips the cooperative↔preemptive switch from [09-PInvokeInternals.md](../16-InteropAOT/06-PInvokeInternals.md). Caveat: `SuppressGCTransition` is safe here only because `abs` is trivial and non-blocking; never use it on a call that could block or run long (it stalls GC process-wide). `int` is blittable, so there's no marshaling cost — only the transition.
+`WithoutTransition` is measurably faster — it skips the cooperative↔preemptive switch from [06-PInvokeInternals.md](../16-InteropAOT/06-PInvokeInternals.md). Caveat: `SuppressGCTransition` is safe here only because `abs` is trivial and non-blocking; never use it on a call that could block or run long (it stalls GC process-wide). `int` is blittable, so there's no marshaling cost — only the transition.
 
 </details>
 
@@ -280,7 +280,7 @@ var tasks = Enumerable.Range(0, 200).Select(_ => SlowAsync()).ToArray();   // �
 await Task.WhenAll(tasks);
 ```
 
-The fixed version finishes in ~500 ms (all run concurrently); the blocking version takes far longer as the pool slowly injects threads. This is the starvation mechanism from [08-Threading.md](../08-Concurrency/18-ThreadPoolInternals.md) — the runtime reason for "never block on async."
+The fixed version finishes in ~500 ms (all run concurrently); the blocking version takes far longer as the pool slowly injects threads. This is the starvation mechanism from [18-ThreadPoolInternals.md](../08-Concurrency/18-ThreadPoolInternals.md) — the runtime reason for "never block on async."
 
 </details>
 
@@ -288,4 +288,4 @@ The fixed version finishes in ~500 ms (all run concurrently); the blocking versi
 
 You've now seen IL→native, tiering, the live GC, method tables, value-type specialization, collectible plugin loading, metadata-only inspection, P/Invoke transition cost, and thread-pool starvation — the runtime concepts made concrete. Next, the standard library that runs on top of all this.
 
-→ Back to [Chapter 01 README](README.md) · Next chapter: [Chapter 02 — Base Class Library](../14-BCL/README.md)
+→ Back to [Chapter 12 README](README.md) · Next chapter: [Chapter 14 — Base Class Library](../14-BCL/README.md)

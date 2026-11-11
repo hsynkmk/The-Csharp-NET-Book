@@ -1,4 +1,4 @@
-# Chapter 06 — Data & Caching — Coding Problems
+# Chapter 20 — Data & Caching — Coding Problems
 
 Build a Dapper repository, layer caching correctly, prevent a stampede, and wire distributed caching with graceful degradation.
 
@@ -151,7 +151,7 @@ public async Task<Product?> GetAsync(int id, CancellationToken ct) {
 }
 ```
 
-A Redis outage degrades to "always fetch from source" rather than failing requests. Pair with resilience (timeouts/circuit breaker — [Ch11](../22-Resilience/README.md)). ([04-IDistributedCache.md](04-IDistributedCache.md).)
+A Redis outage degrades to "always fetch from source" rather than failing requests. Pair with resilience (timeouts/circuit breaker — [Ch22](../22-Resilience/README.md)). ([04-IDistributedCache.md](04-IDistributedCache.md).)
 
 </details>
 
@@ -244,4 +244,4 @@ The principle: **output caching** for whole identical responses, **in-process** 
 
 You can now build Dapper repositories, layer caching at the right level (output vs data; in-process vs distributed vs hybrid), invalidate correctly, prevent stampedes with `HybridCache`, and degrade gracefully when the cache is unavailable.
 
-→ Back to [Chapter 06 README](README.md) · Next chapter: [Chapter 07 — Messaging](../24-Messaging/README.md)
+→ Back to [Chapter 20 README](README.md) · Next chapter: [Chapter 24 — Messaging](../24-Messaging/README.md)

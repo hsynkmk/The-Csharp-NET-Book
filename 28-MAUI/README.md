@@ -1,4 +1,4 @@
-# Chapter 15 — .NET MAUI
+# Chapter 28 — .NET MAUI
 
 > Cross-platform mobile and desktop UI from a single codebase. iOS, Android, macOS, Windows. The successor to Xamarin.Forms.
 

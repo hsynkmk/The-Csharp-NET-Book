@@ -68,7 +68,7 @@ subscription gets a copy, filtered by rules). **Peek-lock** with explicit settle
 
 **Sessions** give per-key FIFO ordering to a single consumer without serializing the whole queue.
 Plus scheduled and deferred messages, duplicate detection, and transactions. Prefer **managed
-identity** over connection-string keys ([20](33-Azure.md)).
+identity** over connection-string keys ([33](33-Azure.md)).
 
 ### Kafka
 

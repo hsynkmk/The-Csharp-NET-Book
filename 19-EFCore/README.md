@@ -1,8 +1,8 @@
-# Chapter 05 — Entity Framework Core
+# Chapter 19 — Entity Framework Core
 
 > .NET's flagship ORM. Maps C# objects to relational databases, translates LINQ to SQL, tracks changes, applies migrations. EF Core 10 is the version current with .NET 10.
 
-**Prerequisites**: CSharpBook Chapter 06 (LINQ). SQL basics.
+**Prerequisites**: Chapter 06 (LINQ). SQL basics.
 
 **Time to read**: ~12-16 hours.
 

@@ -2,7 +2,7 @@
 
 ## Recognizing and replacing recurring mistakes
 
-An **anti-pattern** is a common "solution" that looks reasonable but causes more problems than it solves. This file catalogs the .NET/architecture anti-patterns you'll encounter most — what they are, **why** they're harmful, and what to do **instead** — so you can recognize and retire them in code review and your own work. They recur because each *feels* convenient in the moment; the cost shows up later in coupling, untestability, bugs, and outages. (Language-level anti-patterns are in [CSharpBook Ch17 §09](README.md); this is the platform/architecture set.)
+An **anti-pattern** is a common "solution" that looks reasonable but causes more problems than it solves. This file catalogs the .NET/architecture anti-patterns you'll encounter most — what they are, **why** they're harmful, and what to do **instead** — so you can recognize and retire them in code review and your own work. They recur because each *feels* convenient in the moment; the cost shows up later in coupling, untestability, bugs, and outages. (Language-level anti-patterns are in [Ch36](README.md); this is the platform/architecture set.)
 
 ---
 
@@ -22,15 +22,15 @@ public class OrderService {
 public class OrderService(IOrderRepository repo, IEmailSender email) { ... }
 ```
 
-**Why bad**: dependencies are **hidden** (you can't tell what the class needs from its constructor), it's **hard to test** (must configure a container, not just pass fakes), and it couples the class to the container. **Instead**: **constructor injection** ([Ch03 §02](../17-HostingDIConfig/02-DependencyInjection.md)) — declare dependencies as parameters; the container provides them. (Service location is occasionally justified at a genuine composition boundary, but not as a general pattern.)
+**Why bad**: dependencies are **hidden** (you can't tell what the class needs from its constructor), it's **hard to test** (must configure a container, not just pass fakes), and it couples the class to the container. **Instead**: **constructor injection** ([Ch17 §02](../17-HostingDIConfig/02-DependencyInjection.md)) — declare dependencies as parameters; the container provides them. (Service location is occasionally justified at a genuine composition boundary, but not as a general pattern.)
 
 ---
 
 ## Anemic Domain Model
 
-**What**: domain entities that are just data bags (public getters/setters, no behavior), with all logic in external "service" classes ([02-DomainPersistence.md](16-DomainPersistence.md)).
+**What**: domain entities that are just data bags (public getters/setters, no behavior), with all logic in external "service" classes ([16-DomainPersistence.md](16-DomainPersistence.md)).
 
-**Why bad**: business rules are **scattered** across services, **invariants are unprotected** (anything can set any property to any value), and the model doesn't express the domain. **Instead**: for complex domains, a **rich domain model** that owns behavior and protects invariants ([02-DomainPersistence.md](16-DomainPersistence.md)) — though anemic DTOs are fine for genuine CRUD.
+**Why bad**: business rules are **scattered** across services, **invariants are unprotected** (anything can set any property to any value), and the model doesn't express the domain. **Instead**: for complex domains, a **rich domain model** that owns behavior and protects invariants ([16-DomainPersistence.md](16-DomainPersistence.md)) — though anemic DTOs are fine for genuine CRUD.
 
 ---
 
@@ -42,7 +42,7 @@ public class OrderService(IOrderRepository repo, IEmailSender email) { ... }
 var data = httpClient.GetStringAsync(url).Result;   // ✗ blocks a thread on async work
 ```
 
-**Why bad**: it **blocks a thread** waiting on async work, causing **thread-pool starvation** under load ([Ch21 §10](../32-Performance/10-CommonWins.md)) — the app becomes unresponsive — and can **deadlock** in contexts with a synchronization context. **Instead**: **async all the way** ([12-AsyncIdiomsAtScale.md](05-AsyncIdioms.md), [CSharpBook Ch08](../08-Concurrency/README.md)) — `await` and propagate async up the call chain.
+**Why bad**: it **blocks a thread** waiting on async work, causing **thread-pool starvation** under load ([Ch32 §10](../32-Performance/10-CommonWins.md)) — the app becomes unresponsive — and can **deadlock** in contexts with a synchronization context. **Instead**: **async all the way** ([05-AsyncIdioms.md](05-AsyncIdioms.md), [Ch08](../08-Concurrency/README.md)) — `await` and propagate async up the call chain.
 
 ---
 
@@ -50,7 +50,7 @@ var data = httpClient.GetStringAsync(url).Result;   // ✗ blocks a thread on as
 
 **What**: controllers (or "services") stuffed with business logic, data access, validation, and orchestration — hundreds of lines doing everything.
 
-**Why bad**: violates **single responsibility** ([CSharpBook Ch17 SOLID](README.md)), is hard to test (logic tangled with HTTP concerns), and becomes a change magnet. **Instead**: **thin controllers** that delegate to the application layer — e.g., send a command/query to a handler ([04-CQRS.md](18-CQRS.md)) or call a focused application service; controllers should orchestrate HTTP (bind, call, return), not contain business logic.
+**Why bad**: violates **single responsibility** ([Ch36 SOLID](README.md)), is hard to test (logic tangled with HTTP concerns), and becomes a change magnet. **Instead**: **thin controllers** that delegate to the application layer — e.g., send a command/query to a handler ([18-CQRS.md](18-CQRS.md)) or call a focused application service; controllers should orchestrate HTTP (bind, call, return), not contain business logic.
 
 ---
 
@@ -58,7 +58,7 @@ var data = httpClient.GetStringAsync(url).Result;   // ✗ blocks a thread on as
 
 **What**: hardcoded string literals for keys, routes, config paths, roles, etc. scattered through code (`config["ConnctionStrings:Db"]` — note the typo that compiles!), and using primitives where a type belongs (`string customerId` everywhere).
 
-**Why bad**: **typos compile** and fail at runtime, no refactoring safety, no single source of truth. **Instead**: **constants/`nameof`/strongly-typed** options ([Ch13 §05](../17-HostingDIConfig/11-Options.md)), typed route helpers, enums for roles, and **value objects** ([02-DomainPersistence.md](16-DomainPersistence.md)) / strongly-typed ids instead of bare strings — let the compiler catch mistakes.
+**Why bad**: **typos compile** and fail at runtime, no refactoring safety, no single source of truth. **Instead**: **constants/`nameof`/strongly-typed** options ([Ch17 §11](../17-HostingDIConfig/11-Options.md)), typed route helpers, enums for roles, and **value objects** ([16-DomainPersistence.md](16-DomainPersistence.md)) / strongly-typed ids instead of bare strings — let the compiler catch mistakes.
 
 ---
 
@@ -67,14 +67,14 @@ var data = httpClient.GetStringAsync(url).Result;   // ✗ blocks a thread on as
 | Anti-pattern | Why bad | Instead |
 |---|---|---|
 | **Generic `Repository<T>` over EF Core** | duplicates/leaks EF Core, hides its power | use `DbContext`/`DbSet` directly or a domain-specific repo ([03](17-RepositoryUnitOfWork.md)) |
-| **Catch-all `catch (Exception) {}`** (swallowing) | hides failures, corrupts state silently | catch specific exceptions; let unexpected ones propagate ([CSharpBook Ch17 §13](README.md)) |
-| **Exceptions for control flow** | slow, obscures intent ([Ch21 §10](../32-Performance/10-CommonWins.md)) | `Try...`/result patterns for expected cases |
-| **`async void`** (non-event-handler) | can't await/catch — crashes the process | `async Task` ([CSharpBook Ch08](../08-Concurrency/README.md)) |
-| **Singleton holding scoped deps (captive dependency)** | the scoped service lives too long ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)) | match lifetimes; use a factory/`IServiceScopeFactory` |
-| **N+1 queries** | a flood of DB round-trips ([Ch05 §02](../19-EFCore/02-Querying.md)) | eager load (`Include`)/project |
-| **Secrets in source/config** | leaks, hard to rotate ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)) | Key Vault/user secrets + managed identity |
+| **Catch-all `catch (Exception) {}`** (swallowing) | hides failures, corrupts state silently | catch specific exceptions; let unexpected ones propagate ([Ch36](README.md)) |
+| **Exceptions for control flow** | slow, obscures intent ([Ch32 §10](../32-Performance/10-CommonWins.md)) | `Try...`/result patterns for expected cases |
+| **`async void`** (non-event-handler) | can't await/catch — crashes the process | `async Task` ([Ch08](../08-Concurrency/README.md)) |
+| **Singleton holding scoped deps (captive dependency)** | the scoped service lives too long ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)) | match lifetimes; use a factory/`IServiceScopeFactory` |
+| **N+1 queries** | a flood of DB round-trips ([Ch19 §02](../19-EFCore/02-Querying.md)) | eager load (`Include`)/project |
+| **Secrets in source/config** | leaks, hard to rotate ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)) | Key Vault/user secrets + managed identity |
 | **Premature microservices** | distributed complexity unearned ([01](15-SolutionLayout.md)) | start with a (modular) monolith |
-| **Premature optimization** | complexity for unproven gains ([Ch21 §01](../32-Performance/01-Mindset.md)) | measure first, then optimize the hot path |
+| **Premature optimization** | complexity for unproven gains ([Ch32 §01](../32-Performance/01-Mindset.md)) | measure first, then optimize the hot path |
 
 ---
 
@@ -92,11 +92,11 @@ Most have legitimate exceptions (service location at a composition boundary; ane
 
 ### Replacing one anti-pattern with over-engineering
 
-Fixing a fat controller by introducing full CQRS + event sourcing for a trivial app trades one problem for another ([04-CQRS.md](18-CQRS.md)). Replace with the **simplest** correct alternative.
+Fixing a fat controller by introducing full CQRS + event sourcing for a trivial app trades one problem for another ([18-CQRS.md](18-CQRS.md)). Replace with the **simplest** correct alternative.
 
 ### Not recognizing the subtle ones
 
-Captive dependencies, sync-over-async, and N+1 are *invisible* until load/scale exposes them. Use the tooling — counters/dumps ([Ch21](../32-Performance/README.md)), analyzers, code review — to catch them early.
+Captive dependencies, sync-over-async, and N+1 are *invisible* until load/scale exposes them. Use the tooling — counters/dumps ([Ch32](../32-Performance/README.md)), analyzers, code review — to catch them early.
 
 ### Cargo-culting the replacement
 
@@ -106,9 +106,9 @@ Constructor injection, value objects, and CQRS are good *when they fit* — appl
 
 ## Summary
 
-- **Anti-patterns** are convenient-looking "solutions" that cause more harm than good; recognize and retire them — chiefly **Service Locator** (→ constructor injection — [Ch03 §02](../17-HostingDIConfig/02-DependencyInjection.md)), **Anemic Domain Model** (→ rich model for complex domains — [02](16-DomainPersistence.md)), **sync-over-async** (→ async all the way — thread-pool starvation/deadlocks — [12](05-AsyncIdioms.md)), **fat controllers** (→ thin controllers + handlers — [04](18-CQRS.md)), and **magic strings/primitive obsession** (→ constants/`nameof`/value objects).
-- Also retire: generic `Repository<T>` over EF Core ([03](17-RepositoryUnitOfWork.md)), swallowed/control-flow exceptions, `async void`, **captive dependencies** ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)), **N+1 queries** ([Ch05 §02](../19-EFCore/02-Querying.md)), secrets in source ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)), and **premature** microservices/optimization.
+- **Anti-patterns** are convenient-looking "solutions" that cause more harm than good; recognize and retire them — chiefly **Service Locator** (→ constructor injection — [Ch17 §02](../17-HostingDIConfig/02-DependencyInjection.md)), **Anemic Domain Model** (→ rich model for complex domains — [02](16-DomainPersistence.md)), **sync-over-async** (→ async all the way — thread-pool starvation/deadlocks — [12](05-AsyncIdioms.md)), **fat controllers** (→ thin controllers + handlers — [04](18-CQRS.md)), and **magic strings/primitive obsession** (→ constants/`nameof`/value objects).
+- Also retire: generic `Repository<T>` over EF Core ([03](17-RepositoryUnitOfWork.md)), swallowed/control-flow exceptions, `async void`, **captive dependencies** ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)), **N+1 queries** ([Ch19 §02](../19-EFCore/02-Querying.md)), secrets in source ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)), and **premature** microservices/optimization.
 - The shared roots are **hidden coupling**, **broken invariants/safety**, and **convenient-but-unscalable** choices; the replacements share **explicit dependencies, encapsulation, async correctness, single responsibility, and measure-first**.
 - Apply with **judgment** (most have legitimate exceptions), replace with the **simplest correct** alternative (not over-engineering), and use **tooling/review** to catch the subtle ones early.
 
-→ Next: [11-CodeOrganization.md](25-CodeOrganization.md)
+→ Next: [25-CodeOrganization.md](25-CodeOrganization.md)

@@ -110,4 +110,4 @@ A: Pass the original as the `innerException`: `throw new DomainException("...", 
 - **Don't catch what you can't handle**: catching `StackOverflowException`/`OutOfMemoryException`/`AccessViolationException` is impossible or pointless — let the process fail fast. Reserve broad catches for top-level boundaries that log + translate.
 - **Idiomatic best practices**: prefer immutability, accept the narrowest type (`IEnumerable<T>`) and return the most useful (`IReadOnlyList<T>`), name async methods `...Async`, put `CancellationToken` last, and avoid the anti-patterns in [22](22-Architecture-Patterns.md) (god classes, primitive obsession, service locator, sync-over-async).
 
-→ Deeper: [`../17-BestPractices/`](../36-BestPractices/README.md)
+→ Deeper: [`36-BestPractices`](../36-BestPractices/README.md)

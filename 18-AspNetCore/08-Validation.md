@@ -2,7 +2,7 @@
 
 ## Checking incoming data
 
-Validation ensures request data meets your rules **before** it reaches business logic, returning a clear **400 Bad Request** (with details) when it doesn't. This is *request/input* validation — distinct from options validation ([Ch03 §10](../17-HostingDIConfig/12-OptionsValidation.md)) and argument guards (CSharpBook Ch17 §08). The three approaches: DataAnnotations, FluentValidation, and Minimal-API validation.
+Validation ensures request data meets your rules **before** it reaches business logic, returning a clear **400 Bad Request** (with details) when it doesn't. This is *request/input* validation — distinct from options validation ([Ch17 §12](../17-HostingDIConfig/12-OptionsValidation.md)) and argument guards (Ch36 §08). The three approaches: DataAnnotations, FluentValidation, and Minimal-API validation.
 
 ---
 
@@ -134,7 +134,7 @@ public IActionResult Create(Product entity) { ... }
 public IActionResult Create(CreateProductDto dto) { var entity = dto.ToEntity(); ... }
 ```
 
-This prevents over-posting (a client setting `IsAdmin`/`Id`/`CreatedAt`) and keeps the API contract decoupled from the persistence model ([Ch07 ModelBinding §07], [Ch22](../36-BestPractices/README.md)).
+This prevents over-posting (a client setting `IsAdmin`/`Id`/`CreatedAt`) and keeps the API contract decoupled from the persistence model ([Ch24 ModelBinding §07], [Ch36](../36-BestPractices/README.md)).
 
 ---
 
@@ -142,7 +142,7 @@ This prevents over-posting (a client setting `IsAdmin`/`Id`/`CreatedAt`) and kee
 
 Validation happens at multiple layers, each with a purpose:
 - **Request validation** (this file) — shape/format of incoming data → **400**.
-- **Domain invariants** — business rules enforced in the domain model (e.g., "an order can't ship before payment") → domain exceptions or result types (CSharpBook Ch17 §13).
+- **Domain invariants** — business rules enforced in the domain model (e.g., "an order can't ship before payment") → domain exceptions or result types (Ch36 §13).
 - **Database constraints** — last line of defense (unique, FK, not-null) → handle conflicts → **409**.
 
 Request validation gives fast, user-friendly feedback; don't rely on it alone for business rules (those belong in the domain). Don't duplicate every DB constraint as request validation, but do validate what gives the best UX.

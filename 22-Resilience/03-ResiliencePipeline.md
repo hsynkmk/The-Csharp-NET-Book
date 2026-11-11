@@ -2,7 +2,7 @@
 
 ## The DI-integrated resilience stack (.NET 8+)
 
-`Microsoft.Extensions.Resilience` is Microsoft's resilience layer built **on Polly v8**, integrated with dependency injection, configuration, and telemetry. It provides the **named pipeline** registration ([02-Polly.md](02-Polly.md)) and the **standard resilience handler** for HTTP ([Ch09 §04](09-HttpResilience.md)). Think of it as "Polly, wired into the .NET host" — the recommended way to apply resilience in modern apps.
+`Microsoft.Extensions.Resilience` is Microsoft's resilience layer built **on Polly v8**, integrated with dependency injection, configuration, and telemetry. It provides the **named pipeline** registration ([02-Polly.md](02-Polly.md)) and the **standard resilience handler** for HTTP ([Ch22 §09](09-HttpResilience.md)). Think of it as "Polly, wired into the .NET host" — the recommended way to apply resilience in modern apps.
 
 ```csharp
 // Register a named pipeline (DI-integrated, configurable, telemetry-enabled)
@@ -32,13 +32,13 @@ public class OrderService(ResiliencePipelineProvider<string> provider) {
 | HTTP integration | manual handler | **`AddStandardResilienceHandler`** |
 | Strategy reuse | manual | named, shared (with shared circuit state) |
 
-It's the same Polly strategies, but managed by the host: pipelines are named/reusable, configurable via options, and emit telemetry automatically ([Ch12](../26-Observability/README.md)). For a modern .NET app, use this rather than constructing Polly pipelines by hand — you get DI, config, and observability for free.
+It's the same Polly strategies, but managed by the host: pipelines are named/reusable, configurable via options, and emit telemetry automatically ([Ch26](../26-Observability/README.md)). For a modern .NET app, use this rather than constructing Polly pipelines by hand — you get DI, config, and observability for free.
 
 ---
 
 ## The standard resilience handler (HTTP)
 
-For `HttpClient`, the package's headline feature is the pre-configured handler ([Ch09 §04](09-HttpResilience.md)):
+For `HttpClient`, the package's headline feature is the pre-configured handler ([Ch22 §09](09-HttpResilience.md)):
 
 ```csharp
 builder.Services.AddHttpClient<ApiClient>()
@@ -65,13 +65,13 @@ builder.Services.AddResiliencePipeline("orders", (builder, context) => {
 });
 ```
 
-Binding resilience parameters to configuration ([Ch03 §07](../17-HostingDIConfig/07-IConfiguration.md)) lets you adjust retry counts, timeouts, and breaker thresholds per environment (more aggressive in dev, conservative in prod) without code changes — and validate them at startup ([Ch03 §10](../17-HostingDIConfig/12-OptionsValidation.md)).
+Binding resilience parameters to configuration ([Ch17 §07](../17-HostingDIConfig/07-IConfiguration.md)) lets you adjust retry counts, timeouts, and breaker thresholds per environment (more aggressive in dev, conservative in prod) without code changes — and validate them at startup ([Ch17 §12](../17-HostingDIConfig/12-OptionsValidation.md)).
 
 ---
 
 ## Telemetry integration
 
-The package emits resilience **metrics and traces** automatically (via the `Meter`/`ActivitySource` primitives — [Ch02 §08](../14-BCL/03-Diagnostics.md)): retry counts, circuit-breaker state changes, execution durations, timeouts. With OpenTelemetry configured ([Ch12](../26-Observability/README.md)), these flow to your dashboards — so you can see retry spikes (a struggling dependency) and circuit-breaker trips (an outage) without manual instrumentation. This built-in observability is a major reason to use the DI-integrated package over hand-rolled Polly.
+The package emits resilience **metrics and traces** automatically (via the `Meter`/`ActivitySource` primitives — [Ch14 §03](../14-BCL/03-Diagnostics.md)): retry counts, circuit-breaker state changes, execution durations, timeouts. With OpenTelemetry configured ([Ch26](../26-Observability/README.md)), these flow to your dashboards — so you can see retry spikes (a struggling dependency) and circuit-breaker trips (an outage) without manual instrumentation. This built-in observability is a major reason to use the DI-integrated package over hand-rolled Polly.
 
 ---
 
@@ -87,19 +87,19 @@ Resolve named pipelines from `ResiliencePipelineProvider` (built once, shared); 
 
 ### Ignoring the emitted telemetry
 
-The package emits resilience metrics/traces for free — wire up OpenTelemetry to actually see them ([Ch12](../26-Observability/README.md)), or you're blind to retry storms / open circuits.
+The package emits resilience metrics/traces for free — wire up OpenTelemetry to actually see them ([Ch26](../26-Observability/README.md)), or you're blind to retry storms / open circuits.
 
 ### Not validating config-bound options
 
-Resilience parameters from config (retry counts, timeouts) should be validated at startup ([Ch03 §10](../17-HostingDIConfig/12-OptionsValidation.md)) so a bad value fails fast, not at runtime.
+Resilience parameters from config (retry counts, timeouts) should be validated at startup ([Ch17 §12](../17-HostingDIConfig/12-OptionsValidation.md)) so a bad value fails fast, not at runtime.
 
 ---
 
 ## Summary
 
 - **`Microsoft.Extensions.Resilience`** is Polly v8 integrated with the .NET host — **DI-registered named pipelines** (`AddResiliencePipeline` + `ResiliencePipelineProvider`), **config-bound** settings, and **built-in telemetry** — the recommended way to apply resilience.
-- It powers the HTTP **`AddStandardResilienceHandler`** (the one-liner for outbound HTTP resilience — [Ch09 §04](09-HttpResilience.md)).
-- **Bind resilience parameters to configuration** (per-environment tuning, startup-validated) and rely on its **automatic metrics/traces** (retry counts, circuit state) flowing to OpenTelemetry ([Ch12](../26-Observability/README.md)).
+- It powers the HTTP **`AddStandardResilienceHandler`** (the one-liner for outbound HTTP resilience — [Ch22 §09](09-HttpResilience.md)).
+- **Bind resilience parameters to configuration** (per-environment tuning, startup-validated) and rely on its **automatic metrics/traces** (retry counts, circuit state) flowing to OpenTelemetry ([Ch26](../26-Observability/README.md)).
 - Build/register pipelines **once** (shared circuit state); prefer this package over hand-rolled Polly for DI/config/observability.
 
 → Next: [04-Retry.md](04-Retry.md)

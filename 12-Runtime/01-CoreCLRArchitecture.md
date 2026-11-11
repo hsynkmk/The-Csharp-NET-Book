@@ -49,15 +49,15 @@ The `runtimeconfig.json` (generated from your `.csproj`) controls runtime knobs:
 
 ### Type loader
 
-Loads types on demand from assembly metadata. When code first references a type, the loader builds its **method table** (the runtime representation: layout, vtable, static fields, type metadata). Generics are instantiated here. Detailed in [05-TypeSystem.md](03-RuntimeTypeSystem.md).
+Loads types on demand from assembly metadata. When code first references a type, the loader builds its **method table** (the runtime representation: layout, vtable, static fields, type metadata). Generics are instantiated here. Detailed in [03-RuntimeTypeSystem.md](03-RuntimeTypeSystem.md).
 
 ### JIT compiler (RyuJIT)
 
-Compiles IL → native machine code, **method by method, on first call**. Uses tiered compilation (quick Tier 0, then optimized Tier 1 for hot methods) and Dynamic PGO. Detailed in [02-JIT.md](02-JIT.md). (Native AOT replaces the JIT with build-time compilation — [03-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md).)
+Compiles IL → native machine code, **method by method, on first call**. Uses tiered compilation (quick Tier 0, then optimized Tier 1 for hot methods) and Dynamic PGO. Detailed in [02-JIT.md](02-JIT.md). (Native AOT replaces the JIT with build-time compilation — [04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md).)
 
 ### Garbage collector
 
-Manages the managed heap: allocates objects, tracks references, reclaims unreachable memory across generations. It cooperates tightly with the JIT (which emits **GC info** describing where object references live in each method) and threads (which must reach **safepoints** for collection). Detailed in [04-GCDeepDive.md](../09-MemoryPerformance/02-GarbageCollection.md).
+Manages the managed heap: allocates objects, tracks references, reclaims unreachable memory across generations. It cooperates tightly with the JIT (which emits **GC info** describing where object references live in each method) and threads (which must reach **safepoints** for collection). Detailed in [02-GarbageCollection.md](../09-MemoryPerformance/02-GarbageCollection.md).
 
 ### Exception handling
 
@@ -65,11 +65,11 @@ Implements try/catch/finally over the platform's native exception machinery, wal
 
 ### Threading and the thread pool
 
-Manages threads and the **thread pool** that powers `Task`, `async`/`await`, timers, and I/O callbacks. The pool auto-tunes its worker count via a hill-climbing algorithm and uses work-stealing queues. Detailed in [08-Threading.md](../08-Concurrency/18-ThreadPoolInternals.md).
+Manages threads and the **thread pool** that powers `Task`, `async`/`await`, timers, and I/O callbacks. The pool auto-tunes its worker count via a hill-climbing algorithm and uses work-stealing queues. Detailed in [18-ThreadPoolInternals.md](../08-Concurrency/18-ThreadPoolInternals.md).
 
 ### Interop / P/Invoke
 
-Bridges managed and native code: generating marshaling stubs, transitioning the GC mode across the boundary, and pinning objects. Detailed in [09-PInvokeInternals.md](../16-InteropAOT/06-PInvokeInternals.md).
+Bridges managed and native code: generating marshaling stubs, transitioning the GC mode across the boundary, and pinning objects. Detailed in [06-PInvokeInternals.md](../16-InteropAOT/06-PInvokeInternals.md).
 
 ---
 
@@ -79,7 +79,7 @@ The components aren't independent — they cooperate through shared contracts. T
 
 - The **JIT** emits **GC info** for every method: at each safepoint, which registers/stack slots hold live object references. This lets the GC find and update roots when it moves objects (compaction).
 - When the GC needs to run, it requests all managed threads to **suspend at their next safepoint** (a "GC suspension"). Once all are parked, it collects, then resumes them.
-- Threads doing P/Invoke run in **preemptive mode** (the GC doesn't need to suspend them because they're not touching managed objects), which is why the P/Invoke boundary has a GC-mode transition (see [09-PInvokeInternals.md](../16-InteropAOT/06-PInvokeInternals.md)).
+- Threads doing P/Invoke run in **preemptive mode** (the GC doesn't need to suspend them because they're not touching managed objects), which is why the P/Invoke boundary has a GC-mode transition (see [06-PInvokeInternals.md](../16-InteropAOT/06-PInvokeInternals.md)).
 
 This JIT↔GC↔threading cooperation is the backbone of managed execution. You rarely see it, but it explains why GC pauses exist and why tight, allocation-free loops without safepoints can briefly delay a collection.
 
@@ -98,7 +98,7 @@ How CoreCLR is found at startup:
 
 ## Where to observe it
 
-The runtime is introspectable with the diagnostic tools (also covered in CSharpBook Ch15 and DotNetBook [Ch21](../32-Performance/README.md)):
+The runtime is introspectable with the diagnostic tools (also covered in [Ch30](../30-BuildTooling/README.md) and [Ch32](../32-Performance/README.md)):
 
 ```bash
 dotnet-dump collect -p <pid>     # capture process state

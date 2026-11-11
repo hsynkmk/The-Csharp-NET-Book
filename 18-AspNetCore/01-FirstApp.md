@@ -2,7 +2,7 @@
 
 ## The web host and the request pipeline
 
-ASP.NET Core is the framework for HTTP applications. At its core: a **web host** (a Generic Host specialized for HTTP — [Ch03](../17-HostingDIConfig/README.md)) running **Kestrel** (a fast cross-platform web server), processing each request through a **middleware pipeline** to your endpoint handler.
+ASP.NET Core is the framework for HTTP applications. At its core: a **web host** (a Generic Host specialized for HTTP — [Ch17](../17-HostingDIConfig/README.md)) running **Kestrel** (a fast cross-platform web server), processing each request through a **middleware pipeline** to your endpoint handler.
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);   // a Generic Host for HTTP
@@ -22,7 +22,7 @@ app.MapGet("/hello/{name}", (string name, IClock clock) =>
 app.Run();                                            // start Kestrel, listen, run until shutdown
 ```
 
-That's a complete web API. `WebApplication.CreateBuilder` gives you DI, configuration, and logging (everything from Chapter 03) plus the HTTP server and pipeline. `MapGet` defines an endpoint; the lambda's parameters are bound from the request and DI automatically (see [07-ModelBinding.md](07-ModelBinding.md)).
+That's a complete web API. `WebApplication.CreateBuilder` gives you DI, configuration, and logging (everything from Chapter 17) plus the HTTP server and pipeline. `MapGet` defines an endpoint; the lambda's parameters are bound from the request and DI automatically (see [07-ModelBinding.md](07-ModelBinding.md)).
 
 ---
 
@@ -65,13 +65,13 @@ app.UseAuthorization();        // 3. are you allowed?
 app.MapGet("/", () => "hi");   // 4. the endpoint (terminal)
 ```
 
-**Order is critical** — auth must come before the endpoint, routing before auth, etc. Middleware is covered in depth in [05-Middleware.md](05-Middleware.md); routing in [06-Routing.md](06-Routing.md). The pipeline is a **decorator chain** over the request ([Ch03 §06](../17-HostingDIConfig/06-Decorate.md)).
+**Order is critical** — auth must come before the endpoint, routing before auth, etc. Middleware is covered in depth in [05-Middleware.md](05-Middleware.md); routing in [06-Routing.md](06-Routing.md). The pipeline is a **decorator chain** over the request ([Ch17 §06](../17-HostingDIConfig/06-Decorate.md)).
 
 ---
 
 ## Kestrel — the web server
 
-**Kestrel** is the default, cross-platform, high-performance HTTP server (built on `System.IO.Pipelines` and sockets — [Ch02 §13](../09-MemoryPerformance/README.md)). It handles HTTP/1.1, HTTP/2, and HTTP/3, TLS, and connection management. You usually don't touch it directly:
+**Kestrel** is the default, cross-platform, high-performance HTTP server (built on `System.IO.Pipelines` and sockets — [Ch09](../09-MemoryPerformance/README.md)). It handles HTTP/1.1, HTTP/2, and HTTP/3, TLS, and connection management. You usually don't touch it directly:
 
 ```csharp
 builder.WebHost.ConfigureKestrel(o => {
@@ -80,7 +80,7 @@ builder.WebHost.ConfigureKestrel(o => {
 });
 ```
 
-In production, Kestrel often runs **behind a reverse proxy** (nginx, YARP, or a cloud load balancer / Azure App Service) for TLS termination, load balancing, and protection — but it can also be edge-facing. Either way, your app code is the same. (Deployment: [Ch19](../34-Deployment/README.md).)
+In production, Kestrel often runs **behind a reverse proxy** (nginx, YARP, or a cloud load balancer / Azure App Service) for TLS termination, load balancing, and protection — but it can also be edge-facing. Either way, your app code is the same. (Deployment: [Ch34](../34-Deployment/README.md).)
 
 ---
 
@@ -131,7 +131,7 @@ This shows the shape you'll flesh out across the chapter: grouped routes, DI-inj
 
 ---
 
-## The lifecycle (recap from Ch03)
+## The lifecycle (recap from Ch17)
 
 ```
 WebApplication.CreateBuilder  → host with DI, config, logging
@@ -141,7 +141,7 @@ Build()                        → WebApplication (an IHost)
 Run()                          → start Kestrel, accept requests until SIGTERM/Ctrl+C → graceful shutdown
 ```
 
-Because `WebApplication` *is* a host, everything from Chapter 03 applies: DI lifetimes (a **scope per request**!), configuration layering, `IOptions`, `ILogger`, hosted services, graceful shutdown. ASP.NET Core adds the HTTP server, routing, and middleware on top.
+Because `WebApplication` *is* a host, everything from Chapter 17 applies: DI lifetimes (a **scope per request**!), configuration layering, `IOptions`, `ILogger`, hosted services, graceful shutdown. ASP.NET Core adds the HTTP server, routing, and middleware on top.
 
 ---
 
@@ -153,11 +153,11 @@ Putting `UseAuthorization` before `UseAuthentication`, or routing after the endp
 
 ### Forgetting the per-request scope
 
-Each request runs in its own DI scope, so **Scoped** services (like `DbContext`) are per-request. Injecting them into singletons is a captive-dependency bug ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)).
+Each request runs in its own DI scope, so **Scoped** services (like `DbContext`) are per-request. Injecting them into singletons is a captive-dependency bug ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)).
 
 ### Treating `WebApplication` as unrelated to the host
 
-It's a Generic Host. Don't relearn DI/config/logging — they're identical to Chapter 03.
+It's a Generic Host. Don't relearn DI/config/logging — they're identical to Chapter 17.
 
 ### Exposing OpenAPI/dev tooling in production
 
@@ -165,7 +165,7 @@ Guard dev-only middleware (`MapOpenApi`, detailed errors) with `app.Environment.
 
 ### Blocking calls in handlers
 
-Blocking (`.Result`/`.Wait()`) on a request thread starves the thread pool under load ([Ch01 §08](../08-Concurrency/18-ThreadPoolInternals.md)). Handlers should be `async` and `await`.
+Blocking (`.Result`/`.Wait()`) on a request thread starves the thread pool under load ([Ch08 §18](../08-Concurrency/18-ThreadPoolInternals.md)). Handlers should be `async` and `await`.
 
 ---
 
@@ -176,6 +176,6 @@ Blocking (`.Result`/`.Wait()`) on a request thread starves the thread pool under
 - Requests flow through an **ordered middleware chain** to an endpoint — **order matters**.
 - **Kestrel** is the fast cross-platform server (often behind a reverse proxy in production).
 - Three endpoint styles — **Minimal APIs** (default here), **MVC**, **Razor Pages** — share routing/binding/filters/DI.
-- Everything from Chapter 03 applies, including a **DI scope per request**.
+- Everything from Chapter 17 applies, including a **DI scope per request**.
 
 → Next: [02-MinimalAPIs.md](02-MinimalAPIs.md)

@@ -4,7 +4,7 @@
 
 Long before you add a logging library or an APM vendor, the BCL ships the primitives that all of them build on: **`Activity`/`ActivitySource`** (distributed tracing), **`Meter`** (metrics), **`EventSource`** (high-performance structured events), plus `Stopwatch`, `Process`, `Debug`, and `Trace`. These are **vendor-neutral** and **OpenTelemetry-compatible** — instrument with them and any backend (OpenTelemetry, Application Insights, Prometheus, Jaeger) can consume the data.
 
-> Chapter 12 (Observability) covers the full pipeline (OpenTelemetry, exporters, Serilog, dashboards). This file covers the **BCL building blocks** those rest on — understand these and the observability chapter is mostly configuration.
+> Chapter 26 (Observability) covers the full pipeline (OpenTelemetry, exporters, Serilog, dashboards). This file covers the **BCL building blocks** those rest on — understand these and the observability chapter is mostly configuration.
 
 ```
 Your code instruments with BCL primitives:
@@ -47,13 +47,13 @@ public async Task<Order> PlaceOrderAsync(OrderRequest req) {
 
 Key points:
 - `StartActivity` returns `null` if **no listener** is subscribed — so instrumentation is **near-zero cost when nobody's collecting** (the `?.` calls no-op). You can instrument liberally.
-- Activities **nest**: a child `StartActivity` automatically links to the current one (via `Activity.Current`, flowed by `AsyncLocal` — see [12-Threading.md](../08-Concurrency/README.md)), building the trace tree.
+- Activities **nest**: a child `StartActivity` automatically links to the current one (via `Activity.Current`, flowed by `AsyncLocal` — see [08-Concurrency](../08-Concurrency/README.md)), building the trace tree.
 - **Tags** (`SetTag`) attach structured attributes; **events** (`AddEvent`) attach timestamped points; **status** marks success/failure.
 - This *is* the OpenTelemetry tracing API surface — `Activity` = an OTel "span", `ActivitySource` = an OTel "tracer". OTel's .NET SDK just listens to your `ActivitySource`s and exports them.
 
 ### Trace context propagation
 
-Across services (HTTP/gRPC/messaging), the **W3C Trace Context** (`traceparent` header) carries the trace ID and parent span ID so spans from different processes join one trace. `HttpClient` and ASP.NET Core propagate it automatically when tracing is enabled — your downstream service's activities become children of the caller's. (Wired up in [Ch12](../26-Observability/README.md).)
+Across services (HTTP/gRPC/messaging), the **W3C Trace Context** (`traceparent` header) carries the trace ID and parent span ID so spans from different processes join one trace. `HttpClient` and ASP.NET Core propagate it automatically when tracing is enabled — your downstream service's activities become children of the caller's. (Wired up in [Ch26](../26-Observability/README.md).)
 
 ---
 
@@ -135,7 +135,7 @@ long ticks = Stopwatch.GetTimestamp();                 // raw high-res timestamp
 TimeSpan elapsed = Stopwatch.GetElapsedTime(startTicks); // .NET 7+: elapsed from a timestamp
 ```
 
-`Stopwatch` uses a high-resolution monotonic timer (`QueryPerformanceCounter`/`clock_gettime`) — accurate for measuring durations and **unaffected by clock changes** (unlike `DateTime.Now` subtraction). Use it for ad-hoc timing; for rigorous micro-benchmarks use **BenchmarkDotNet** ([Ch21](../32-Performance/README.md), CSharpBook Ch16 §07), which handles warmup/statistics that a raw `Stopwatch` can't.
+`Stopwatch` uses a high-resolution monotonic timer (`QueryPerformanceCounter`/`clock_gettime`) — accurate for measuring durations and **unaffected by clock changes** (unlike `DateTime.Now` subtraction). Use it for ad-hoc timing; for rigorous micro-benchmarks use **BenchmarkDotNet** ([Ch32](../32-Performance/README.md), Ch32 §02), which handles warmup/statistics that a raw `Stopwatch` can't.
 
 ---
 
@@ -168,7 +168,7 @@ Trace.WriteLine("always present");                          // both, if Trace li
 Trace.TraceError("something failed");
 ```
 
-`Debug.*` calls are compiled out in Release ( `[Conditional("DEBUG")]` — CSharpBook Ch12 §03), making them a free invariant-checking tool during development. `Trace.*` works in all builds via configured `TraceListener`s. Modern apps mostly use `ILogger` instead, but `Debug.Assert` remains a handy dev-time invariant check.
+`Debug.*` calls are compiled out in Release ( `[Conditional("DEBUG")]` — Ch13 §03), making them a free invariant-checking tool during development. `Trace.*` works in all builds via configured `TraceListener`s. Modern apps mostly use `ILogger` instead, but `Debug.Assert` remains a handy dev-time invariant check.
 
 ---
 
@@ -206,6 +206,6 @@ Logging "started/finished" lines to compute durations is fragile. Use `Activity`
 - They cost **~nothing when no listener subscribes** (`StartActivity` returns null; metrics no-op) — instrument freely; create sources/meters **once** (static).
 - Activities **nest** (via `Activity.Current`/`AsyncLocal`) and propagate across services via **W3C Trace Context**, forming distributed traces.
 - Use **`Stopwatch`** (monotonic) for elapsed time, **`Process`** for process control, **`Debug.Assert`** for dev-time invariants.
-- Avoid high-cardinality metric tags; don't compute durations from `DateTime`. The full pipeline (OTel, exporters, dashboards) is [Chapter 12](../26-Observability/README.md).
+- Avoid high-cardinality metric tags; don't compute durations from `DateTime`. The full pipeline (OTel, exporters, dashboards) is [Chapter 26](../26-Observability/README.md).
 
-→ Next: [09-Reflection.md](../13-Reflection/01-ReflectionBasics.md)
+→ Next: [01-ReflectionBasics.md](../13-Reflection/01-ReflectionBasics.md)

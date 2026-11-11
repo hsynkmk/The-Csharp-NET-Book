@@ -65,7 +65,7 @@ Retrying transient failures is the most basic resilience strategy, but naive ret
 - **Jitter** — randomize delays so many clients retrying simultaneously don't synchronize into a thundering herd.
 - **Retry only safe failures** — transient ones (5xx, timeouts, connection errors), not 4xx client errors (retrying a 400 won't help) — the standard handler distinguishes these.
 
-**The idempotency caveat**: retrying a non-idempotent request (e.g., POST that creates a resource) can cause **duplicates** if the first attempt actually succeeded but the response was lost. Only retry idempotent operations safely, or use an **idempotency key** so the server dedupes retries ([Ch07 §07](../24-Messaging/07-Patterns.md)). The standard handler retries by default — be careful with non-idempotent POSTs.
+**The idempotency caveat**: retrying a non-idempotent request (e.g., POST that creates a resource) can cause **duplicates** if the first attempt actually succeeded but the response was lost. Only retry idempotent operations safely, or use an **idempotency key** so the server dedupes retries ([Ch24 §07](../24-Messaging/07-Patterns.md)). The standard handler retries by default — be careful with non-idempotent POSTs.
 
 ---
 
@@ -178,6 +178,6 @@ If the total timeout is less than (attempts × (attempt timeout + backoff)), ret
 - **Retry** transient failures with **exponential backoff + jitter** (the handler defaults) — but only **idempotent** operations, or use an idempotency key (retrying non-idempotent POSTs duplicates).
 - **Circuit breaker** opens on high failure rate to **fail fast** and let a struggling service recover — essential to prevent cascading failures in microservices.
 - **Timeouts** (per-attempt + total) bound waits so slow dependencies don't exhaust resources; **fallbacks** enable graceful degradation where acceptable.
-- The standard handler suits most cases; build custom Polly pipelines ([Ch11](README.md)) for specific strategies/ordering. Don't hand-roll resilience as a delegating handler.
+- The standard handler suits most cases; build custom Polly pipelines ([Ch22](README.md)) for specific strategies/ordering. Don't hand-roll resilience as a delegating handler.
 
 → Back to [Chapter 22 README](README.md)

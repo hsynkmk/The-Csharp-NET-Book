@@ -1,4 +1,4 @@
-# Chapter 15 — .NET MAUI — Q & A
+# Chapter 28 — .NET MAUI — Q & A
 
 ---
 
@@ -142,4 +142,4 @@ MAUI XAML for **native look/feel**; Blazor Hybrid to **reuse Blazor/web componen
 
 ### Q24. Why is trimming risky and how do you handle it?
 
-Trimming removes unused IL to shrink the app, but it can remove members only accessed via **reflection**, causing runtime failures. Test trimmed Release builds, and annotate reflection usage (`DynamicDependency`, trim attributes) or make code trim-safe ([Ch01](../12-Runtime/README.md)).
+Trimming removes unused IL to shrink the app, but it can remove members only accessed via **reflection**, causing runtime failures. Test trimmed Release builds, and annotate reflection usage (`DynamicDependency`, trim attributes) or make code trim-safe ([Ch12](../12-Runtime/README.md)).

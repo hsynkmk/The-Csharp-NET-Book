@@ -2,7 +2,7 @@
 
 ## The resilience library
 
-Polly is the de-facto .NET resilience library — it provides composable **resilience strategies** (retry, circuit breaker, timeout, fallback, rate limiter, hedging) that you wrap around any operation. Modern Polly (v8+) is integrated into **`Microsoft.Extensions.Resilience`** and is what powers `HttpClient`'s standard resilience handler ([Ch09 §04](09-HttpResilience.md)).
+Polly is the de-facto .NET resilience library — it provides composable **resilience strategies** (retry, circuit breaker, timeout, fallback, rate limiter, hedging) that you wrap around any operation. Modern Polly (v8+) is integrated into **`Microsoft.Extensions.Resilience`** and is what powers `HttpClient`'s standard resilience handler ([Ch22 §09](09-HttpResilience.md)).
 
 ```csharp
 // Build a resilience pipeline (Polly v8 API)
@@ -87,7 +87,7 @@ Polly strategies expose callbacks (and built-in telemetry) so you can observe an
 })
 ```
 
-`OnRetry`/`OnCircuitOpened`/`OnTimeout` etc. let you log, emit metrics, or trigger side effects when resilience events occur — important for observability ([Ch12](../26-Observability/README.md)) (you want to *know* when retries spike or a circuit opens, as it signals a struggling dependency). Polly v8 also emits telemetry that integrates with metrics/tracing automatically.
+`OnRetry`/`OnCircuitOpened`/`OnTimeout` etc. let you log, emit metrics, or trigger side effects when resilience events occur — important for observability ([Ch26](../26-Observability/README.md)) (you want to *know* when retries spike or a circuit opens, as it signals a struggling dependency). Polly v8 also emits telemetry that integrates with metrics/tracing automatically.
 
 ---
 
@@ -114,7 +114,7 @@ public class DataService(ResiliencePipelineProvider<string> pipelines) {
 
 ## Polly for HTTP (recap) and beyond
 
-For `HttpClient`, you usually don't build a pipeline by hand — use **`AddStandardResilienceHandler`** ([09-HttpResilience.md](02-Polly.md)), a pre-tuned Polly pipeline (retry + breaker + timeouts + rate limiter). But Polly applies to **any** operation:
+For `HttpClient`, you usually don't build a pipeline by hand — use **`AddStandardResilienceHandler`** ([02-Polly.md](02-Polly.md)), a pre-tuned Polly pipeline (retry + breaker + timeouts + rate limiter). But Polly applies to **any** operation:
 
 ```csharp
 // Resilient DB call, message processing, external SDK call, etc. — not just HTTP
@@ -159,6 +159,6 @@ Constructing a `ResiliencePipeline` per operation wastes work (and circuit-break
 - **Compose** strategies into a pipeline; **order matters** (standard: total timeout → retry → circuit breaker → per-attempt timeout → call) — order changes behavior subtly.
 - Configure **predicates** (`ShouldHandle`) so strategies act only on the right outcomes (retry transient failures/5xx, not 4xx); wire **callbacks/telemetry** (`OnRetry`/`OnCircuitOpened`) for observability.
 - Register **named pipelines in DI** (`AddResiliencePipeline` + `ResiliencePipelineProvider`) and reuse them — circuit-breaker state is shared across executions, so build pipelines **once**, not per call.
-- For HTTP, prefer the **standard resilience handler** ([Ch09 §04](09-HttpResilience.md)); use custom Polly pipelines for non-HTTP operations or specific needs.
+- For HTTP, prefer the **standard resilience handler** ([Ch22 §09](09-HttpResilience.md)); use custom Polly pipelines for non-HTTP operations or specific needs.
 
 → Next: [03-ResiliencePipeline.md](03-ResiliencePipeline.md)

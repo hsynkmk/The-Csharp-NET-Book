@@ -24,7 +24,7 @@ modelBuilder.Entity<Order>().HasQueryFilter(o => o.TenantId == _tenantProvider.T
 ```
 
 - **Pros**: lowest cost (one DB, shared tables — maximum density), simplest infrastructure, easy cross-tenant analytics.
-- **Cons**: **weakest isolation** — a single missing `TenantId` filter leaks one tenant's data to another (catastrophic). Mitigate with **EF Core global query filters** ([Ch05 §13](../19-EFCore/13-GlobalQueryFilters.md)) so the filter is applied **automatically** to every query, not by hand each time.
+- **Cons**: **weakest isolation** — a single missing `TenantId` filter leaks one tenant's data to another (catastrophic). Mitigate with **EF Core global query filters** ([Ch19 §13](../19-EFCore/13-GlobalQueryFilters.md)) so the filter is applied **automatically** to every query, not by hand each time.
 
 ### Tenant per schema
 
@@ -57,10 +57,10 @@ app.Use(async (ctx, next) => {
 Common resolution strategies:
 - **Subdomain** — `acme.app.com` → tenant "acme".
 - **Path** — `/tenants/acme/...`.
-- **Header / claim** — a tenant id in a request header or in the authenticated user's **claims** ([Ch10 §07](../23-Security/07-Claims.md)) (common — the token carries the tenant).
+- **Header / claim** — a tenant id in a request header or in the authenticated user's **claims** ([Ch23 §07](../23-Security/07-Claims.md)) (common — the token carries the tenant).
 - **Host mapping** — a custom domain mapped to a tenant.
 
-The resolved tenant is stored in a **scoped** ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)) `ITenantContext` so it flows to query filters, connection-string selection, caching keys, etc. **Resolve once, early**, and never trust client-supplied tenant ids without verifying them against the authenticated identity (or a user could request another tenant's data).
+The resolved tenant is stored in a **scoped** ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)) `ITenantContext` so it flows to query filters, connection-string selection, caching keys, etc. **Resolve once, early**, and never trust client-supplied tenant ids without verifying them against the authenticated identity (or a user could request another tenant's data).
 
 ---
 
@@ -68,11 +68,11 @@ The resolved tenant is stored in a **scoped** ([Ch03 §03](../17-HostingDIConfig
 
 Tenancy touches more than the database:
 
-- **Caching** — cache keys **must** include the tenant id, or one tenant sees another's cached data ([Ch06](../20-DataAndCaching/README.md)). A tenant-blind cache key is a leak.
-- **Configuration/features** — per-tenant settings/feature flags ([08-FeatureFlags.md](22-FeatureFlags.md)).
-- **Background work** — jobs/messages ([Ch08](../25-BackgroundProcessing/README.md), [Ch07](../24-Messaging/README.md)) must carry and restore the tenant context (the ambient `ITenantContext` isn't automatically present off the request thread).
+- **Caching** — cache keys **must** include the tenant id, or one tenant sees another's cached data ([Ch20](../20-DataAndCaching/README.md)). A tenant-blind cache key is a leak.
+- **Configuration/features** — per-tenant settings/feature flags ([22-FeatureFlags.md](22-FeatureFlags.md)).
+- **Background work** — jobs/messages ([Ch25](../25-BackgroundProcessing/README.md), [Ch24](../24-Messaging/README.md)) must carry and restore the tenant context (the ambient `ITenantContext` isn't automatically present off the request thread).
 - **Connection-string selection** (per-database model) — choose the tenant's DB connection at runtime from the resolved tenant.
-- **Observability** — tag logs/traces/metrics with the tenant id ([Ch12](../26-Observability/README.md)) so you can diagnose per-tenant.
+- **Observability** — tag logs/traces/metrics with the tenant id ([Ch26](../26-Observability/README.md)) so you can diagnose per-tenant.
 
 ---
 
@@ -80,10 +80,10 @@ Tenancy touches more than the database:
 
 The defining danger of multi-tenancy is **cross-tenant data leakage** — one tenant accessing another's data. It's catastrophic (privacy/compliance breach), and in the **per-row** model it's one forgotten `WHERE TenantId = ...` away. Defenses:
 
-- **Automate the filter** — EF Core **global query filters** ([Ch05 §13](../19-EFCore/13-GlobalQueryFilters.md)) apply tenant scoping to every query by default (don't rely on remembering it per query).
+- **Automate the filter** — EF Core **global query filters** ([Ch19 §13](../19-EFCore/13-GlobalQueryFilters.md)) apply tenant scoping to every query by default (don't rely on remembering it per query).
 - **Verify tenant from a trusted source** — derive it from the authenticated identity/claim, not an unverified client value.
 - **Defense in depth** — stronger isolation models (schema/DB) make leakage structurally harder; combine with row filters.
-- **Test for it** — explicitly test that tenant A cannot read/write tenant B's data ([Ch17](../31-Testing/README.md)).
+- **Test for it** — explicitly test that tenant A cannot read/write tenant B's data ([Ch31](../31-Testing/README.md)).
 
 Treat tenant isolation as a **security boundary**, not just a data-modeling detail.
 
@@ -93,19 +93,19 @@ Treat tenant isolation as a **security boundary**, not just a data-modeling deta
 
 ### A forgotten tenant filter (per-row leakage)
 
-One query missing the `TenantId` filter leaks data across tenants. Use **automatic global query filters** ([Ch05 §13](../19-EFCore/13-GlobalQueryFilters.md)) rather than hand-filtering each query.
+One query missing the `TenantId` filter leaks data across tenants. Use **automatic global query filters** ([Ch19 §13](../19-EFCore/13-GlobalQueryFilters.md)) rather than hand-filtering each query.
 
 ### Tenant-blind cache keys
 
-Caching without the tenant id in the key serves one tenant's data to another. Always include the tenant in cache keys ([Ch06](../20-DataAndCaching/README.md)).
+Caching without the tenant id in the key serves one tenant's data to another. Always include the tenant in cache keys ([Ch20](../20-DataAndCaching/README.md)).
 
 ### Trusting client-supplied tenant ids
 
-Accepting a tenant id from a header/parameter without verifying it against the authenticated identity lets a user request another tenant's data. Derive/verify tenant from a **trusted** source ([Ch10 §07](../23-Security/07-Claims.md)).
+Accepting a tenant id from a header/parameter without verifying it against the authenticated identity lets a user request another tenant's data. Derive/verify tenant from a **trusted** source ([Ch23 §07](../23-Security/07-Claims.md)).
 
 ### Losing tenant context off the request thread
 
-Background jobs/message handlers don't have the request's ambient tenant context — they must **carry and restore** it explicitly ([Ch08](../25-BackgroundProcessing/README.md)), or they operate with no/wrong tenant.
+Background jobs/message handlers don't have the request's ambient tenant context — they must **carry and restore** it explicitly ([Ch25](../25-BackgroundProcessing/README.md)), or they operate with no/wrong tenant.
 
 ### Choosing the wrong isolation model
 
@@ -117,7 +117,7 @@ Per-row for highly-regulated tenants (insufficient isolation) or per-database fo
 
 - **Multi-tenancy** serves many customers from shared infrastructure with **isolated** data; the core choice is the **isolation model**: **per-row** (shared tables + `TenantId` — lowest cost/density, weakest isolation), **per-schema** (middle ground), or **per-database** (strongest/physical isolation, highest cost — for few large/regulated tenants); systems often **mix**.
 - **Resolve the tenant** early per request (subdomain/path/header/**claim**) into a **scoped `ITenantContext`** that flows to queries, connection selection, caching, and logging — and **verify** it against the authenticated identity, never trust unverified client values.
-- The defining risk is **cross-tenant data leakage** (one forgotten filter in per-row); defend with **automatic EF Core global query filters** ([Ch05 §13](../19-EFCore/13-GlobalQueryFilters.md)), trusted tenant resolution, stronger isolation models, and explicit tests — treat isolation as a **security boundary**.
-- Tenancy is cross-cutting: include the tenant in **cache keys**, **propagate tenant context to background work/messages** ([Ch08](../25-BackgroundProcessing/README.md)), tag **observability** ([Ch12](../26-Observability/README.md)), and support per-tenant config/features ([08-FeatureFlags.md](22-FeatureFlags.md)).
+- The defining risk is **cross-tenant data leakage** (one forgotten filter in per-row); defend with **automatic EF Core global query filters** ([Ch19 §13](../19-EFCore/13-GlobalQueryFilters.md)), trusted tenant resolution, stronger isolation models, and explicit tests — treat isolation as a **security boundary**.
+- Tenancy is cross-cutting: include the tenant in **cache keys**, **propagate tenant context to background work/messages** ([Ch25](../25-BackgroundProcessing/README.md)), tag **observability** ([Ch26](../26-Observability/README.md)), and support per-tenant config/features ([22-FeatureFlags.md](22-FeatureFlags.md)).
 
-→ Next: [08-FeatureFlags.md](22-FeatureFlags.md)
+→ Next: [22-FeatureFlags.md](22-FeatureFlags.md)

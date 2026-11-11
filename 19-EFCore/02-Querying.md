@@ -12,7 +12,7 @@ var results = await db.Products
     .ToListAsync();                                         // executes the query
 ```
 
-A `DbSet<T>` is `IQueryable<T>`, so LINQ operators **build an expression tree** (not execute immediately — deferred, like LINQ-to-Objects but translated to SQL). Execution happens at a **terminal** operator (`ToListAsync`, `FirstAsync`, `CountAsync`, `AnyAsync`, etc.). (IQueryable vs IEnumerable: CSharpBook Ch06 §08.)
+A `DbSet<T>` is `IQueryable<T>`, so LINQ operators **build an expression tree** (not execute immediately — deferred, like LINQ-to-Objects but translated to SQL). Execution happens at a **terminal** operator (`ToListAsync`, `FirstAsync`, `CountAsync`, `AnyAsync`, etc.). (IQueryable vs IEnumerable: Ch06 §08.)
 
 ---
 
@@ -27,7 +27,7 @@ await db.Products.SumAsync(p => p.Price, ct);
 await db.Products.FindAsync(id);   // by PK; checks the tracker first (no query if already loaded)
 ```
 
-Use the **`*Async`** terminal operators (and pass the request `CancellationToken`) — they free the thread during the DB round-trip ([Ch01 §08](../08-Concurrency/18-ThreadPoolInternals.md)). Blocking (`.ToList()` on a DB query, or `.Result`) ties up a thread per query and risks pool starvation under load.
+Use the **`*Async`** terminal operators (and pass the request `CancellationToken`) — they free the thread during the DB round-trip ([Ch08 §18](../08-Concurrency/18-ThreadPoolInternals.md)). Blocking (`.ToList()` on a DB query, or `.Result`) ties up a thread per query and risks pool starvation under load.
 
 ---
 

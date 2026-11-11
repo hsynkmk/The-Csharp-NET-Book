@@ -2,7 +2,7 @@
 
 ## Secrets are configuration — but they must never live in the repo
 
-Connection strings, API keys, signing keys, client secrets, certificates — these are configuration values ([01-IConfiguration.md](07-IConfiguration.md)), but with one absolute rule: **they must never be committed to source control.** A secret in `appsettings.json` (or worse, in git history) is a leak waiting to happen — public repos get scraped within minutes, and `git rm` doesn't erase history. This file covers how to keep secrets *out* of the repo while still feeding them through the same `IConfiguration` pipeline your code already reads.
+Connection strings, API keys, signing keys, client secrets, certificates — these are configuration values ([07-IConfiguration.md](07-IConfiguration.md)), but with one absolute rule: **they must never be committed to source control.** A secret in `appsettings.json` (or worse, in git history) is a leak waiting to happen — public repos get scraped within minutes, and `git rm` doesn't erase history. This file covers how to keep secrets *out* of the repo while still feeding them through the same `IConfiguration` pipeline your code already reads.
 
 The strategy differs by stage:
 
@@ -25,7 +25,7 @@ dotnet user-secrets set "ConnectionStrings:Db" "Server=..."
 dotnet user-secrets list
 ```
 
-The file lives at `%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json` (Windows) / `~/.microsoft/usersecrets/<id>/secrets.json` (Linux/macOS). The `WebApplication`/host **automatically loads User Secrets in the Development environment** ([03-Layering.md](09-ConfigLayering.md)), layered so they override `appsettings.json`:
+The file lives at `%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json` (Windows) / `~/.microsoft/usersecrets/<id>/secrets.json` (Linux/macOS). The `WebApplication`/host **automatically loads User Secrets in the Development environment** ([09-ConfigLayering.md](09-ConfigLayering.md)), layered so they override `appsettings.json`:
 
 ```csharp
 // Done automatically in Development by the default host builder; explicitly:
@@ -38,7 +38,7 @@ User Secrets are **not encrypted** — they're just stored outside the repo. The
 
 ## Production: Azure Key Vault
 
-In production, secrets belong in a dedicated **secret manager**. Azure Key Vault integrates as a configuration provider ([02-Providers.md](08-ConfigProviders.md)) — secrets become ordinary `IConfiguration` keys:
+In production, secrets belong in a dedicated **secret manager**. Azure Key Vault integrates as a configuration provider ([08-ConfigProviders.md](08-ConfigProviders.md)) — secrets become ordinary `IConfiguration` keys:
 
 ```csharp
 var keyVaultUri = new Uri($"https://{builder.Configuration["KeyVaultName"]}.vault.azure.net/");
@@ -68,7 +68,7 @@ builder.Configuration.AddAzureKeyVault(keyVaultUri, new DefaultAzureCredential()
 
 ## Other production options
 
-- **Environment variables** — the platform (Kubernetes Secrets, Docker, App Service app settings) injects secrets as env vars, picked up by the environment variable provider ([02-Providers.md](08-ConfigProviders.md)). Simple and universal, but env vars are visible to the process tree and can leak via crash dumps/logs.
+- **Environment variables** — the platform (Kubernetes Secrets, Docker, App Service app settings) injects secrets as env vars, picked up by the environment variable provider ([08-ConfigProviders.md](08-ConfigProviders.md)). Simple and universal, but env vars are visible to the process tree and can leak via crash dumps/logs.
 - **AWS Secrets Manager / Parameter Store**, **HashiCorp Vault**, **Google Secret Manager** — each has a community/official configuration provider following the same pattern as Key Vault.
 - **Kubernetes Secrets** mounted as files — read via the file/key-per-file configuration provider.
 
@@ -80,7 +80,7 @@ The common thread: a dedicated secret store + an identity-based (not secret-base
 
 Secrets get rotated (periodically, or in response to a leak). Two considerations:
 
-- **Reload**: the Key Vault provider can be configured to reload on an interval, so a rotated secret flows in without a redeploy — combine with `IOptionsMonitor` ([04-Reload.md](10-ConfigReload.md)) to pick up the new value. (Don't poll too aggressively — Key Vault calls are network/cost.)
+- **Reload**: the Key Vault provider can be configured to reload on an interval, so a rotated secret flows in without a redeploy — combine with `IOptionsMonitor` ([10-ConfigReload.md](10-ConfigReload.md)) to pick up the new value. (Don't poll too aggressively — Key Vault calls are network/cost.)
 - **Don't cache secrets in `IOptions<T>`** (read-once) if they rotate — use `IOptionsMonitor<T>` so a reloaded secret is reflected.
 
 ---
@@ -105,11 +105,11 @@ If you authenticate to Key Vault with a client secret stored in config, you've j
 
 ### Logging configuration
 
-Never log the full configuration or connection strings — secrets end up in logs ([Ch12](../26-Observability/README.md)). Redact secret values in any config-dump diagnostics.
+Never log the full configuration or connection strings — secrets end up in logs ([Ch26](../26-Observability/README.md)). Redact secret values in any config-dump diagnostics.
 
 ### Secrets that rotate read via `IOptions<T>`
 
-`IOptions<T>` reads once and never updates ([04-Reload.md](10-ConfigReload.md)); a rotated secret won't be picked up. Use `IOptionsMonitor<T>` for rotatable secrets.
+`IOptions<T>` reads once and never updates ([10-ConfigReload.md](10-ConfigReload.md)); a rotated secret won't be picked up. Use `IOptionsMonitor<T>` for rotatable secrets.
 
 ---
 

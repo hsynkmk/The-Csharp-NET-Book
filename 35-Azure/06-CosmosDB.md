@@ -2,7 +2,7 @@
 
 ## Globally-distributed NoSQL
 
-**Azure Cosmos DB** is Azure's globally-distributed, multi-model NoSQL database, built for **low-latency, elastic scale, and global replication**. Unlike a relational database ([Ch05 EF Core](../19-EFCore/README.md)), Cosmos stores **schema-flexible documents** (JSON), scales horizontally by **partitioning**, and offers single-digit-millisecond reads/writes with tunable consistency and multi-region writes. The .NET client is `Microsoft.Azure.Cosmos`, following the standard SDK pattern ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)). The single most important design decision in Cosmos is the **partition key** — get it wrong and you sacrifice scale and pay more; get it right and it scales nearly limitlessly.
+**Azure Cosmos DB** is Azure's globally-distributed, multi-model NoSQL database, built for **low-latency, elastic scale, and global replication**. Unlike a relational database ([Ch19 EF Core](../19-EFCore/README.md)), Cosmos stores **schema-flexible documents** (JSON), scales horizontally by **partitioning**, and offers single-digit-millisecond reads/writes with tunable consistency and multi-region writes. The .NET client is `Microsoft.Azure.Cosmos`, following the standard SDK pattern ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)). The single most important design decision in Cosmos is the **partition key** — get it wrong and you sacrifice scale and pay more; get it right and it scales nearly limitlessly.
 
 ```csharp
 var cosmos = new CosmosClient("https://acct.documents.azure.com", new DefaultAzureCredential());
@@ -106,11 +106,11 @@ Queries without the partition key fan out across all partitions (high RU, high l
 
 ### Treating it like SQL
 
-Cosmos is NoSQL — no joins across containers, RU-based cost, denormalization over normalization. Model for your **access patterns** (often denormalized/embedded), not relational normalization ([Ch05](../19-EFCore/README.md)).
+Cosmos is NoSQL — no joins across containers, RU-based cost, denormalization over normalization. Model for your **access patterns** (often denormalized/embedded), not relational normalization ([Ch19](../19-EFCore/README.md)).
 
 ### Ignoring RU costs / 429s
 
-Every operation costs RUs; exceeding provisioned RU/s yields **429 (rate-limited)** responses. Monitor RU consumption, use autoscale, and the SDK's retry handles 429s with backoff ([Ch11](../22-Resilience/README.md)) — but design to stay within budget.
+Every operation costs RUs; exceeding provisioned RU/s yields **429 (rate-limited)** responses. Monitor RU consumption, use autoscale, and the SDK's retry handles 429s with backoff ([Ch22](../22-Resilience/README.md)) — but design to stay within budget.
 
 ### Over-using Strong consistency
 

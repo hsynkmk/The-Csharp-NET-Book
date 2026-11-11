@@ -2,7 +2,7 @@
 
 ## Faster startup without AOT's restrictions
 
-**ReadyToRun (R2R)** precompiles your app's IL to **native code ahead of time** and ships it **alongside the IL** — so startup does far less JIT work, while the runtime keeps full JIT/reflection/dynamic capabilities. It's the **middle ground** between pure IL (small, but JIT-warms-up at startup — [Ch01 §02](../12-Runtime/02-JIT.md)) and Native AOT (fastest startup, but heavy restrictions — [06-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)). R2R buys **faster startup with no compatibility cost**, making it the safe choice when you want quicker boot but can't (or won't) meet AOT's constraints — including reflection-heavy apps and UI frameworks ([Ch16 §07](../29-Desktop/07-Packaging.md)).
+**ReadyToRun (R2R)** precompiles your app's IL to **native code ahead of time** and ships it **alongside the IL** — so startup does far less JIT work, while the runtime keeps full JIT/reflection/dynamic capabilities. It's the **middle ground** between pure IL (small, but JIT-warms-up at startup — [Ch12 §02](../12-Runtime/02-JIT.md)) and Native AOT (fastest startup, but heavy restrictions — [04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)). R2R buys **faster startup with no compatibility cost**, making it the safe choice when you want quicker boot but can't (or won't) meet AOT's constraints — including reflection-heavy apps and UI frameworks ([Ch29 §07](../29-Desktop/07-Packaging.md)).
 
 ```bash
 dotnet publish -c Release -r linux-x64 -p:PublishReadyToRun=true
@@ -18,10 +18,10 @@ dotnet publish -c Release -r linux-x64 -p:PublishReadyToRun=true
 
 ## How R2R works
 
-Normally, the JIT compiles IL methods to native code **on first call** at runtime — fast steady-state, but a startup cost (warmup) as hot methods get compiled and re-optimized ([Ch01 §02](../12-Runtime/02-JIT.md)). R2R does much of that compilation **at publish time**, embedding native code into the assemblies. At runtime:
+Normally, the JIT compiles IL methods to native code **on first call** at runtime — fast steady-state, but a startup cost (warmup) as hot methods get compiled and re-optimized ([Ch12 §02](../12-Runtime/02-JIT.md)). R2R does much of that compilation **at publish time**, embedding native code into the assemblies. At runtime:
 
 - Methods that have R2R native code **run immediately** — no JIT needed on startup, so the app reaches working speed faster.
-- The **IL is still present**, and the JIT can still **re-optimize hot methods** at runtime (tiered compilation upgrades R2R "tier-0-ish" code to fully optimized "tier-1" — [Ch01 §02](../12-Runtime/02-JIT.md)) and JIT anything not precompiled.
+- The **IL is still present**, and the JIT can still **re-optimize hot methods** at runtime (tiered compilation upgrades R2R "tier-0-ish" code to fully optimized "tier-1" — [Ch12 §02](../12-Runtime/02-JIT.md)) and JIT anything not precompiled.
 
 So R2R is **not** "no JIT" — it's "less JIT at startup." You keep the JIT (and thus reflection, dynamic code, runtime optimization), you just pay less startup tax.
 
@@ -46,7 +46,7 @@ The key column is the last few rows: **R2R keeps full compatibility** (reflectio
 ## When to use R2R
 
 - **Apps that need faster startup but can't go AOT** — reflection-heavy services, MVC apps, anything using libraries that aren't AOT-compatible.
-- **Desktop UI** (WPF/WinUI) — AOT isn't supported, but R2R speeds launch ([Ch16 §07](../29-Desktop/07-Packaging.md)).
+- **Desktop UI** (WPF/WinUI) — AOT isn't supported, but R2R speeds launch ([Ch29 §07](../29-Desktop/07-Packaging.md)).
 - **Containers/serverless** where cold start matters but AOT's constraints are too limiting.
 - **Large existing apps** where resolving every trim/AOT warning isn't worth it — R2R needs no such work.
 
@@ -98,4 +98,4 @@ R2R artifacts are larger. In size-sensitive scenarios (tiny containers), weigh t
 - Use R2R when you want **faster startup but can't/won't go AOT** (MVC/reflection-heavy services, WPF/WinUI, large legacy apps, cold-start-sensitive containers); the trade-off is a **larger artifact** and a required **RID**.
 - It **doesn't remove the JIT** (still re-optimizes hot paths) and isn't as fast/small as AOT — choose AOT when its constraints are acceptable, R2R otherwise.
 
-→ Next: [09-CICD.md](07-CICD.md)
+→ Next: [07-CICD.md](07-CICD.md)

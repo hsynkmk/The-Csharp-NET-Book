@@ -146,7 +146,7 @@ Workflow: alert → `dotnet-counters` triage → the right deep tool → fix →
 
 The coarse, always-on signal for orchestrators: **liveness** (alive? → restart, checks *only the
 app*) vs **readiness** (can serve? → stop routing, checks dependencies). Conflating them causes
-restart storms ([04](16-AspNetCore.md)). A passing health check is not a statement about
+restart storms ([16](16-AspNetCore.md)). A passing health check is not a statement about
 performance.
 
 ---
@@ -301,7 +301,7 @@ A: Named placeholders capture fields you can query/filter/aggregate (`OrderId`, 
   requiring custom queries.
 - **Log volume is a cost you can architect**: sample debug logs, use `[LoggerMessage]` on hot
   paths, and set per-category levels from configuration so you can raise verbosity for one
-  namespace at runtime without redeploying ([03](15-DI-Hosting-Config.md)).
+  namespace at runtime without redeploying ([15](15-DI-Hosting-Config.md)).
 - **Instrument the *absence* of events.** A background job that stops running produces no error and
   no log — the alert has to be on the missing heartbeat, not on a failure
   ([20c](20c-BackgroundProcessing.md)).

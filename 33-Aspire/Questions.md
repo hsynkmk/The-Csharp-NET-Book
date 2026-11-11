@@ -1,4 +1,4 @@
-# Chapter 18 — .NET Aspire — Q & A
+# Chapter 33 — .NET Aspire — Q & A
 
 ---
 
@@ -142,7 +142,7 @@ Complementary, different scope. `WebApplicationFactory` tests **one** ASP.NET Co
 
 ### Q24. How does Aspire relate to the rest of the .NET stack?
 
-It's a composition layer *over* Hosting & DI ([Ch03](../17-HostingDIConfig/README.md)), Observability ([Ch12](../26-Observability/README.md)), Resilience ([Ch11](../22-Resilience/README.md)), Configuration ([Ch13](../17-HostingDIConfig/README.md)), and Data/Caching ([Ch06](../20-DataAndCaching/README.md)), feeding Deployment ([Ch19](../34-Deployment/README.md)). It doesn't replace them — it makes them work together with minimal ceremony.
+It's a composition layer *over* Hosting & DI ([Ch17](../17-HostingDIConfig/README.md)), Observability ([Ch26](../26-Observability/README.md)), Resilience ([Ch22](../22-Resilience/README.md)), Configuration ([Ch17](../17-HostingDIConfig/README.md)), and Data/Caching ([Ch20](../20-DataAndCaching/README.md)), feeding Deployment ([Ch34](../34-Deployment/README.md)). It doesn't replace them — it makes them work together with minimal ceremony.
 
 ---
 

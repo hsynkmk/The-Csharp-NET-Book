@@ -1,10 +1,10 @@
-# Chapter 04 — ASP.NET Core — Q & A
+# Chapter 18 — ASP.NET Core — Q & A
 
 ---
 
 ### Q1. What is `WebApplication.CreateBuilder`?
 
-A Generic Host specialized for HTTP. It gives DI, configuration, and logging (Chapter 03) plus Kestrel and the middleware pipeline. Two phases: register services on `builder.Services`, then compose the pipeline (`Use*`) and endpoints (`Map*`) on `app`; `app.Run()` starts the server.
+A Generic Host specialized for HTTP. It gives DI, configuration, and logging (Chapter 17) plus Kestrel and the middleware pipeline. Two phases: register services on `builder.Services`, then compose the pipeline (`Use*`) and endpoints (`Map*`) on `app`; `app.Run()` starts the server.
 
 ---
 
@@ -160,7 +160,7 @@ The built-in limiter is in-memory, so with N instances a "100/min" limit becomes
 
 ### Q27. Output caching vs `IMemoryCache`/response caching?
 
-**Output caching** (.NET 7+) caches full **responses** server-side, server-controlled, with **invalidation** (tags) — the modern response cache. **`IMemoryCache`/`IDistributedCache`** cache arbitrary **data** you choose inside logic ([Ch06](../20-DataAndCaching/README.md)). Old **response caching** relied on client/proxy honoring headers.
+**Output caching** (.NET 7+) caches full **responses** server-side, server-controlled, with **invalidation** (tags) — the modern response cache. **`IMemoryCache`/`IDistributedCache`** cache arbitrary **data** you choose inside logic ([Ch20](../20-DataAndCaching/README.md)). Old **response caching** relied on client/proxy honoring headers.
 
 ---
 

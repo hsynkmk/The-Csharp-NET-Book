@@ -1,4 +1,4 @@
-# Chapter 06 — Data & Caching — Q & A
+# Chapter 20 — Data & Caching — Q & A
 
 ---
 
@@ -142,7 +142,7 @@ A cached object is shared by all callers (especially in-process — L1 returns t
 
 ### Q24. How should an app behave if Redis (distributed cache) is down?
 
-Degrade gracefully — treat a cache error/miss as "fetch from the source" so a cache outage doesn't take down the app. Apply resilience (timeouts, circuit breaker — [Ch11](../22-Resilience/README.md)). Don't let cache unavailability cascade into request failures.
+Degrade gracefully — treat a cache error/miss as "fetch from the source" so a cache outage doesn't take down the app. Apply resilience (timeouts, circuit breaker — [Ch22](../22-Resilience/README.md)). Don't let cache unavailability cascade into request failures.
 
 ---
 

@@ -2,7 +2,7 @@
 
 ## The same container you already know
 
-MAUI is built on the .NET **Generic Host** ([Ch03 §01](../17-HostingDIConfig/01-GenericHost.md)), so it uses the **exact same DI container** as ASP.NET Core and worker services — `Microsoft.Extensions.DependencyInjection`. You register services, pages, and view-models in `MauiProgram`, and the framework constructs them with their dependencies injected. Everything you know about DI lifetimes, captive dependencies, and registration ([Ch03 §02–03](../17-HostingDIConfig/02-DependencyInjection.md)) applies directly — MAUI just adds the wrinkle that *pages and view-models* are also resolved from the container.
+MAUI is built on the .NET **Generic Host** ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)), so it uses the **exact same DI container** as ASP.NET Core and worker services — `Microsoft.Extensions.DependencyInjection`. You register services, pages, and view-models in `MauiProgram`, and the framework constructs them with their dependencies injected. Everything you know about DI lifetimes, captive dependencies, and registration ([Ch17 §02–03](../17-HostingDIConfig/02-DependencyInjection.md)) applies directly — MAUI just adds the wrinkle that *pages and view-models* are also resolved from the container.
 
 ```csharp
 public static MauiApp CreateMauiApp() {
@@ -43,13 +43,13 @@ public partial class MainViewModel : ObservableObject {
 }
 ```
 
-When the page is resolved (at startup for the main page, or via Shell navigation — [05-Navigation.md](05-Navigation.md)), DI constructs the view-model, injects its services, and injects it into the page. This is the same constructor-injection model as the rest of .NET ([Ch03 §02](../17-HostingDIConfig/02-DependencyInjection.md)) — keep services in constructors, not service-located at point of use.
+When the page is resolved (at startup for the main page, or via Shell navigation — [05-Navigation.md](05-Navigation.md)), DI constructs the view-model, injects its services, and injects it into the page. This is the same constructor-injection model as the rest of .NET ([Ch17 §02](../17-HostingDIConfig/02-DependencyInjection.md)) — keep services in constructors, not service-located at point of use.
 
 ---
 
 ## Lifetimes — and what they mean in an app
 
-The three lifetimes ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)) apply, but their *meaning* differs from a web app (there's no per-request scope by default in a client app):
+The three lifetimes ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)) apply, but their *meaning* differs from a web app (there's no per-request scope by default in a client app):
 
 | Lifetime | Behavior in MAUI |
 |---|---|
@@ -81,7 +81,7 @@ public class SyncService(IConnectivity connectivity) {
 }
 ```
 
-Injecting `IConnectivity`/`IGeolocation`/etc. (instead of calling `Connectivity.Current` statically) makes view-models and services **unit-testable** — you substitute a fake in tests ([Ch17 Testing](../31-Testing/README.md)), exactly as you would mock any dependency.
+Injecting `IConnectivity`/`IGeolocation`/etc. (instead of calling `Connectivity.Current` statically) makes view-models and services **unit-testable** — you substitute a fake in tests ([Ch31 Testing](../31-Testing/README.md)), exactly as you would mock any dependency.
 
 ---
 
@@ -93,7 +93,7 @@ Constructor injection covers most cases, but sometimes you need to resolve from 
 var vm = Application.Current?.Handler?.MauiContext?.Services.GetService<DetailViewModel>();
 ```
 
-Prefer constructor injection; reserve manual resolution (service location) for edge cases — over-using it reintroduces the hidden-dependency problems DI exists to solve ([Ch03 §02](../17-HostingDIConfig/02-DependencyInjection.md)).
+Prefer constructor injection; reserve manual resolution (service location) for edge cases — over-using it reintroduces the hidden-dependency problems DI exists to solve ([Ch17 §02](../17-HostingDIConfig/02-DependencyInjection.md)).
 
 ---
 
@@ -105,7 +105,7 @@ A singleton detail page reuses the same instance (and its old state) on every na
 
 ### Captive dependencies
 
-Injecting a transient into a singleton captures it for the singleton's lifetime ([Ch03 §03](../17-HostingDIConfig/03-Lifetimes.md)). The same trap applies in MAUI — mind lifetimes when a long-lived service depends on a shorter-lived one.
+Injecting a transient into a singleton captures it for the singleton's lifetime ([Ch17 §03](../17-HostingDIConfig/03-Lifetimes.md)). The same trap applies in MAUI — mind lifetimes when a long-lived service depends on a shorter-lived one.
 
 ### Calling Essentials statically
 
@@ -123,7 +123,7 @@ There's no automatic per-request scope in a client app. A `Scoped` service won't
 
 ## Summary
 
-- MAUI uses the **same `Microsoft.Extensions.DependencyInjection` container** as the rest of .NET (it's built on the **Generic Host** — [Ch03](../17-HostingDIConfig/README.md)); register services, **pages, and view-models** in `MauiProgram`.
+- MAUI uses the **same `Microsoft.Extensions.DependencyInjection` container** as the rest of .NET (it's built on the **Generic Host** — [Ch17](../17-HostingDIConfig/README.md)); register services, **pages, and view-models** in `MauiProgram`.
 - Use **constructor injection** — register a page + its view-model, take the VM in the page's ctor, and DI wires everything (services into VM, VM into page) at resolution/navigation time.
 - **Lifetimes**: **singleton** for app services and persistent root pages/VMs; **transient** for detail pages/VMs that should be fresh per navigation; **avoid scoped** (no automatic per-request scope in a client app).
 - Inject **Essentials** device APIs as interfaces (`IConnectivity`, `IGeolocation`, …) instead of calling statics — that's what makes view-models **unit-testable**.

@@ -1,8 +1,8 @@
-# Chapter 11 — Resilience
+# Chapter 22 — Resilience
 
 > Retry, timeout, circuit breaker, fallback, hedging. Surviving the unreliable world: networks fail, services slow down, things break.
 
-**Prerequisites**: Chapter 03 (Hosting & DI), CSharpBook Chapter 08 (Concurrency).
+**Prerequisites**: Chapter 17 (Hosting & DI), Chapter 08 (Concurrency).
 
 **Time to read**: ~4-6 hours.
 

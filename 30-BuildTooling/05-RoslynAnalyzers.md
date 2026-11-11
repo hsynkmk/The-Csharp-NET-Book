@@ -88,7 +88,7 @@ dotnet_diagnostic.IDE0090.severity = warning   # use 'new(...)'
 | IDE0011 | Add braces |
 | IDE0090 | Simplify `new` expression |
 
-These encode hard-won best practices (many covered in [Chapter 17](../36-BestPractices/README.md)).
+These encode hard-won best practices (many covered in [Chapter 36](../36-BestPractices/README.md)).
 
 ---
 
@@ -173,7 +173,7 @@ Key points:
 - `EnableConcurrentExecution` + `ConfigureGeneratedCodeAnalysis` for performance/correctness.
 - Use the **semantic model** (`ctx.SemanticModel`) for accurate symbol resolution rather than relying on names alone (the example above is simplified — a real analyzer checks the symbol is `System.Console.WriteLine`).
 
-Analyzers target `netstandard2.0` and run in the compiler — like source generators (see [Chapter 12 §05](../13-Reflection/05-SourceGenerators.md)).
+Analyzers target `netstandard2.0` and run in the compiler — like source generators (see [Chapter 13 §05](../13-Reflection/05-SourceGenerators.md)).
 
 ---
 

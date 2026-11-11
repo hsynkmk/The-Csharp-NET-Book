@@ -29,7 +29,7 @@ Both are needed: per-attempt prevents one slow call from stalling; total prevent
 
 ## Cooperative vs forceful cancellation
 
-The deep issue: how is a timed-out operation actually **stopped**? .NET cancellation is **cooperative** — a `CancellationToken` *signals* cancellation, but the operation must **observe and honor** it to actually stop ([CSharpBook Ch08 §05]):
+The deep issue: how is a timed-out operation actually **stopped**? .NET cancellation is **cooperative** — a `CancellationToken` *signals* cancellation, but the operation must **observe and honor** it to actually stop ([Ch08 §05]):
 
 ```csharp
 // ✓ — the operation honors the token, so a timeout actually cancels the work
@@ -70,11 +70,11 @@ Timeouts should exist at multiple levels, each bounding its scope:
 
 | Layer | Timeout |
 |---|---|
-| HTTP request | per-request via the resilience pipeline / `CancellationToken` (+ linked CTS) — [Ch09 §01](../21-NetworkingHttp/02-HttpClient.md) |
+| HTTP request | per-request via the resilience pipeline / `CancellationToken` (+ linked CTS) — [Ch21 §02](../21-NetworkingHttp/02-HttpClient.md) |
 | Resilience pipeline | per-attempt + total ([above]) |
-| Database query | `CommandTimeout` / pass `CancellationToken` ([Ch05](../19-EFCore/README.md)) |
+| Database query | `CommandTimeout` / pass `CancellationToken` ([Ch19](../19-EFCore/README.md)) |
 | Whole request (server) | request timeout middleware / cancellation on disconnect |
-| Background work | bound each unit; honor the stopping token ([Ch08](../25-BackgroundProcessing/README.md)) |
+| Background work | bound each unit; honor the stopping token ([Ch25](../25-BackgroundProcessing/README.md)) |
 
 The principle: **bound everything**. An unbounded wait anywhere in the chain is a latent cascade trigger. Set sensible deadlines at each layer and propagate cancellation through them.
 
@@ -104,7 +104,7 @@ Per-attempt alone lets the retry chain run long; total alone lets one hung attem
 
 ### Relying on `HttpClient.Timeout` for granularity
 
-It's whole-request and per-client. Use the resilience pipeline / per-request `CancellationToken` for granular, composable timeouts ([Ch09 §01](../21-NetworkingHttp/02-HttpClient.md)).
+It's whole-request and per-client. Use the resilience pipeline / per-request `CancellationToken` for granular, composable timeouts ([Ch21 §02](../21-NetworkingHttp/02-HttpClient.md)).
 
 ---
 

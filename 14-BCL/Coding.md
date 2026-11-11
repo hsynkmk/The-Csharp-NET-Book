@@ -1,4 +1,4 @@
-# Chapter 02 — BCL — Coding Problems
+# Chapter 14 — BCL — Coding Problems
 
 Exercises across the standard library: text/parsing, numerics, collections, I/O, serialization, time, diagnostics, crypto, and memory primitives.
 
@@ -24,7 +24,7 @@ Dictionary<string, string> Parse(ReadOnlySpan<char> input) {
 }
 ```
 
-Slicing via spans avoids intermediate substring allocations; only the strings actually stored allocate. `StringComparer.Ordinal` for fast, stable key comparison. (Spans: [01-Strings.md](../01-Fundamentals/03-StringsAndChars.md).)
+Slicing via spans avoids intermediate substring allocations; only the strings actually stored allocate. `StringComparer.Ordinal` for fast, stable key comparison. (Spans: [03-StringsAndChars.md](../01-Fundamentals/03-StringsAndChars.md).)
 
 </details>
 
@@ -51,7 +51,7 @@ Average<int>([2, 4, 6]);            // 4 (integer division)
 Average<decimal>([1m, 2m]);         // 1.5
 ```
 
-`INumber<T>` gives `T.Zero`, `+`, `/`, and `T.CreateChecked` for cross-type conversion — one method for all numeric types, no boxing. ([02-Numerics.md](01-Numerics.md).)
+`INumber<T>` gives `T.Zero`, `+`, `/`, and `T.CreateChecked` for cross-type conversion — one method for all numeric types, no boxing. ([01-Numerics.md](01-Numerics.md).)
 
 </details>
 
@@ -72,7 +72,7 @@ public class Cache<TKey, TValue> where TKey : notnull {
 }
 ```
 
-`GetOrAdd`'s factory isn't atomic, so multiple threads might create competing `Lazy<TValue>` wrappers — but only one wins, and `.Value` ensures the *expensive* factory runs exactly once (other threads block on the same `Lazy`). ([03-CollectionsDeep.md](../07-Collections/13-SpecializedCollections.md).)
+`GetOrAdd`'s factory isn't atomic, so multiple threads might create competing `Lazy<TValue>` wrappers — but only one wins, and `.Value` ensures the *expensive* factory runs exactly once (other threads block on the same `Lazy`). ([13-SpecializedCollections.md](../07-Collections/13-SpecializedCollections.md).)
 
 </details>
 
@@ -93,7 +93,7 @@ async Task<long> CountErrorsAsync(string path, CancellationToken ct) {
 }
 ```
 
-`File.ReadLinesAsync` streams lazily — constant memory regardless of file size — and async frees the thread during disk waits. `Ordinal` comparison is fastest. ([04-IO.md](../15-IO/01-FileSystem.md).)
+`File.ReadLinesAsync` streams lazily — constant memory regardless of file size — and async frees the thread during disk waits. `Ordinal` comparison is fastest. ([01-FileSystem.md](../15-IO/01-FileSystem.md).)
 
 </details>
 
@@ -119,7 +119,7 @@ string json = JsonSerializer.Serialize(order, AppJsonContext.Default.Order);
 Order? back = JsonSerializer.Deserialize(json, AppJsonContext.Default.Order);
 ```
 
-No reflection — works under Native AOT, faster startup. The reflection-based `Serialize(order)` overload would warn (`IL2026`/`IL3050`) under AOT. ([05-Serialization.md](../15-IO/05-SystemTextJson.md).)
+No reflection — works under Native AOT, faster startup. The reflection-based `Serialize(order)` overload would warn (`IL2026`/`IL3050`) under AOT. ([05-SystemTextJson.md](../15-IO/05-SystemTextJson.md).)
 
 </details>
 
@@ -145,7 +145,7 @@ DateTimeOffset local = TimeZoneInfo.ConvertTime(loaded, userZone);
 Console.WriteLine(local.ToString("f", new CultureInfo("en-US")));
 ```
 
-Store UTC + ISO 8601 + invariant; convert to a named zone only for display. UTC has no DST gaps/ambiguity. ([06-DateTimeAndTime.md](02-DateTimeAndTime.md).)
+Store UTC + ISO 8601 + invariant; convert to a named zone only for display. UTC has no DST gaps/ambiguity. ([02-DateTimeAndTime.md](02-DateTimeAndTime.md).)
 
 </details>
 
@@ -178,7 +178,7 @@ public void IsExpired_AfterExpiry_True() {
 }
 ```
 
-Inject `TimeProvider`; use `FakeTimeProvider` to control "now" in tests. ([06-DateTimeAndTime.md](02-DateTimeAndTime.md).)
+Inject `TimeProvider`; use `FakeTimeProvider` to control "now" in tests. ([02-DateTimeAndTime.md](02-DateTimeAndTime.md).)
 
 </details>
 
@@ -219,7 +219,7 @@ public class OrderProcessor {
 }
 ```
 
-`ActivitySource`/`Meter` are static (created once), instrumentation is near-free when no listener subscribes, and a low-cardinality `region` tag slices the metric. OpenTelemetry-compatible. ([08-Diagnostics.md](03-Diagnostics.md).)
+`ActivitySource`/`Meter` are static (created once), instrumentation is near-free when no listener subscribes, and a low-cardinality `region` tag slices the metric. OpenTelemetry-compatible. ([03-Diagnostics.md](03-Diagnostics.md).)
 
 </details>
 
@@ -247,7 +247,7 @@ bool Verify(byte[] msg, byte[] providedMac) {
 }
 ```
 
-`RandomNumberGenerator` (not `Random`) for the token; `FixedTimeEquals` (not `==`) for the MAC comparison to prevent timing attacks. ([11-Cryptography.md](04-Cryptography.md).)
+`RandomNumberGenerator` (not `Random`) for the token; `FixedTimeEquals` (not `==`) for the MAC comparison to prevent timing attacks. ([04-Cryptography.md](04-Cryptography.md).)
 
 </details>
 
@@ -283,7 +283,7 @@ async Task RunPipelineAsync(IEnumerable<int> source, CancellationToken ct) {
 }
 ```
 
-Bounded channel gives back-pressure (producer awaits when full — no unbounded memory), all async (no blocked threads), multiple consumers share the reader. ([12-Threading.md](../08-Concurrency/README.md).)
+Bounded channel gives back-pressure (producer awaits when full — no unbounded memory), all async (no blocked threads), multiple consumers share the reader. ([08-Concurrency](../08-Concurrency/README.md).)
 
 </details>
 
@@ -314,7 +314,7 @@ async Task<long> ProcessStreamAsync(Stream stream, CancellationToken ct) {
 }
 ```
 
-Pooled buffer (no per-call allocation), `Memory` for the async read, `Span` for synchronous processing, the `Read`-may-be-partial loop, and `Return` in `finally`. ([13-MemoryPrimitives.md](../09-MemoryPerformance/README.md).)
+Pooled buffer (no per-call allocation), `Memory` for the async read, `Span` for synchronous processing, the `Read`-may-be-partial loop, and `Return` in `finally`. ([09-MemoryPerformance](../09-MemoryPerformance/README.md).)
 
 </details>
 
@@ -338,7 +338,7 @@ decimal Load() =>
     decimal.Parse(File.ReadAllText("p.txt"), CultureInfo.InvariantCulture);
 ```
 
-On a German machine `1234.56.ToString()` writes `"1234,56"`; parsing elsewhere misreads it. Always `InvariantCulture` for persistence; current culture only for display. ([07-Globalization.md](../15-IO/08-Globalization.md).)
+On a German machine `1234.56.ToString()` writes `"1234,56"`; parsing elsewhere misreads it. Always `InvariantCulture` for persistence; current culture only for display. ([08-Globalization.md](../15-IO/08-Globalization.md).)
 
 </details>
 
@@ -346,4 +346,4 @@ On a German machine `1234.56.ToString()` writes `"1234,56"`; parsing elsewhere m
 
 These exercises span the BCL: span-based parsing, generic math, concurrent caching, streaming I/O, source-gen JSON, correct time handling and testability, observability instrumentation, secure crypto, async channels, pooled buffers, and the culture trap. Next, the platform's application backbone.
 
-→ Back to [Chapter 02 README](README.md) · Next chapter: [Chapter 03 — Hosting & DI](../17-HostingDIConfig/README.md)
+→ Back to [Chapter 14 README](README.md) · Next chapter: [Chapter 17 — Hosting & DI](../17-HostingDIConfig/README.md)

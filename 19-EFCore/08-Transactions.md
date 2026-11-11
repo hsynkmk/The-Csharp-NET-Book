@@ -102,7 +102,7 @@ await strategy.ExecuteAsync(async () => {
 });
 ```
 
-`EnableRetryOnFailure` retries transient errors (deadlocks, timeouts, transient cloud faults) automatically for single operations; for explicit multi-step transactions, wrap them in `CreateExecutionStrategy().ExecuteAsync` so a retry re-runs the entire transaction. (Resilience: [Ch11](../22-Resilience/README.md).)
+`EnableRetryOnFailure` retries transient errors (deadlocks, timeouts, transient cloud faults) automatically for single operations; for explicit multi-step transactions, wrap them in `CreateExecutionStrategy().ExecuteAsync` so a retry re-runs the entire transaction. (Resilience: [Ch22](../22-Resilience/README.md).)
 
 ---
 
@@ -129,7 +129,7 @@ await tx.CommitAsync(ct);
 
 A transaction spanning **multiple databases/resources** (two databases, a DB + a message broker) requires a distributed transaction (two-phase commit), which is **complex, slow, and poorly supported** (limited/Windows-only in .NET). Strongly prefer to avoid them:
 
-- **Don't** span a DB write and a message publish in one transaction. Use the **outbox pattern** instead: write the message to an outbox table **in the same DB transaction** as the business change, then a background process publishes it ([Ch08 Background Processing](../25-BackgroundProcessing/README.md), [Ch07 Messaging](../24-Messaging/README.md)).
+- **Don't** span a DB write and a message publish in one transaction. Use the **outbox pattern** instead: write the message to an outbox table **in the same DB transaction** as the business change, then a background process publishes it ([Ch25 Background Processing](../25-BackgroundProcessing/README.md), [Ch24 Messaging](../24-Messaging/README.md)).
 - For cross-service consistency, use **sagas** / eventual consistency, not distributed transactions.
 - Keep each transaction within a single database/resource.
 

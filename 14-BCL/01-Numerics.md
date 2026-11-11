@@ -2,7 +2,7 @@
 
 ## The numeric toolbox
 
-Beyond the primitive numeric types (CSharpBook Ch01 §02), the BCL provides math functions, arbitrary-precision integers, complex numbers, random generation, and bit manipulation. This file maps them and the correctness traps (especially around `Random` and floating point).
+Beyond the primitive numeric types (Ch01 §02), the BCL provides math functions, arbitrary-precision integers, complex numbers, random generation, and bit manipulation. This file maps them and the correctness traps (especially around `Random` and floating point).
 
 ---
 
@@ -84,7 +84,7 @@ Niche (signal processing, scientific computing), but built in.
 
 ## Generic math — `INumber<T>` and friends
 
-The modern way to write numeric code that works across all numeric types (CSharpBook Ch04 §06): static abstract interface members let you constrain a generic to "anything numeric."
+The modern way to write numeric code that works across all numeric types (Ch04 §06): static abstract interface members let you constrain a generic to "anything numeric."
 
 ```csharp
 using System.Numerics;
@@ -100,7 +100,7 @@ double d = Sum<double>([1.5, 2.5]);     // 4.0
 decimal m = Sum<decimal>([1m, 2m, 3m]); // 6m
 ```
 
-`INumber<T>`, `IAdditionOperators<,,>`, `IFloatingPoint<T>`, etc., expose `T.Zero`, `T.One`, operators, and functions generically — no boxing, fully specialized per type ([Ch01 §05](../12-Runtime/03-RuntimeTypeSystem.md)). This replaced the old "write an overload per numeric type" drudgery.
+`INumber<T>`, `IAdditionOperators<,,>`, `IFloatingPoint<T>`, etc., expose `T.Zero`, `T.One`, operators, and functions generically — no boxing, fully specialized per type ([Ch12 §03](../12-Runtime/03-RuntimeTypeSystem.md)). This replaced the old "write an overload per numeric type" drudgery.
 
 ---
 
@@ -133,7 +133,7 @@ int secure = RandomNumberGenerator.GetInt32(0, 1_000_000);    // unbiased secure
 string token = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 ```
 
-Use `RandomNumberGenerator` (a CSPRNG) for **anything secret**: API tokens, salts, keys, nonces, password-reset codes. It's slower but unpredictable. See [11-Cryptography.md](04-Cryptography.md).
+Use `RandomNumberGenerator` (a CSPRNG) for **anything secret**: API tokens, salts, keys, nonces, password-reset codes. It's slower but unpredictable. See [04-Cryptography.md](04-Cryptography.md).
 
 > **The rule**: `Random` for non-security randomness, `RandomNumberGenerator` for security. Mixing them up is a classic vulnerability.
 
@@ -173,7 +173,7 @@ double.IsNaN(x);                         // ✓ — the correct check
 - **`NaN`** propagates and is unequal to itself; check with `double.IsNaN`.
 - `double`/`float` division by zero yields `Infinity`/`NaN`, not an exception (integer division by zero *does* throw).
 
-(Floating-point representation: CSharpBook Ch01 §02.)
+(Floating-point representation: Ch01 §02.)
 
 ---
 
@@ -188,7 +188,7 @@ checked {
 // Or per-project: <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
 ```
 
-Integer overflow **wraps silently by default**. Use `checked` (or the project setting) where overflow would be a bug (financial counters, sizes). `unchecked` opts back out in a checked context. (CSharpBook Ch10 §13.)
+Integer overflow **wraps silently by default**. Use `checked` (or the project setting) where overflow would be a bug (financial counters, sizes). `unchecked` opts back out in a checked context. (Ch10 §13.)
 
 ---
 
@@ -229,4 +229,4 @@ It uses machine byte order. For protocols/files, use `BinaryPrimitives` with exp
 - **`BinaryPrimitives`** for explicit-endianness binary I/O (over `BitConverter`).
 - Floating point: never `==` (use tolerance or `decimal` for money), `NaN` is unequal to itself, integer overflow **wraps silently** unless `checked`.
 
-→ Next: [03-CollectionsDeep.md](../07-Collections/13-SpecializedCollections.md)
+→ Next: [13-SpecializedCollections.md](../07-Collections/13-SpecializedCollections.md)

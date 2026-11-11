@@ -36,7 +36,7 @@ The "folders" in a blob name (`2026/report.pdf`) are **virtual** — blob storag
 
 ## Uploading and downloading — stream, don't buffer
 
-The performance rule: **stream** large blobs rather than loading them fully into memory ([Ch02 §04](../15-IO/01-FileSystem.md)). The SDK uploads/downloads in chunks:
+The performance rule: **stream** large blobs rather than loading them fully into memory ([Ch15 §01](../15-IO/01-FileSystem.md)). The SDK uploads/downloads in chunks:
 
 ```csharp
 // Stream an upload (e.g., from an HTTP request body) — doesn't buffer the whole file in memory:
@@ -51,7 +51,7 @@ await blob.DownloadToAsync(responseStream);
 await using var stream = await blob.OpenReadAsync();
 ```
 
-For large files the SDK handles **parallel block upload/download** automatically. Avoid `UploadAsync(BinaryData)` of a multi-GB file held in memory — stream it. This matters for both memory ([Ch01 §04](../09-MemoryPerformance/02-GarbageCollection.md)) and throughput.
+For large files the SDK handles **parallel block upload/download** automatically. Avoid `UploadAsync(BinaryData)` of a multi-GB file held in memory — stream it. This matters for both memory ([Ch09 §02](../09-MemoryPerformance/02-GarbageCollection.md)) and throughput.
 
 ---
 
@@ -89,7 +89,7 @@ Blob storage has **access tiers** trading storage cost vs access cost/latency �
 ## Other features
 
 - **Metadata & tags** — attach key/value metadata to blobs; **blob index tags** are queryable.
-- **Concurrency** — **ETags** + conditional headers (`If-Match`) for optimistic concurrency ([Ch05 §07](../19-EFCore/07-Concurrency.md) covers the concept) to avoid lost updates.
+- **Concurrency** — **ETags** + conditional headers (`If-Match`) for optimistic concurrency ([Ch19 §07](../19-EFCore/07-Concurrency.md) covers the concept) to avoid lost updates.
 - **Versioning & soft delete** — recover overwritten/deleted blobs.
 - **Events** — blob create/delete events via Event Grid ([08-EventGrid-EventHubs.md](08-EventGrid-EventHubs.md)) — e.g., trigger a Function on upload ([03-Functions.md](03-Functions.md)).
 
@@ -99,7 +99,7 @@ Blob storage has **access tiers** trading storage cost vs access cost/latency �
 
 ### Buffering large blobs in memory
 
-Loading a multi-GB blob fully into memory (`byte[]`/`BinaryData`) causes memory spikes/OOM. **Stream** uploads/downloads ([Ch02 §04](../15-IO/01-FileSystem.md)).
+Loading a multi-GB blob fully into memory (`byte[]`/`BinaryData`) causes memory spikes/OOM. **Stream** uploads/downloads ([Ch15 §01](../15-IO/01-FileSystem.md)).
 
 ### Routing client uploads through your server
 
@@ -122,7 +122,7 @@ Blob storage is flat; paths are virtual (part of the name). List by **prefix** t
 ## Summary
 
 - **Azure Blob Storage** is scalable object storage (**account → container → blob**; block/append/page blob types) for files and unstructured data, via `Azure.Storage.Blobs` with **managed identity** ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)); "folders" are virtual (flat namespace, list by prefix).
-- **Stream** uploads/downloads (the SDK does parallel block transfer) — never buffer large blobs fully in memory ([Ch02 §04](../15-IO/01-FileSystem.md)).
+- **Stream** uploads/downloads (the SDK does parallel block transfer) — never buffer large blobs fully in memory ([Ch15 §01](../15-IO/01-FileSystem.md)).
 - **Access**: **managed identity + RBAC** for app access; **SAS** (ideally **user-delegation SAS** — keyless) for time-limited, scoped **direct client** upload/download, offloading bytes from your server.
 - **Access tiers** (Hot/Cool/Cold/Archive) trade storage vs access cost — use **lifecycle policies** to auto-tier aging data; Archive requires **rehydration**. Use ETags for concurrency, and blob **events** to trigger Functions ([03-Functions.md](03-Functions.md)).
 

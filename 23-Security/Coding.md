@@ -1,4 +1,4 @@
-# Chapter 10 — Identity & Security — Coding Problems
+# Chapter 23 — Identity & Security — Coding Problems
 
 JWT issuance and validation, policy-based authorization, claims transformation, and securing an API correctly.
 
@@ -276,7 +276,7 @@ if (providedHash == storedHash) { }          // (5)
 4. **Home-made plaintext "token"** — trivially forgeable, no signature, no expiry. Use a real signed JWT (or Data Protection / Identity).
 5. **`==` for comparing a hash/secret** — leaks timing → byte-by-byte forgery. Use `CryptographicOperations.FixedTimeEquals`. (And don't compare password hashes yourself — use Identity.)
 
-Fixed: validate signature/audience/lifetime, use real JWTs from Identity/an IdP, and `FixedTimeEquals` for any secret comparison. ([03-JWT.md](03-JWT.md), [10-Cryptography.md](../14-BCL/04-Cryptography.md).)
+Fixed: validate signature/audience/lifetime, use real JWTs from Identity/an IdP, and `FixedTimeEquals` for any secret comparison. ([03-JWT.md](03-JWT.md), [04-Cryptography.md](../14-BCL/04-Cryptography.md).)
 
 </details>
 
@@ -295,7 +295,7 @@ For each, pick authentication + carrier and justify.
 1. **ASP.NET Core Identity + cookie auth** — server-rendered, same-origin browser; cookies are simple, revocable, with built-in antiforgery. Identity owns the staff accounts. ([02](02-AspNetIdentity.md)/[05](05-Cookies.md).)
 2. **JWT bearer tokens** (issued by Identity/`MapIdentityApi` or an IdP) — APIs/mobile use the `Authorization` header; stateless, not CSRF-vulnerable, natural for third parties. ([03](03-JWT.md).)
 3. **OIDC with Entra ID** (Authorization Code + PKCE); use **cookie** auth between SPA and its backend (avoids storing tokens in JS-accessible storage, an XSS concern) with antiforgery, or a BFF pattern. SSO + outsourced auth. ([04](04-OAuth-OIDC.md)/[05](05-Cookies.md).)
-4. **OAuth client-credentials** (or **managed identity** if both on Azure — no secret) — service-to-service, no user; the caller gets an access token and B validates it. ([04](04-OAuth-OIDC.md), [Ch09 §05](../21-NetworkingHttp/05-Authentication.md).)
+4. **OAuth client-credentials** (or **managed identity** if both on Azure — no secret) — service-to-service, no user; the caller gets an access token and B validates it. ([04](04-OAuth-OIDC.md), [Ch21 §05](../21-NetworkingHttp/05-Authentication.md).)
 
 The principle: cookies for same-origin server-rendered apps, bearer tokens for APIs/mobile, OIDC to delegate/SSO, client-credentials/managed-identity for service-to-service.
 
@@ -305,4 +305,4 @@ The principle: cookies for same-origin server-rendered apps, bearer tokens for A
 
 You can now validate and issue JWTs, build policy-based and resource-based authorization with custom requirements/handlers, enrich claims, protect tokens with Data Protection (shared key ring), secure an API by default, and choose the right authentication approach per scenario — while avoiding the classic crypto/validation mistakes.
 
-→ Back to [Chapter 10 README](README.md) · Next chapter: [Chapter 11 — Resilience](../22-Resilience/README.md)
+→ Back to [Chapter 23 README](README.md) · Next chapter: [Chapter 22 — Resilience](../22-Resilience/README.md)

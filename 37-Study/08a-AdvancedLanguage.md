@@ -123,4 +123,4 @@ A: `"""` embeds JSON/SQL/regex with no escaping and strips common indentation; `
 - **`required` + `SetsRequiredMembers`** lets a constructor satisfy required members so callers do not have to.
 - **`field` keyword (C# 14)** gives an accessor direct access to the compiler-generated backing field, so "auto-property plus a little logic" no longer needs a manual field.
 
-→ Deeper: [`../10-AdvancedLanguage/`](../10-AdvancedLanguage/README.md) · Related: [08b-CSharpVersionHistory.md](08b-CSharpVersionHistory.md), [06-Equality.md](06-Equality.md)
+→ Deeper: [`10-AdvancedLanguage`](../10-AdvancedLanguage/README.md) · Related: [08b-CSharpVersionHistory.md](08b-CSharpVersionHistory.md), [06-Equality.md](06-Equality.md)

@@ -1,4 +1,4 @@
-# Chapter 15 — .NET MAUI — Coding Problems
+# Chapter 28 — .NET MAUI — Coding Problems
 
 Build a multi-page MVVM app with services, navigation, and platform code. Each problem has a hidden solution — attempt it first.
 

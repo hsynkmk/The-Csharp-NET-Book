@@ -1,4 +1,4 @@
-# Chapter 20 — Azure Integration — Coding Problems
+# Chapter 35 — Azure Integration — Coding Problems
 
 Wire a Function to a queue, pull config from Key Vault, access Blob/Cosmos with managed identity, and emit telemetry to App Insights. Each problem has a hidden solution — attempt it first.
 
@@ -254,7 +254,7 @@ EncryptResult enc = await crypto.EncryptAsync(EncryptionAlgorithm.RsaOaep, plain
 DecryptResult dec = await crypto.DecryptAsync(EncryptionAlgorithm.RsaOaep, enc.Ciphertext);
 ```
 
-`CryptographyClient` performs the operation **in the vault** — the private key never leaves it, so it's never exposed to the app ([07-KeyVault.md](07-KeyVault.md), [Ch10 §10](../14-BCL/04-Cryptography.md)).
+`CryptographyClient` performs the operation **in the vault** — the private key never leaves it, so it's never exposed to the app ([07-KeyVault.md](07-KeyVault.md), [Ch14 §04](../14-BCL/04-Cryptography.md)).
 </details>
 
 ---
@@ -304,7 +304,7 @@ public class OrderMetrics {
 }
 ```
 
-OTel instrumentation exports to App Insights via `UseAzureMonitor()`; the custom `Meter`/`Counter` ([Ch12 §05](../26-Observability/05-Metrics.md)) flows to App Insights and queries with KQL ([10-AppInsights.md](10-AppInsights.md)).
+OTel instrumentation exports to App Insights via `UseAzureMonitor()`; the custom `Meter`/`Counter` ([Ch26 §05](../26-Observability/05-Metrics.md)) flows to App Insights and queries with KQL ([10-AppInsights.md](10-AppInsights.md)).
 </details>
 
 ---

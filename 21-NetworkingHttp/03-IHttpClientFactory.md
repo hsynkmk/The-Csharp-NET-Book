@@ -110,7 +110,7 @@ Typed clients give you: a clean API surface (methods like `GetReposAsync`, not r
 
 ## Integrating handlers and resilience
 
-The factory is the integration point for **delegating handlers** (cross-cutting concerns — [03-DelegatingHandlers.md](04-DelegatingHandlers.md)) and **resilience** (retry/circuit breaker — [04-Resilience.md](../22-Resilience/09-HttpResilience.md)):
+The factory is the integration point for **delegating handlers** (cross-cutting concerns — [04-DelegatingHandlers.md](04-DelegatingHandlers.md)) and **resilience** (retry/circuit breaker — [09-HttpResilience.md](../22-Resilience/09-HttpResilience.md)):
 
 ```csharp
 builder.Services.AddHttpClient<GitHubClient>(...)
@@ -157,4 +157,4 @@ Some APIs reject requests without certain headers. Set defaults on the named/typ
 - **Named clients** centralize per-endpoint config (base URL, headers, timeout); **typed clients** (`AddHttpClient<T>`) bind config to a strongly-typed service class — the cleanest, most testable style (prefer these).
 - The factory is the integration point for **delegating handlers** ([03](04-DelegatingHandlers.md)) and **resilience** ([04](../22-Resilience/02-Polly.md)) — composing auth/logging/retry/metrics per client.
 
-→ Next: [03-DelegatingHandlers.md](04-DelegatingHandlers.md)
+→ Next: [04-DelegatingHandlers.md](04-DelegatingHandlers.md)

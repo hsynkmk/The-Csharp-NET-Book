@@ -30,7 +30,7 @@ public class GracefulWorker(IBackgroundTaskQueue queue, IServiceProvider service
 
 - The **stopping token** stops the consumer loop from taking *new* work; the **in-flight item** finishes (within `ShutdownTimeout`, after which the host force-terminates).
 - `IHostApplicationLifetime.ApplicationStopping` lets you react (stop accepting work, flush, log).
-- In Kubernetes, pair this with **readiness** flipping to unhealthy on SIGTERM so the load balancer stops routing while you drain ([Ch04 §16](../26-Observability/10-HealthChecks.md)).
+- In Kubernetes, pair this with **readiness** flipping to unhealthy on SIGTERM so the load balancer stops routing while you drain ([Ch26 §10](../26-Observability/10-HealthChecks.md)).
 
 The key insight: **honor cancellation and bound your work** so each item finishes (or is safely abandoned) within the shutdown window. Work that can't finish in time should be **resumable** (persisted/durable) so a restart picks it up.
 
@@ -38,7 +38,7 @@ The key insight: **honor cancellation and bound your work** so each item finishe
 
 ## At-least-once vs exactly-once
 
-The fundamental reliability reality (shared with messaging — [Ch07 §07](../24-Messaging/07-Patterns.md)): in a distributed system with crashes and retries, **exactly-once execution is generally impossible**; you get **at-least-once** (with retries) or **at-most-once** (no retries, possible loss).
+The fundamental reliability reality (shared with messaging — [Ch24 §07](../24-Messaging/07-Patterns.md)): in a distributed system with crashes and retries, **exactly-once execution is generally impossible**; you get **at-least-once** (with retries) or **at-most-once** (no retries, possible loss).
 
 ```
 At-least-once:  retry on failure → work may run MORE than once → must be IDEMPOTENT
@@ -65,7 +65,7 @@ public async Task ProcessAsync(Guid jobId, ...) {
 }
 ```
 
-Strategies (from [Ch07 §07](../24-Messaging/07-Patterns.md)): dedup by job id (atomically with the work), natural idempotency ("set status = Done" not "increment"), or conditional/upsert writes. A non-idempotent background job double-charges, double-sends, or double-counts when retried — the most common production reliability bug.
+Strategies (from [Ch24 §07](../24-Messaging/07-Patterns.md)): dedup by job id (atomically with the work), natural idempotency ("set status = Done" not "increment"), or conditional/upsert writes. A non-idempotent background job double-charges, double-sends, or double-counts when retried — the most common production reliability bug.
 
 ---
 
@@ -101,7 +101,7 @@ The pattern: **competing consumers** (every instance pulls from a shared queue �
 
 ## Scaling consumers (competing consumers)
 
-For *distributable* background work (process a queue), scale by running **more consumer instances** that compete for items from a shared durable queue/broker — each item goes to one consumer ([Ch07 §03](../24-Messaging/03-RabbitMQ.md)):
+For *distributable* background work (process a queue), scale by running **more consumer instances** that compete for items from a shared durable queue/broker — each item goes to one consumer ([Ch24 §03](../24-Messaging/03-RabbitMQ.md)):
 
 ```
 Shared durable queue (broker / Hangfire storage) ← many worker instances pull
@@ -114,7 +114,7 @@ This requires a **durable, shared** queue (a broker or Hangfire-style store) —
 
 ## The outbox (reliable publish from background work)
 
-When background work needs to both update the database **and** publish a message/event, use the **outbox pattern** to avoid the dual-write problem ([Ch07 §07](../24-Messaging/07-Patterns.md), [Ch05 §08](../19-EFCore/08-Transactions.md)): write the outgoing message to an outbox table in the **same transaction** as the DB change, and relay it separately. This guarantees the DB change and the publish are atomic — no lost or phantom messages even if the process crashes between them.
+When background work needs to both update the database **and** publish a message/event, use the **outbox pattern** to avoid the dual-write problem ([Ch24 §07](../24-Messaging/07-Patterns.md), [Ch19 §08](../19-EFCore/08-Transactions.md)): write the outgoing message to an outbox table in the **same transaction** as the DB change, and relay it separately. This guarantees the DB change and the publish are atomic — no lost or phantom messages even if the process crashes between them.
 
 ---
 
@@ -122,10 +122,10 @@ When background work needs to both update the database **and** publish a message
 
 Background work fails **silently** (no user gets an error response), so observability is essential:
 - **Log** each job's start/success/failure with correlation ids; **don't swallow** exceptions silently.
-- **Metrics** — items processed/sec, queue depth, failure rate, processing duration (`Meter` — [Ch02 §08](../14-BCL/03-Diagnostics.md), [Ch12](../26-Observability/README.md)).
+- **Metrics** — items processed/sec, queue depth, failure rate, processing duration (`Meter` — [Ch14 §03](../14-BCL/03-Diagnostics.md), [Ch26](../26-Observability/README.md)).
 - **Traces** — wrap processing in an `Activity` so background work appears in distributed traces.
 - **Dead-letter monitoring** — alert on growing failed-job / dead-letter queues.
-- **Health checks** — report worker liveness/readiness ([Ch04 §16](../26-Observability/10-HealthChecks.md)).
+- **Health checks** — report worker liveness/readiness ([Ch26 §10](../26-Observability/10-HealthChecks.md)).
 
 A queue silently backing up or a worker silently dying is a common production incident — instrument so you find out.
 

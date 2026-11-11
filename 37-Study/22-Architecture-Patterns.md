@@ -95,7 +95,7 @@ invariants. Four rules:
 - ✅ A **specific, domain-oriented repository per aggregate root** — `IOrderRepository` with
   intention-revealing methods — to decouple the domain from EF and encapsulate complex queries.
 - For simple CRUD, use `DbContext` directly. For cross-service atomicity use the **outbox**, not a
-  UoW wrapper ([05](17-EFCore.md)).
+  UoW wrapper ([17](17-EFCore.md)).
 
 ### CQRS
 
@@ -177,7 +177,7 @@ unknown fields.
 ### Async at scale
 
 **Never block on async** (`.Result`, `.Wait()`) — thread-pool starvation under load, deadlock with
-a sync context ([01](14-Runtime-CLR-JIT.md)). **`ConfigureAwait(false)` in library code** (a no-op
+a sync context ([14](14-Runtime-CLR-JIT.md)). **`ConfigureAwait(false)` in library code** (a no-op
 in ASP.NET Core, but correct for portability). **Propagate `CancellationToken`** through every
 async call. `Task.WhenAll` for concurrency, `ValueTask` for often-synchronous hot paths,
 `IAsyncEnumerable` for streaming, and **`async Task`, never `async void`**.
@@ -188,14 +188,14 @@ async call. `Task.WhenAll` for concurrency, `ValueTask` for often-synchronous ho
 
 | Anti-pattern | Why it hurts | Replace with |
 |---|---|---|
-| **Service locator** | hides dependencies; fails at runtime, not startup | constructor injection ([03](15-DI-Hosting-Config.md)) |
+| **Service locator** | hides dependencies; fails at runtime, not startup | constructor injection ([15](15-DI-Hosting-Config.md)) |
 | **Anemic domain model** | invariants unenforceable, logic scattered | rich model — *when complexity warrants* |
 | **Sync-over-async** | thread-pool starvation, deadlocks | async all the way |
 | **`async void`** | exceptions can't be caught; nothing to await | `async Task` |
 | **Fat controllers** | untestable, mixes concerns | thin endpoints + handlers |
 | **Generic `Repository<T>` over EF** | duplicates `DbSet`, leaks or cripples | `DbContext`, or a per-aggregate repository |
 | **Captive dependency** | scoped service pinned in a singleton | scope per unit of work |
-| **N+1 queries** | a query per row | `Include` or projection ([05](17-EFCore.md)) |
+| **N+1 queries** | a query per row | `Include` or projection ([17](17-EFCore.md)) |
 | **Swallowed exceptions** | failures become silent corruption | handle at the boundary, log with the exception |
 | **Exceptions as control flow** | slow, obscures intent | `Try*` pattern, result types |
 | **Magic strings / primitive obsession** | typos compile; no invariants | constants, `nameof`, value objects |
@@ -386,7 +386,7 @@ A: Start with a (modular) monolith — simplest to build/deploy. Split into serv
 - **Pipeline behaviors are where CQRS earns its keep** — validation, transactions, logging,
   retries, and idempotency applied uniformly to every handler, rather than remembered per
   endpoint.
-- **Prefer expand/contract for every breaking change**, in the database ([05](17-EFCore.md)), the
+- **Prefer expand/contract for every breaking change**, in the database ([17](17-EFCore.md)), the
   API, and the message contract. It's the same shape each time: add the new thing, write both,
   migrate readers, remove the old thing.
 - **Tolerant readers** (ignore unknown fields, don't assume field order, tolerate new enum values)

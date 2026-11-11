@@ -2,7 +2,7 @@
 
 ## Centralized secrets, keys, and certificates
 
-**Azure Key Vault** is Azure's managed service for safeguarding **secrets** (connection strings, API keys, passwords), **keys** (cryptographic keys for encryption/signing), and **certificates** (TLS certs, with lifecycle management). It's the production answer to "where do secrets live?" ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)): not in the repo, not in config files, not in environment variables — in a hardened, access-controlled, audited vault, accessed via **managed identity** ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)) so there's **no secret needed to get the secrets**. Key Vault integrates as a **configuration provider** so vault secrets become ordinary `IConfiguration` keys.
+**Azure Key Vault** is Azure's managed service for safeguarding **secrets** (connection strings, API keys, passwords), **keys** (cryptographic keys for encryption/signing), and **certificates** (TLS certs, with lifecycle management). It's the production answer to "where do secrets live?" ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)): not in the repo, not in config files, not in environment variables — in a hardened, access-controlled, audited vault, accessed via **managed identity** ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)) so there's **no secret needed to get the secrets**. Key Vault integrates as a **configuration provider** so vault secrets become ordinary `IConfiguration` keys.
 
 ```csharp
 // Integrate as a configuration provider — secrets become config keys:
@@ -25,13 +25,13 @@ Key Vault stores three object types, each with its own client/API:
 | **Keys** | cryptographic keys (RSA/EC) for **encrypt/decrypt/sign/verify** — the key never leaves the vault | `KeyClient` / `CryptographyClient` |
 | **Certificates** | X.509 certs with lifecycle (creation, renewal, rotation) | `CertificateClient` |
 
-The crucial property of **keys**: the private key material **never leaves the vault** — you send data *to* the vault to encrypt/sign, so the key is never exposed to your app or extracted ([Ch10 §10](../14-BCL/04-Cryptography.md) covers cryptography). This is stronger than holding a key in app memory. **HSM-backed** vaults store keys in hardware security modules for the highest assurance.
+The crucial property of **keys**: the private key material **never leaves the vault** — you send data *to* the vault to encrypt/sign, so the key is never exposed to your app or extracted ([Ch14 §04](../14-BCL/04-Cryptography.md) covers cryptography). This is stronger than holding a key in app memory. **HSM-backed** vaults store keys in hardware security modules for the highest assurance.
 
 ---
 
 ## The configuration provider integration
 
-The most common use is the **configuration provider** ([Ch13 §02](../17-HostingDIConfig/08-ConfigProviders.md)) — `AddAzureKeyVault` loads vault secrets into `IConfiguration`, so consuming code reads them by key with **no Key Vault-specific code**:
+The most common use is the **configuration provider** ([Ch17 §08](../17-HostingDIConfig/08-ConfigProviders.md)) — `AddAzureKeyVault` loads vault secrets into `IConfiguration`, so consuming code reads them by key with **no Key Vault-specific code**:
 
 ```csharp
 builder.Configuration.AddAzureKeyVault(vaultUri, new DefaultAzureCredential());
@@ -40,7 +40,7 @@ builder.Configuration.AddAzureKeyVault(vaultUri, new DefaultAzureCredential());
 var apiKey = builder.Configuration["Payment:ApiKey"];
 ```
 
-Key Vault secret names use `--` as the section separator (since `:` isn't allowed in secret names): a secret named `Payment--ApiKey` maps to config key `Payment:ApiKey`. This means you can **swap a secret's source** (appsettings → Key Vault) without changing the code that reads it — the power of the unified configuration model ([Ch13 §01](../17-HostingDIConfig/07-IConfiguration.md)).
+Key Vault secret names use `--` as the section separator (since `:` isn't allowed in secret names): a secret named `Payment--ApiKey` maps to config key `Payment:ApiKey`. This means you can **swap a secret's source** (appsettings → Key Vault) without changing the code that reads it — the power of the unified configuration model ([Ch17 §07](../17-HostingDIConfig/07-IConfiguration.md)).
 
 ### App Service Key Vault references
 
@@ -58,8 +58,8 @@ Key Vault access follows the chapter's theme: the app's **managed identity** ([0
 
 Secrets get **rotated** (periodically, or after a suspected leak). Key Vault + the config provider can pick up rotations:
 
-- Configure the Key Vault provider to **reload on an interval** ([Ch13 §04](../17-HostingDIConfig/10-ConfigReload.md)) so a rotated secret flows in without a redeploy.
-- Read rotatable secrets via **`IOptionsMonitor<T>`** (live) rather than `IOptions<T>` (read-once — [Ch13 §05](../17-HostingDIConfig/11-Options.md)) so the new value is reflected.
+- Configure the Key Vault provider to **reload on an interval** ([Ch17 §10](../17-HostingDIConfig/10-ConfigReload.md)) so a rotated secret flows in without a redeploy.
+- Read rotatable secrets via **`IOptionsMonitor<T>`** (live) rather than `IOptions<T>` (read-once — [Ch17 §11](../17-HostingDIConfig/11-Options.md)) so the new value is reflected.
 - Don't reload too aggressively — vault calls have latency/cost.
 
 Certificates similarly support **auto-renewal/rotation** via the vault's lifecycle management, so TLS certs renew without manual steps.
@@ -82,7 +82,7 @@ Secret names can't contain `:`; the provider maps `--` to `:`. Name secrets like
 
 ### `IOptions<T>` for rotatable secrets
 
-`IOptions<T>` reads once and won't reflect a rotated secret. Use `IOptionsMonitor<T>` + provider reload for secrets that rotate ([Ch13 §05](../17-HostingDIConfig/11-Options.md)).
+`IOptions<T>` reads once and won't reflect a rotated secret. Use `IOptionsMonitor<T>` + provider reload for secrets that rotate ([Ch17 §11](../17-HostingDIConfig/11-Options.md)).
 
 ### Extracting keys instead of using vault crypto
 
@@ -92,7 +92,7 @@ For cryptographic keys, do **encrypt/sign in the vault** (`CryptographyClient`) 
 
 ## Summary
 
-- **Azure Key Vault** safeguards **secrets**, **keys** (crypto — private material **never leaves the vault**, optionally HSM-backed), and **certificates** (with lifecycle/auto-renewal) — the production home for secrets ([Ch13 §07](../17-HostingDIConfig/13-Secrets.md)), not the repo/config/env.
+- **Azure Key Vault** safeguards **secrets**, **keys** (crypto — private material **never leaves the vault**, optionally HSM-backed), and **certificates** (with lifecycle/auto-renewal) — the production home for secrets ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)), not the repo/config/env.
 - It integrates as a **configuration provider** (`AddAzureKeyVault`) so vault secrets become ordinary `IConfiguration` keys (secret `A--B` → key `A:B`) — consuming code reads them unchanged; **App Service Key Vault references** offer a code-free alternative.
 - Access uses **managed identity + RBAC** (`DefaultAzureCredential`, least-privilege roles) — **no secret stored to access the vault** (solves the bootstrapping problem), audited and revocable.
 - Handle **rotation** with provider **reload** + **`IOptionsMonitor<T>`** (not `IOptions<T>`); for keys, perform crypto **in the vault** (`CryptographyClient`) rather than extracting the key.

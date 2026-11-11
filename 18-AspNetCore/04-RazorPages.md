@@ -135,7 +135,7 @@ public IActionResult OnPost() {
 
 ## Anti-forgery (CSRF) protection
 
-Razor Pages **automatically** validates anti-forgery tokens on POST (the `<form>` tag helper injects a hidden token; the framework checks it). This protects against Cross-Site Request Forgery out of the box — a key reason Razor Pages is safer than hand-rolled forms. Don't disable it without reason. (Security: [Ch10](../23-Security/README.md).)
+Razor Pages **automatically** validates anti-forgery tokens on POST (the `<form>` tag helper injects a hidden token; the framework checks it). This protects against Cross-Site Request Forgery out of the box — a key reason Razor Pages is safer than hand-rolled forms. Don't disable it without reason. (Security: [Ch23](../23-Security/README.md).)
 
 ---
 
@@ -165,7 +165,7 @@ Layouts provide a shared page shell (`@RenderBody`); **partials** reuse markup; 
 | Interactivity | server round-trips (forms) | server round-trips | interactive (SignalR/WASM) |
 | Complexity | simplest for pages | more structure | richest, steeper |
 
-Use **Razor Pages** for straightforward server-rendered, form-based pages (CRUD admin, content). Use **MVC** when many endpoints share logic or you need fine-grained controller control. Use **Blazor** ([Ch14](../27-Blazor/README.md)) for app-like interactivity. They can coexist.
+Use **Razor Pages** for straightforward server-rendered, form-based pages (CRUD admin, content). Use **MVC** when many endpoints share logic or you need fine-grained controller control. Use **Blazor** ([Ch27](../27-Blazor/README.md)) for app-like interactivity. They can coexist.
 
 ---
 

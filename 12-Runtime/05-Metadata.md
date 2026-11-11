@@ -41,13 +41,13 @@ Token 0x06000010  →  MethodDef table, row 16 → e.g., "OrderService.Place(...
 
 A method's parameter and return types aren't stored as text — they're **binary signatures**: compact blobs encoding the type shape (e.g., "instance method, returns `Task<int>`, takes a `string` and an `int`"). The same blob encoding describes field types, property types, and generic constraints. Tools decode signatures to reconstruct the human-readable method shape you see in a decompiler.
 
-This binary encoding keeps metadata compact and fast to parse — the type loader reads signatures to build method tables ([05-TypeSystem.md](03-RuntimeTypeSystem.md)).
+This binary encoding keeps metadata compact and fast to parse — the type loader reads signatures to build method tables ([03-RuntimeTypeSystem.md](03-RuntimeTypeSystem.md)).
 
 ---
 
 ## Attributes are metadata
 
-Custom attributes ([CSharpBook Ch12 §03]) are stored in the `CustomAttribute` table: each row links a *target* element (a type/method/etc. token) to the attribute's constructor (a token) and a blob of the constructor arguments + named property values.
+Custom attributes ([Ch13 §03]) are stored in the `CustomAttribute` table: each row links a *target* element (a type/method/etc. token) to the attribute's constructor (a token) and a blob of the constructor arguments + named property values.
 
 ```csharp
 [Obsolete("Use NewApi")]
@@ -70,7 +70,7 @@ object inst = Activator.CreateInstance(t); // finds a .ctor MethodDef, allocates
 methods[0].Invoke(inst, args);            // sets up a call frame and dispatches
 ```
 
-So `typeof`/`GetType` map to method tables; `GetMethods`/`GetFields`/`GetCustomAttributes` enumerate metadata tables; `Invoke` builds a managed call. This is why reflection is **correct but slow** — it's table lookups + signature decoding + dynamic invocation overhead per call, versus a direct call's single jump. (Reflection performance and how to cache/compile it away: CSharpBook Ch12 §07.)
+So `typeof`/`GetType` map to method tables; `GetMethods`/`GetFields`/`GetCustomAttributes` enumerate metadata tables; `Invoke` builds a managed call. This is why reflection is **correct but slow** — it's table lookups + signature decoding + dynamic invocation overhead per call, versus a direct call's single jump. (Reflection performance and how to cache/compile it away: Ch13 §07.)
 
 ---
 
@@ -80,7 +80,7 @@ So `typeof`/`GetType` map to method tables; `GetMethods`/`GetFields`/`GetCustomA
 - `nameof(x)` is **pure compile-time** — the compiler emits a string literal; no metadata read at runtime.
 - The `metadata token` of a member is accessible via `MemberInfo.MetadataToken` — occasionally useful for tooling that correlates IL and metadata.
 
-(These compile-time reflection features: CSharpBook Ch12 §06.)
+(These compile-time reflection features: Ch13 §06.)
 
 ---
 
@@ -88,15 +88,15 @@ So `typeof`/`GetType` map to method tables; `GetMethods`/`GetFields`/`GetCustomA
 
 Tools (analyzers, linkers, doc generators) often need metadata **without executing or fully loading** an assembly:
 - **`System.Reflection.Metadata`** — a low-level, high-performance, read-only metadata reader (used by the SDK, ILLink/trimmer, and source-gen tooling). It parses the tables directly without the type loader.
-- **`MetadataLoadContext`** — a reflection API surface over assemblies loaded for inspection only (no execution) — see [06-Assemblies.md](04-Assemblies.md).
+- **`MetadataLoadContext`** — a reflection API surface over assemblies loaded for inspection only (no execution) — see [04-Assemblies.md](04-Assemblies.md).
 
-These power the trimmer's reachability analysis, the AOT compiler's whole-program walk ([03-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)), and Roslyn analyzers — all of which reason about code via metadata, not by running it.
+These power the trimmer's reachability analysis, the AOT compiler's whole-program walk ([04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)), and Roslyn analyzers — all of which reason about code via metadata, not by running it.
 
 ---
 
 ## Why this matters in practice
 
-- **Reflection cost** — every reflective operation is a metadata read + dynamic dispatch. Cache `MemberInfo`, and compile to delegates (`Expression`/`Delegate.CreateDelegate`) or use **source generators** for hot paths (CSharpBook Ch12 §05, §07).
+- **Reflection cost** — every reflective operation is a metadata read + dynamic dispatch. Cache `MemberInfo`, and compile to delegates (`Expression`/`Delegate.CreateDelegate`) or use **source generators** for hot paths (Ch13 §05, §07).
 - **Trimming/AOT** — the trimmer removes metadata for unreachable types/members; reflection by runtime string can't be traced, so types get trimmed (the `IL2xxx` warnings). Source generators read metadata at **compile time** and emit direct code — the AOT-safe alternative.
 - **Serialization** — reflection-based serializers (old STJ, Newtonsoft) walk metadata at runtime; source-gen serializers bake the metadata-derived code at build time.
 
@@ -133,4 +133,4 @@ A metadata token identifies a row in *this* assembly's tables; it's not stable a
 - **`System.Reflection.Metadata`** / **`MetadataLoadContext`** read metadata without executing code — powering the trimmer, AOT compiler, and analyzers.
 - Modern best practice: read metadata at **compile time** (source generators) rather than runtime (reflection) for performance and AOT-safety.
 
-→ Next: [08-Threading.md](../08-Concurrency/18-ThreadPoolInternals.md)
+→ Next: [18-ThreadPoolInternals.md](../08-Concurrency/18-ThreadPoolInternals.md)

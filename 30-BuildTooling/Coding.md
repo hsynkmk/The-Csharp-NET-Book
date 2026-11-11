@@ -1,4 +1,4 @@
-# Chapter 15 — Build & Tooling — Coding Problems
+# Chapter 30 — Build & Tooling — Coding Problems
 
 ---
 
@@ -351,4 +351,4 @@ Key efficiencies: `--locked-mode` (reproducible restore), `--no-restore`/`--no-b
 
 These problems cover the full tooling loop: scaffolding, multi-targeting, centralized/repro builds, custom MSBuild + analyzers, `.editorconfig` enforcement, profile-driven optimization, and a real CI pipeline.
 
-→ Back to [Chapter 15 README](README.md). Next chapter: [Chapter 16 — Testing](../31-Testing/README.md).
+→ Back to [Chapter 30 README](README.md). Next chapter: [Chapter 31 — Testing](../31-Testing/README.md).

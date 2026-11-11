@@ -2,7 +2,7 @@
 
 ## Observability out of the box
 
-When you run the AppHost, Aspire launches a **developer dashboard** — a web UI that shows your entire running app graph: every resource's state, **live logs**, **distributed traces**, **metrics**, and the actual environment variables/connection strings each service received. This is observability ([Ch12](../26-Observability/README.md)) with zero setup: because ServiceDefaults ([03-ServiceDefaults.md](03-ServiceDefaults.md)) exports OpenTelemetry via OTLP to the dashboard, you get a correlated, real-time view of distributed behavior locally — the thing that's usually hardest to see when developing multi-service apps.
+When you run the AppHost, Aspire launches a **developer dashboard** — a web UI that shows your entire running app graph: every resource's state, **live logs**, **distributed traces**, **metrics**, and the actual environment variables/connection strings each service received. This is observability ([Ch26](../26-Observability/README.md)) with zero setup: because ServiceDefaults ([03-ServiceDefaults.md](03-ServiceDefaults.md)) exports OpenTelemetry via OTLP to the dashboard, you get a correlated, real-time view of distributed behavior locally — the thing that's usually hardest to see when developing multi-service apps.
 
 ```
 dotnet run   (the AppHost)
@@ -31,7 +31,7 @@ This is invaluable for debugging wiring: if a service can't reach its database, 
 Two log views:
 
 - **Console logs** — the raw stdout/stderr of each resource (what you'd see in a terminal), per service, live-streaming.
-- **Structured logs** — the **`ILogger`** structured logs ([Ch12 §02](../26-Observability/02-ILogger.md)) from all services in one place, **filterable** by service, level, and attributes, with each log's structured properties expandable.
+- **Structured logs** — the **`ILogger`** structured logs ([Ch26 §02](../26-Observability/02-ILogger.md)) from all services in one place, **filterable** by service, level, and attributes, with each log's structured properties expandable.
 
 Crucially, structured logs are **correlated by trace** — a log emitted during a request carries the trace/span id, so you can jump from a log line to the full distributed trace it belongs to. No more SSHing into multiple containers to grep logs — they're aggregated, searchable, and linked.
 
@@ -51,13 +51,13 @@ Trace: POST /orders                                    [========================
        └─ orderworker → ordersdb: UPDATE inventory     [====]                        40ms
 ```
 
-You can click any span to see its attributes, duration, and associated logs. This makes **latency and failures across services obvious** — you see *which* span is slow or errored, across the whole call chain, without building a tracing backend. It's the local equivalent of what you'd see in Jaeger/Application Insights in production ([Ch12 §06](../26-Observability/06-Activities.md)).
+You can click any span to see its attributes, duration, and associated logs. This makes **latency and failures across services obvious** — you see *which* span is slow or errored, across the whole call chain, without building a tracing backend. It's the local equivalent of what you'd see in Jaeger/Application Insights in production ([Ch26 §06](../26-Observability/06-Activities.md)).
 
 ---
 
 ## Metrics
 
-The **Metrics** view shows the OpenTelemetry **meters** ([Ch12 §05](../26-Observability/05-Metrics.md)) each service emits — request rates, durations, HttpClient metrics, runtime metrics (GC, thread pool), and any custom meters — as live charts per service. You can watch request throughput, error rates, and resource usage in real time while exercising the app, spotting regressions or hot paths during development.
+The **Metrics** view shows the OpenTelemetry **meters** ([Ch26 §05](../26-Observability/05-Metrics.md)) each service emits — request rates, durations, HttpClient metrics, runtime metrics (GC, thread pool), and any custom meters — as live charts per service. You can watch request throughput, error rates, and resource usage in real time while exercising the app, spotting regressions or hot paths during development.
 
 ---
 
@@ -76,7 +76,7 @@ It turns "it works on my machine, somewhere in these five services" into a concr
 
 ## Standalone and production note
 
-The dashboard can also run **standalone** (a container) to receive OTLP telemetry from any app — not just Aspire-orchestrated ones — useful as a lightweight local telemetry viewer. In **production**, you don't use the dev dashboard as your monitoring tool; you export the same OpenTelemetry to a real backend (Application Insights, Grafana/Tempo/Prometheus, Datadog — [Ch12 §07](../26-Observability/07-OpenTelemetry.md)). The dashboard is the *development* observability surface; production uses durable, scalable APM fed by the identical instrumentation.
+The dashboard can also run **standalone** (a container) to receive OTLP telemetry from any app — not just Aspire-orchestrated ones — useful as a lightweight local telemetry viewer. In **production**, you don't use the dev dashboard as your monitoring tool; you export the same OpenTelemetry to a real backend (Application Insights, Grafana/Tempo/Prometheus, Datadog — [Ch26 §07](../26-Observability/07-OpenTelemetry.md)). The dashboard is the *development* observability surface; production uses durable, scalable APM fed by the identical instrumentation.
 
 ---
 
@@ -84,7 +84,7 @@ The dashboard can also run **standalone** (a container) to receive OTLP telemetr
 
 ### Treating the dev dashboard as production monitoring
 
-The dashboard is for local development — it's in-memory and not a durable, scalable monitoring system. In production, export OpenTelemetry to a real APM ([Ch12](../26-Observability/README.md)); don't rely on the dev dashboard.
+The dashboard is for local development — it's in-memory and not a durable, scalable monitoring system. In production, export OpenTelemetry to a real APM ([Ch26](../26-Observability/README.md)); don't rely on the dev dashboard.
 
 ### No traces showing up
 
@@ -109,6 +109,6 @@ The dev dashboard shows the current run's telemetry (limited retention); it's no
 - Running the AppHost launches the **developer dashboard**: a live web UI of the whole app graph — **resource state/health**, **console + structured logs**, **distributed traces**, **metrics**, and the **injected env vars/connection strings** — with **zero setup** (ServiceDefaults exports OTLP to it).
 - **Structured logs** are aggregated across services and **trace-correlated**; the **Traces** view shows a single request as **one correlated waterfall across services** (API → worker → DB → cache), making cross-service latency/failures obvious — the standout feature.
 - The **Resources** view exposes wiring (connection strings, discovery endpoints, health) for debugging; **Metrics** shows live OpenTelemetry meters per service.
-- It's the **development** observability surface (in-memory, current run) using the **same telemetry shape** you export to a real **APM in production** ([Ch12](../26-Observability/README.md)) — not a replacement for production monitoring; every service must call `AddServiceDefaults()` to appear.
+- It's the **development** observability surface (in-memory, current run) using the **same telemetry shape** you export to a real **APM in production** ([Ch26](../26-Observability/README.md)) — not a replacement for production monitoring; every service must call `AddServiceDefaults()` to appear.
 
 → Next: [07-ConfigAndSecrets.md](07-ConfigAndSecrets.md)

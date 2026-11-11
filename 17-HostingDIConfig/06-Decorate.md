@@ -21,7 +21,7 @@ public class LoggingOrderRepository(IOrderRepository inner, ILogger<IOrderReposi
 }
 ```
 
-Each decorator adds **one** concern (single responsibility) and is composable — you stack them. (Decorator pattern fundamentals: CSharpBook Ch17 §11.)
+Each decorator adds **one** concern (single responsibility) and is composable — you stack them. (Decorator pattern fundamentals: Ch36 §11.)
 
 ---
 
@@ -82,11 +82,11 @@ Decide deliberately: do you want to log all calls (logging outermost) or only th
 
 - **Caching** — wrap a repository/gateway to cache results.
 - **Logging / metrics / tracing** — observe calls without touching the implementation.
-- **Retry / circuit-breaker** — though for HTTP, prefer Polly via `IHttpClientFactory` ([Ch11 Resilience](../22-Resilience/README.md)).
+- **Retry / circuit-breaker** — though for HTTP, prefer Polly via `IHttpClientFactory` ([Ch22 Resilience](../22-Resilience/README.md)).
 - **Validation / authorization** — guard before delegating.
 - **Feature toggling** — switch behavior at the boundary.
 
-The .NET platform itself uses decoration extensively: `Stream` decorators (`GZipStream`, `CryptoStream`), ASP.NET Core **middleware** (a decorator chain over the request pipeline — [Ch04 §05](../18-AspNetCore/README.md)), and `DelegatingHandler` chains in `HttpClient`.
+The .NET platform itself uses decoration extensively: `Stream` decorators (`GZipStream`, `CryptoStream`), ASP.NET Core **middleware** (a decorator chain over the request pipeline — [Ch18](../18-AspNetCore/README.md)), and `DelegatingHandler` chains in `HttpClient`.
 
 ---
 
@@ -95,9 +95,9 @@ The .NET platform itself uses decoration extensively: `Stream` decorators (`GZip
 | Technique | Where | Use |
 |---|---|---|
 | **DI decorator** | around a service interface | cross-cutting on a specific service |
-| **Middleware** | around the HTTP request pipeline | cross-cutting on every request ([Ch04](../18-AspNetCore/README.md)) |
-| **`DelegatingHandler`** | around outbound HTTP | cross-cutting on `HttpClient` calls ([Ch09](../21-NetworkingHttp/README.md)) |
-| **MediatR pipeline behaviors** | around request handlers | cross-cutting on CQRS commands/queries ([Ch22](../36-BestPractices/README.md)) |
+| **Middleware** | around the HTTP request pipeline | cross-cutting on every request ([Ch18](../18-AspNetCore/README.md)) |
+| **`DelegatingHandler`** | around outbound HTTP | cross-cutting on `HttpClient` calls ([Ch21](../21-NetworkingHttp/README.md)) |
+| **MediatR pipeline behaviors** | around request handlers | cross-cutting on CQRS commands/queries ([Ch36](../36-BestPractices/README.md)) |
 | **Dynamic proxy / AOP** (Castle) | runtime-generated wrapper | broad interception (heavier; reflection/codegen) |
 
 Decorators are the DI-level tool. For HTTP-wide concerns use middleware/handlers; for command/query pipelines use behaviors. Prefer these explicit, AOT-friendly mechanisms over dynamic-proxy AOP frameworks unless you specifically need them.
@@ -136,4 +136,4 @@ A decorator should receive the inner service via DI (so the inner's own dependen
 - Match decorator **lifetimes** to the wrapped service (avoid captive dependencies); keep chains short.
 - Decorators are the DI-level cross-cutting tool; use **middleware** (HTTP), **`DelegatingHandler`** (outbound HTTP), or **MediatR behaviors** (CQRS) at their respective layers.
 
-→ Next: [07-Configuration.md](07-IConfiguration.md)
+→ Next: [07-IConfiguration.md](07-IConfiguration.md)

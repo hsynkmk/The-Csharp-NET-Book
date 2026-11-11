@@ -196,7 +196,7 @@ public static partial class Native {
 }
 ```
 
-Generates marshalling code at compile time (vs `DllImport`'s runtime marshalling stubs). AOT-safe. See [Chapter 14 §01](../16-InteropAOT/01-PInvoke.md).
+Generates marshalling code at compile time (vs `DllImport`'s runtime marshalling stubs). AOT-safe. See [Chapter 16 §01](../16-InteropAOT/01-PInvoke.md).
 
 ---
 

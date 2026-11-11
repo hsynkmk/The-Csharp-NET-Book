@@ -85,7 +85,7 @@ public class Bench
 ```
 
 It handles what naive `Stopwatch` timing gets wrong: **JIT warmup** (your first calls run
-unoptimized Tier 0 code — [01](14-Runtime-CLR-JIT.md)), **dead-code elimination** (why you must
+unoptimized Tier 0 code — [14](14-Runtime-CLR-JIT.md)), **dead-code elimination** (why you must
 return results), GC noise, and statistics. Read **Mean/StdDev** (low StdDev = trustworthy),
 **Ratio** vs baseline, and **Allocated/Gen0** — excess allocation is the most common .NET culprit.
 
@@ -103,14 +103,14 @@ container. Both consume the same events, and a `dotnet-trace` capture can be ope
 
 Both are **low-overhead**, so `dotnet-counters` and `dotnet-trace` are production-safe. Writing
 your own **`EventSource`** puts domain events into the same traces
-([02](31-BCL-Essentials.md), [20a](20a-Observability.md)).
+([31](31-BCL-Essentials.md), [20a](20a-Observability.md)).
 
 ### The five recurring bottlenecks
 
 1. **Excessive allocations** → GC pressure. `Span<T>`, `ArrayPool<T>`, `StringBuilder`; avoid
    boxing and LINQ chains on hot paths.
 2. **Database** — N+1, missing indexes, over-fetching. For data apps, **look here first**; it
-   usually dwarfs any CPU micro-tuning ([05](17-EFCore.md)).
+   usually dwarfs any CPU micro-tuning ([17](17-EFCore.md)).
 3. **Blocking / sync-over-async** → thread-pool starvation.
 4. **Chatty I/O** — many small round-trips where latency, not throughput, is the cost.
 5. **Missing caching** — recomputing or refetching the same thing
@@ -151,7 +151,7 @@ skip measuring.
 - **Forgetting that a dump pauses the process** — and that a dump of a large heap is a large file.
   Know the cost before you take one in production.
 - **`GC.Collect()` "to fix" a memory problem** — it promotes survivors and makes the next full GC
-  worse ([01](14-Runtime-CLR-JIT.md)).
+  worse ([14](14-Runtime-CLR-JIT.md)).
 - **Assuming high memory is a leak** — .NET holds memory it may reuse. The question is whether the
   *live* heap grows across collections, which is exactly what `gcdump` diffing answers.
 - **Treating "premature optimization is the root of all evil" as license to ignore performance** —
@@ -187,7 +187,7 @@ it, usually a static collection, an unbounded cache, or an un-unsubscribed event
 A: `dotnet-counters` shows the thread-pool thread count *and* queue length both climbing while CPU
 sits low — that combination is the signature. Confirm with `dotnet-dump` and `clrthreads`: you'll
 see threads blocked on `.Result` or `.Wait()`. The fix is async all the way
-([01](14-Runtime-CLR-JIT.md)).
+([14](14-Runtime-CLR-JIT.md)).
 
 **Q: Why does BenchmarkDotNet exist?**
 A: Because a naive timing loop measures the wrong thing — cold Tier 0 code, dead-code elimination
@@ -255,7 +255,7 @@ A: Excessive allocations (GC pressure), N+1 database queries, and sync-over-asyn
   code — often the cheapest performance win available, and worth quantifying rather than assuming.
 - **Server GC on a small container** commits far more than you'd expect from per-core heaps; DATAS
   is the modern mitigation and is on by default, but it's worth knowing the knob exists when a pod
-  keeps getting OOM-killed ([01](14-Runtime-CLR-JIT.md)).
+  keeps getting OOM-killed ([14](14-Runtime-CLR-JIT.md)).
 - **Write your own `EventSource`** for domain events — near-zero cost when nothing listens, and it
   puts "order validated / payment called / receipt written" into the same trace as the runtime
   events, which makes a production trace legible.

@@ -2,13 +2,13 @@
 
 ## Beyond Polly — resilience in the architecture
 
-Polly strategies (retry, breaker, timeout — [02](02-Polly.md)) handle resilience at the **call** level. But true resilience is also an **architectural** concern: how do you keep data consistent and operations recoverable across services when failures are inevitable? This file covers the application-level patterns — **idempotency**, the **outbox**, **sagas/compensation**, and graceful degradation — that complement the call-level strategies. (These are introduced for messaging in [Ch07 §07](../24-Messaging/07-Patterns.md) and background work in [Ch08 §08](../25-BackgroundProcessing/08-ReliabilityAndScale.md); here they're framed as resilience.)
+Polly strategies (retry, breaker, timeout — [02](02-Polly.md)) handle resilience at the **call** level. But true resilience is also an **architectural** concern: how do you keep data consistent and operations recoverable across services when failures are inevitable? This file covers the application-level patterns — **idempotency**, the **outbox**, **sagas/compensation**, and graceful degradation — that complement the call-level strategies. (These are introduced for messaging in [Ch24 §07](../24-Messaging/07-Patterns.md) and background work in [Ch25 §08](../25-BackgroundProcessing/08-ReliabilityAndScale.md); here they're framed as resilience.)
 
 ---
 
 ## Idempotency — the foundation
 
-Because retries, redeliveries, and hedging make operations run **more than once** ([04-Retry.md](04-Retry.md), [Ch07 §07](../24-Messaging/07-Patterns.md)), **idempotency** is the bedrock of resilient design: running an operation twice must have the same effect as once.
+Because retries, redeliveries, and hedging make operations run **more than once** ([04-Retry.md](04-Retry.md), [Ch24 §07](../24-Messaging/07-Patterns.md)), **idempotency** is the bedrock of resilient design: running an operation twice must have the same effect as once.
 
 ```csharp
 // Idempotency key — dedupe at the boundary so a retried request is processed once
@@ -26,7 +26,7 @@ Without idempotency, every resilience mechanism that re-runs work (retry, hedgin
 
 ## The outbox — reliable side effects
 
-A common resilience failure: an operation updates the database **and** must trigger a side effect (publish an event, send a message), but the two aren't atomic — a crash between them loses the side effect or creates a phantom one. The **outbox pattern** ([Ch07 §07](../24-Messaging/07-Patterns.md), [Ch05 §08](../19-EFCore/08-Transactions.md)) makes them atomic:
+A common resilience failure: an operation updates the database **and** must trigger a side effect (publish an event, send a message), but the two aren't atomic — a crash between them loses the side effect or creates a phantom one. The **outbox pattern** ([Ch24 §07](../24-Messaging/07-Patterns.md), [Ch19 §08](../19-EFCore/08-Transactions.md)) makes them atomic:
 
 ```
 In ONE DB transaction: write the business change AND insert the event into an outbox table → commit
@@ -39,14 +39,14 @@ This guarantees the DB change and its side effect happen together (or neither) �
 
 ## Sagas & compensation — recoverable workflows
 
-A multi-step workflow across services (order → payment → inventory → shipping) can't be a single transaction. A **saga** ([Ch07 §07](../24-Messaging/07-Patterns.md)) makes it resilient: each step is a local transaction + a message, and on failure, **compensating actions** undo prior steps:
+A multi-step workflow across services (order → payment → inventory → shipping) can't be a single transaction. A **saga** ([Ch24 §07](../24-Messaging/07-Patterns.md)) makes it resilient: each step is a local transaction + a message, and on failure, **compensating actions** undo prior steps:
 
 ```
 ChargePayment ✓ → ReserveInventory ✗ (out of stock)
   → COMPENSATE: RefundPayment, CancelOrder   (undo what succeeded)
 ```
 
-Sagas give **eventual consistency** with recoverability — instead of a doomed distributed transaction, the system reaches a consistent state via compensation when a step fails. The resilience angle: design the **failure paths** (compensations), not just the happy path, so a partial failure doesn't leave inconsistent state. (Avoid distributed transactions — [Ch05 §08](../19-EFCore/08-Transactions.md).)
+Sagas give **eventual consistency** with recoverability — instead of a doomed distributed transaction, the system reaches a consistent state via compensation when a step fails. The resilience angle: design the **failure paths** (compensations), not just the happy path, so a partial failure doesn't leave inconsistent state. (Avoid distributed transactions — [Ch19 §08](../19-EFCore/08-Transactions.md).)
 
 ---
 
@@ -66,15 +66,15 @@ try {
 - **Critical dependencies** (the payment processor for a checkout) — can't degrade; fail the operation clearly.
 - **Non-critical dependencies** (recommendations, related items, analytics) — degrade: serve cached/default/partial results so the core function still works.
 
-Combine with **fallbacks** ([05-CircuitBreaker.md](05-CircuitBreaker.md)) and **caching** ([Ch06](../20-DataAndCaching/README.md)) — e.g., serve stale cached data when the source is down. Graceful degradation is a deliberate design decision per feature: what's the acceptable reduced experience?
+Combine with **fallbacks** ([05-CircuitBreaker.md](05-CircuitBreaker.md)) and **caching** ([Ch20](../20-DataAndCaching/README.md)) — e.g., serve stale cached data when the source is down. Graceful degradation is a deliberate design decision per feature: what's the acceptable reduced experience?
 
 ---
 
 ## Health checks & graceful shutdown (recap)
 
 Two infrastructure-level resilience mechanisms (covered elsewhere):
-- **Health checks** ([Ch04 §16](../26-Observability/10-HealthChecks.md)) — let orchestrators route around unhealthy instances (readiness) and restart dead ones (liveness), so the *system* stays available even as individual instances fail.
-- **Graceful shutdown** ([Ch08 §08](../25-BackgroundProcessing/08-ReliabilityAndScale.md)) — drain in-flight work on SIGTERM (deploys/scale-downs) so a routine restart doesn't drop requests/work.
+- **Health checks** ([Ch26 §10](../26-Observability/10-HealthChecks.md)) — let orchestrators route around unhealthy instances (readiness) and restart dead ones (liveness), so the *system* stays available even as individual instances fail.
+- **Graceful shutdown** ([Ch25 §08](../25-BackgroundProcessing/08-ReliabilityAndScale.md)) — drain in-flight work on SIGTERM (deploys/scale-downs) so a routine restart doesn't drop requests/work.
 
 These make the system resilient to the *normal* churn of deploys, scaling, and instance failures — not just dependency faults.
 

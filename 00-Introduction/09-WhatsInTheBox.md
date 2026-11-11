@@ -46,11 +46,11 @@ The runtime ships in a few flavors depending on what your app uses:
 
 ### The compilers (Roslyn)
 
-The C#/VB compiler. It also exposes APIs for **analyzers** and **source generators** (compile-time code inspection and generation — see CSharpBook Chapter 12 and 15). You don't invoke `csc.exe` directly; the SDK and MSBuild orchestrate it.
+The C#/VB compiler. It also exposes APIs for **analyzers** and **source generators** (compile-time code inspection and generation — see Chapter 13 and 15). You don't invoke `csc.exe` directly; the SDK and MSBuild orchestrate it.
 
 ### MSBuild — the build engine
 
-Reads your `.csproj` (an MSBuild file) and orchestrates restore → compile → publish. The `dotnet build`/`publish` commands are thin wrappers over MSBuild. Covered in CSharpBook Chapter 15.
+Reads your `.csproj` (an MSBuild file) and orchestrates restore → compile → publish. The `dotnet build`/`publish` commands are thin wrappers over MSBuild. Covered in Chapter 30.
 
 ### The `dotnet` CLI
 
@@ -69,7 +69,7 @@ dotnet add package X      # add a dependency
 dotnet --info             # diagnostics
 ```
 
-(Full CLI reference: CSharpBook Chapter 15.)
+(Full CLI reference: Chapter 30.)
 
 ### Templates
 
@@ -77,7 +77,7 @@ dotnet --info             # diagnostics
 
 ### NuGet
 
-The package manager. The SDK restores packages declared in your project into a shared cache (`~/.nuget/packages`). The public feed is nuget.org. Covered in CSharpBook Chapter 15.
+The package manager. The SDK restores packages declared in your project into a shared cache (`~/.nuget/packages`). The public feed is nuget.org. Covered in Chapter 30.
 
 ---
 
@@ -137,7 +137,7 @@ dotnet/
 - **Official installers** from dotnet.microsoft.com (Windows/macOS `.pkg`, Linux packages).
 - **Install script** (`dotnet-install.sh` / `.ps1`) — great for CI, installs specific versions without admin.
 - **Package managers** — `apt`, `winget`, `brew`, etc.
-- **Docker images** — `mcr.microsoft.com/dotnet/sdk` (build) and `.../aspnet` or `.../runtime` (run). Multi-stage Dockerfiles use the SDK image to build and the smaller runtime image to run. See [Chapter 19](../34-Deployment/README.md).
+- **Docker images** — `mcr.microsoft.com/dotnet/sdk` (build) and `.../aspnet` or `.../runtime` (run). Multi-stage Dockerfiles use the SDK image to build and the smaller runtime image to run. See [Chapter 34](../34-Deployment/README.md).
 
 ---
 
@@ -163,4 +163,4 @@ Workloads keep the base SDK small; you add only what your project needs (mobile,
 - Choose the latest **LTS** (.NET 10) for production; even=LTS, odd=STS, November releases.
 - Extra targets (MAUI/WASM/mobile) need **`dotnet workload`** installs; containers use SDK + runtime Docker images.
 
-→ Next: [05-EcosystemMap.md](02-DotNetEcosystem.md)
+→ Next: [02-DotNetEcosystem.md](02-DotNetEcosystem.md)

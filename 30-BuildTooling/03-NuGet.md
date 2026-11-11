@@ -169,7 +169,7 @@ Follow Semantic Versioning:
 - **Patch** (1.1.1 → 1.1.2) — bug fixes.
 - **Prerelease** (`1.2.0-beta.1`) — pre-stable.
 
-Breaking a public API in a minor/patch release breaks consumers — see [Chapter 17 §04](../36-BestPractices/04-ApiDesign.md).
+Breaking a public API in a minor/patch release breaks consumers — see [Chapter 36 §04](../36-BestPractices/04-ApiDesign.md).
 
 ---
 

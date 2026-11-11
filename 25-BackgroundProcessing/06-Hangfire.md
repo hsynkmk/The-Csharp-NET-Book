@@ -81,7 +81,7 @@ Hangfire's web dashboard shows enqueued/processing/succeeded/failed jobs, recurr
 
 ## Hangfire vs in-process queue vs broker
 
-| | In-process `Channel<T>` | Hangfire | Message broker (Ch07) |
+| | In-process `Channel<T>` | Hangfire | Message broker (Ch24) |
 |---|---|---|---|
 | Durability | none (lost on restart) | **DB-persisted** | broker-persisted |
 | Retries | manual | **automatic + backoff** | configurable |
@@ -91,7 +91,7 @@ Hangfire's web dashboard shows enqueued/processing/succeeded/failed jobs, recurr
 | Cross-service | no | within apps sharing the storage | **yes** (decoupled services) |
 | Best for | best-effort in-process offload | durable in-app jobs + scheduling | cross-service messaging |
 
-Hangfire occupies the middle ground: more durable/featureful than an in-process queue, simpler than a full message broker. Use it for **durable background jobs and scheduled work within an app (or apps sharing its storage)** where you want persistence, automatic retries, scheduling, and a dashboard without standing up a broker. For **cross-service** event-driven messaging, a broker ([Ch07](../24-Messaging/README.md)) is the better fit.
+Hangfire occupies the middle ground: more durable/featureful than an in-process queue, simpler than a full message broker. Use it for **durable background jobs and scheduled work within an app (or apps sharing its storage)** where you want persistence, automatic retries, scheduling, and a dashboard without standing up a broker. For **cross-service** event-driven messaging, a broker ([Ch24](../24-Messaging/README.md)) is the better fit.
 
 ---
 
@@ -107,7 +107,7 @@ Job arguments are serialized to the database. Pass **simple values/ids**, not la
 
 ### Non-idempotent jobs with automatic retry
 
-Hangfire retries failed jobs (and at-least-once semantics mean a job could run more than once). Make jobs **idempotent** — a retried "charge customer" must not double-charge ([Ch07 §07](../24-Messaging/07-Patterns.md)).
+Hangfire retries failed jobs (and at-least-once semantics mean a job could run more than once). Make jobs **idempotent** — a retried "charge customer" must not double-charge ([Ch24 §07](../24-Messaging/07-Patterns.md)).
 
 ### Long-running jobs and shutdown
 
@@ -129,6 +129,6 @@ For decoupled cross-service event-driven communication, a message broker is more
 - Jobs are method-call expressions serialized to storage; pass **simple ids/values** (not entities), and re-fetch inside the job.
 - It solves the multi-instance scheduling problem (recurring jobs run once, not per-replica) and provides a **dashboard** for monitoring/requeueing — **secure the dashboard**.
 - Make jobs **idempotent** (retries + at-least-once mean possible double execution).
-- It's the middle ground: more durable/featureful than an in-process queue ([04](04-QueuedBackgroundWork.md)), simpler than a broker — use it for durable in-app jobs + scheduling; use a **broker** ([Ch07](../24-Messaging/README.md)) for cross-service messaging.
+- It's the middle ground: more durable/featureful than an in-process queue ([04](04-QueuedBackgroundWork.md)), simpler than a broker — use it for durable in-app jobs + scheduling; use a **broker** ([Ch24](../24-Messaging/README.md)) for cross-service messaging.
 
 → Next: [07-QuartzNet.md](07-QuartzNet.md)

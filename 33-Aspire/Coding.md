@@ -1,4 +1,4 @@
-# Chapter 18 — .NET Aspire — Coding Problems
+# Chapter 33 — .NET Aspire — Coding Problems
 
 Build an AppHost wiring an API + worker + Postgres + Redis, consume integrations, and write an Aspire integration test. Each problem has a hidden solution — attempt it first.
 
@@ -261,10 +261,10 @@ For each, pick `WebApplicationFactory` or `Aspire.Hosting.Testing` and justify: 
 <details>
 <summary>Solution</summary>
 
-- **(a) API validation → `WebApplicationFactory`**: it's a single-service pipeline concern (routing/binding/validation). Fast, in-memory, substitute external deps — no need to start the whole graph ([Ch17 §05](../31-Testing/05-IntegrationTesting.md)).
+- **(a) API validation → `WebApplicationFactory`**: it's a single-service pipeline concern (routing/binding/validation). Fast, in-memory, substitute external deps — no need to start the whole graph ([Ch31 §05](../31-Testing/05-IntegrationTesting.md)).
 - **(b) Order persists + worker processes message → `Aspire.Hosting.Testing`**: this is a **cross-service flow** (API → DB → broker → worker → DB) needing real dependencies. Start the full graph and assert the end-to-end effect ([09-TestingAspire.md](09-TestingAspire.md)).
 
-Keep many fast single-service tests and fewer full-graph tests ([Ch17 §10](../31-Testing/07-TestStrategy.md)).
+Keep many fast single-service tests and fewer full-graph tests ([Ch31 §07](../31-Testing/07-TestStrategy.md)).
 </details>
 
 ---

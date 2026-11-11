@@ -4,7 +4,7 @@
 
 When managed code calls a native function, the runtime can't just `call` the address — managed and native code disagree about calling conventions, data layout, string encoding, error reporting, and (critically) how the GC interacts with the thread. The runtime bridges this with a **marshaling stub**: generated glue code that converts arguments, transitions the GC mode, calls the native function, and converts results back.
 
-> CSharpBook Chapter 14 covers **how to write** P/Invoke (`[LibraryImport]`, `[DllImport]`, marshaling attributes, `SafeHandle`, callbacks). This file covers **what the runtime does** under the hood and *why* the rules exist.
+> Chapter 16 covers **how to write** P/Invoke (`[LibraryImport]`, `[DllImport]`, marshaling attributes, `SafeHandle`, callbacks). This file covers **what the runtime does** under the hood and *why* the rules exist.
 
 ```
 Managed caller
@@ -72,7 +72,7 @@ Non-blittable marshaling means **allocation + copy** per call — more reason to
 
 ### Pinning
 
-For blittable arrays/buffers passed by pointer, the stub **pins** the managed object — telling the GC "don't move this during the native call" — so the native pointer stays valid. Pinning is cheap but, if held long (e.g., a long-running native call holding a pinned buffer), can fragment the GC heap (which is why the **Pinned Object Heap** exists — [04-GCDeepDive.md](../09-MemoryPerformance/02-GarbageCollection.md)).
+For blittable arrays/buffers passed by pointer, the stub **pins** the managed object — telling the GC "don't move this during the native call" — so the native pointer stays valid. Pinning is cheap but, if held long (e.g., a long-running native call holding a pinned buffer), can fragment the GC heap (which is why the **Pinned Object Heap** exists — [02-GarbageCollection.md](../09-MemoryPerformance/02-GarbageCollection.md)).
 
 ---
 
@@ -87,7 +87,7 @@ The two ways to declare P/Invoke differ in *when* the marshaling stub is created
 | Trimming-safe | weaker | **yes** |
 | Declaration | `static extern` | `static partial` |
 
-`[LibraryImport]` is preferred: the source generator emits the marshaling code as ordinary C# at build time — so it works under Native AOT (no runtime codegen needed) and the trimmer can see it. `[DllImport]` generates the stub via the JIT at runtime, which is why heavy reflection/AOT scenarios prefer `[LibraryImport]`. (Practical usage: CSharpBook Ch14 §01.)
+`[LibraryImport]` is preferred: the source generator emits the marshaling code as ordinary C# at build time — so it works under Native AOT (no runtime codegen needed) and the trimmer can see it. `[DllImport]` generates the stub via the JIT at runtime, which is why heavy reflection/AOT scenarios prefer `[LibraryImport]`. (Practical usage: Ch16 §01.)
 
 ---
 
@@ -104,7 +104,7 @@ static int Compare(int a, int b) => a.CompareTo(b);
 // pass &Compare as a delegate* unmanaged[Cdecl]<int,int,int> — no GC-rooting needed
 ```
 
-(Details: CSharpBook Ch14 §01.)
+(Details: Ch16 §01.)
 
 ---
 
@@ -158,6 +158,6 @@ A GC'd delegate behind a native function pointer → crash on callback. Store it
 - **Blittable** types (primitives, pointers, blittable structs) pass with no conversion (fast path, pinned); **non-blittable** types (`string`, `bool`, classes) marshal with allocation + copy.
 - **`[LibraryImport]`** generates the stub at **compile time** (AOT/trim-safe); **`[DllImport]`** generates it at **runtime** via the JIT.
 - Callbacks need the delegate kept alive (or use **`[UnmanagedCallersOnly]`** + function pointers, AOT-friendly); errors are captured via `SetLastError` + `GetLastPInvokeError`.
-- Practical syntax and `SafeHandle`: CSharpBook Chapter 14.
+- Practical syntax and `SafeHandle`: Chapter 16.
 
 → Next: [Questions.md](../12-Runtime/Questions.md)

@@ -304,14 +304,14 @@ Side-by-side: SDKs and runtimes install in version-named subfolders under the do
 **Q54.** What is the Generic Host and why does it matter?
 <details><summary>Answer</summary>
 
-The shared application backbone that wires up dependency injection, configuration, logging, and lifetime — used by web *and* non-web apps. It's why DI/config/logging work the same everywhere in modern .NET (Chapter 03).
+The shared application backbone that wires up dependency injection, configuration, logging, and lifetime — used by web *and* non-web apps. It's why DI/config/logging work the same everywhere in modern .NET (Chapter 17).
 
 </details>
 
 **Q55.** What is .NET Aspire?
 <details><summary>Answer</summary>
 
-A cloud-native orchestration model: you describe a multi-service app (API + worker + database + cache) in C#, and get service discovery, telemetry, a live dashboard, and consistent deployment. It composes the other building blocks (DI, observability, resilience, data) into one runnable system (Chapter 18).
+A cloud-native orchestration model: you describe a multi-service app (API + worker + database + cache) in C#, and get service discovery, telemetry, a live dashboard, and consistent deployment. It composes the other building blocks (DI, observability, resilience, data) into one runnable system (Chapter 33).
 
 </details>
 

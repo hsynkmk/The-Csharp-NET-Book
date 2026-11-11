@@ -161,7 +161,7 @@ dotnet_naming_rule.interfaces_i.style = i_prefix
 dotnet_naming_rule.interfaces_i.severity = warning
 ```
 
-See [Chapter 17 §01](../36-BestPractices/01-NamingConventions.md) for the conventions these encode.
+See [Chapter 36 §01](../36-BestPractices/01-NamingConventions.md) for the conventions these encode.
 
 ---
 

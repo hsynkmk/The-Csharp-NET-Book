@@ -1,8 +1,8 @@
-# Chapter 10 — Identity & Security
+# Chapter 23 — Identity & Security
 
 > Authentication, authorization, ASP.NET Core Identity, JWTs, OAuth/OIDC, Data Protection. How to know who's calling and what they can do.
 
-**Prerequisites**: Chapter 04 (ASP.NET Core).
+**Prerequisites**: Chapter 18 (ASP.NET Core).
 
 **Time to read**: ~8-10 hours.
 
@@ -21,7 +21,7 @@
 | [07-Claims.md](07-Claims.md) | The claims principal model; transformations; mapping from external IdPs. |
 | [08-DataProtection.md](08-DataProtection.md) | `IDataProtector` — key ring, persistence, distributed setups. |
 | [09-Antiforgery.md](09-Antiforgery.md) | CSRF protection in ASP.NET Core. |
-| [10-Cryptography.md](../14-BCL/04-Cryptography.md) | When to roll your own (almost never) and which BCL APIs to use. |
+| [04-Cryptography.md](../14-BCL/04-Cryptography.md) | When to roll your own (almost never) and which BCL APIs to use. |
 | [Questions.md](Questions.md) | Drilling. |
 | [Coding.md](Coding.md) | JWT issuance + validation, custom auth policy, certificate auth. |
 

@@ -120,4 +120,4 @@ A: Zeroes the storage: `null` for reference types, all-zero instance for structs
 - **Generic virtual methods defeat sharing** and can force expensive runtime lookups — avoid them in hot paths.
 - **`where T : struct, Enum`** enables allocation-free generic enum helpers; `Enum.HasFlag` historically boxed, which is why hand-rolled bit tests were common.
 
-→ Deeper: [`../04-Generics/`](../04-Generics/README.md) · Related: [03b-Delegates-Events.md](03b-Delegates-Events.md), [01-TypeSystem.md](01-TypeSystem.md)
+→ Deeper: [`04-Generics`](../04-Generics/README.md) · Related: [03b-Delegates-Events.md](03b-Delegates-Events.md), [01-TypeSystem.md](01-TypeSystem.md)

@@ -126,7 +126,7 @@ An open circuit throws — handle it (fallback to cache/default) so an open brea
 
 ### No telemetry on circuit state
 
-A circuit opening is a major signal (a dependency is down). Wire `OnCircuitOpened`/telemetry to alerting ([Ch12](../26-Observability/README.md)) — don't let outages be silent.
+A circuit opening is a major signal (a dependency is down). Wire `OnCircuitOpened`/telemetry to alerting ([Ch26](../26-Observability/README.md)) — don't let outages be silent.
 
 ---
 

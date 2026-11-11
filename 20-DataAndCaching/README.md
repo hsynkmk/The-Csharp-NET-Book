@@ -1,8 +1,8 @@
-# Chapter 06 — Data Access & Caching
+# Chapter 20 — Data Access & Caching
 
 > Beyond EF Core: lightweight ORMs, raw ADO.NET, and the caching layer that keeps your reads fast.
 
-**Prerequisites**: Chapter 03 (DI), Chapter 05 (EF Core) for context.
+**Prerequisites**: Chapter 17 (DI), Chapter 19 (EF Core) for context.
 
 **Time to read**: ~6-8 hours.
 

@@ -19,7 +19,7 @@ JIT trades startup time for two big wins:
 1. **Portability** — IL is CPU-agnostic; the JIT targets the *actual* machine (using its specific instruction sets: AVX2, AVX-512, ARM NEON).
 2. **Runtime knowledge** — the JIT sees real execution: which branches are hot, which types actually flow through a virtual call. It optimizes based on *observed* behavior, which a static compiler can't know.
 
-The cost is **warmup**: early calls run less-optimized code while the JIT compiles. Tiered compilation (below) minimizes this. Native AOT ([03-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)) chooses the opposite trade-off: no warmup, but no runtime adaptation.
+The cost is **warmup**: early calls run less-optimized code while the JIT compiles. Tiered compilation (below) minimizes this. Native AOT ([04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)) chooses the opposite trade-off: no warmup, but no runtime adaptation.
 
 ---
 
@@ -90,7 +90,7 @@ A non-exhaustive list of what RyuJIT does at Tier 1:
 - **Constant folding / propagation**, dead-code elimination, common-subexpression elimination.
 - **Escape analysis** (improving in .NET 9/10) — stack-allocate objects that don't escape the method, eliminating heap allocations.
 
-You write idiomatic C#; the JIT does this for you. The performance idioms in CSharpBook Chapter 17 are largely about *helping* the JIT (e.g., writing loops it can bounds-check-eliminate and vectorize).
+You write idiomatic C#; the JIT does this for you. The performance idioms in Chapter 36 are largely about *helping* the JIT (e.g., writing loops it can bounds-check-eliminate and vectorize).
 
 ---
 
@@ -106,7 +106,7 @@ R2R embeds native code alongside the IL. At startup, methods run from the precom
 - R2R code is conservatively optimized (it can't assume the exact CPU). The JIT can still **re-optimize hot methods to Tier 1** at runtime, and Dynamic PGO still applies.
 - Larger binary (native + IL).
 
-R2R is the middle ground: faster cold start than pure JIT, while keeping the JIT's runtime adaptation. Good for long-running services where you want both. See [Chapter 19](../34-Deployment/README.md).
+R2R is the middle ground: faster cold start than pure JIT, while keeping the JIT's runtime adaptation. Good for long-running services where you want both. See [Chapter 34](../34-Deployment/README.md).
 
 ---
 
@@ -131,7 +131,7 @@ export DOTNET_TieredCompilation=0     # disable tiering (always Tier 1) — for 
 export DOTNET_TC_QuickJitForLoops=0
 ```
 
-`DOTNET_JitDisasm` prints the actual native code for named methods — invaluable for verifying inlining/vectorization. BenchmarkDotNet's `[DisassemblyDiagnoser]` does this cleanly (CSharpBook Ch16).
+`DOTNET_JitDisasm` prints the actual native code for named methods — invaluable for verifying inlining/vectorization. BenchmarkDotNet's `[DisassemblyDiagnoser]` does this cleanly (Ch31).
 
 ---
 
@@ -164,4 +164,4 @@ JIT apps pay warmup. If cold start dominates (serverless, CLI), use R2R or Nativ
 - **ReadyToRun** pre-JITs at publish for faster startup while keeping runtime re-optimization.
 - Benchmark at steady state (BenchmarkDotNet), not on cold Tier 0 code.
 
-→ Next: [03-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)
+→ Next: [04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)

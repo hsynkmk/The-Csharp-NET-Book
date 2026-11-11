@@ -20,9 +20,9 @@ app.Run();
 
 The generated `ServiceDefaults` project (added by the Aspire template) contains an `Extensions.cs` you own and can customize. By default `AddServiceDefaults()` sets up four things:
 
-1. **OpenTelemetry** ([Ch12](../26-Observability/README.md)) — traces, metrics, and logs with the standard ASP.NET Core/HttpClient/runtime instrumentation, exporting via OTLP to the dashboard (and to your APM in production).
-2. **Health checks** ([Ch04 §16](../26-Observability/10-HealthChecks.md)) — a default liveness check, exposed via `MapDefaultEndpoints()` as `/health` (readiness) and `/alive` (liveness).
-3. **HTTP resilience** ([Ch11](../22-Resilience/README.md)) — the standard resilience handler on `HttpClient`s (retry, circuit breaker, timeouts) by default.
+1. **OpenTelemetry** ([Ch26](../26-Observability/README.md)) — traces, metrics, and logs with the standard ASP.NET Core/HttpClient/runtime instrumentation, exporting via OTLP to the dashboard (and to your APM in production).
+2. **Health checks** ([Ch26 §10](../26-Observability/10-HealthChecks.md)) — a default liveness check, exposed via `MapDefaultEndpoints()` as `/health` (readiness) and `/alive` (liveness).
+3. **HTTP resilience** ([Ch22](../22-Resilience/README.md)) — the standard resilience handler on `HttpClient`s (retry, circuit breaker, timeouts) by default.
 4. **Service discovery** ([04-ServiceDiscovery.md](04-ServiceDiscovery.md)) — the service-discovery client so `HttpClient`s can resolve `http://servicename` to real endpoints.
 
 One call gives every service production-grade observability, resilience, and discovery — the conventions that would otherwise be copy-pasted (and drift) across services.
@@ -54,7 +54,7 @@ You can add company-wide defaults here — extra telemetry attributes, a custom 
 
 ## `ConfigureOpenTelemetry` — the observability core
 
-The bulk of ServiceDefaults is OpenTelemetry setup ([Ch12 §07](../26-Observability/07-OpenTelemetry.md)): it registers tracing (ASP.NET Core incoming requests, outgoing `HttpClient` calls, and library instrumentation like EF Core), metrics (runtime, ASP.NET Core, HttpClient meters), and logging, all exporting via **OTLP**. Aspire sets the OTLP endpoint to the **dashboard** locally (so traces/metrics show up live — [06-Dashboard.md](06-Dashboard.md)), and to your real backend in production. This is why Aspire apps have **distributed tracing across services for free** — every service is instrumented the same way and exports to the same place, so a request flowing API → worker → database shows as one correlated trace.
+The bulk of ServiceDefaults is OpenTelemetry setup ([Ch26 §07](../26-Observability/07-OpenTelemetry.md)): it registers tracing (ASP.NET Core incoming requests, outgoing `HttpClient` calls, and library instrumentation like EF Core), metrics (runtime, ASP.NET Core, HttpClient meters), and logging, all exporting via **OTLP**. Aspire sets the OTLP endpoint to the **dashboard** locally (so traces/metrics show up live — [06-Dashboard.md](06-Dashboard.md)), and to your real backend in production. This is why Aspire apps have **distributed tracing across services for free** — every service is instrumented the same way and exports to the same place, so a request flowing API → worker → database shows as one correlated trace.
 
 ---
 
@@ -65,7 +65,7 @@ The bulk of ServiceDefaults is OpenTelemetry setup ([Ch12 §07](../26-Observabil
 - **`/health`** — *readiness*: are all checks (including dependencies) healthy? Used to decide whether to route traffic.
 - **`/alive`** — *liveness*: is the process up? Used to decide whether to restart.
 
-This distinction matches the liveness-vs-readiness model ([Ch04 §16](../26-Observability/10-HealthChecks.md)) that orchestrators (Kubernetes, Container Apps) consume. By default these are mapped only outside Development for security; customize as needed.
+This distinction matches the liveness-vs-readiness model ([Ch26 §10](../26-Observability/10-HealthChecks.md)) that orchestrators (Kubernetes, Container Apps) consume. By default these are mapped only outside Development for security; customize as needed.
 
 ---
 
@@ -108,7 +108,7 @@ Service discovery (`http://servicename`) and HTTP resilience come from ServiceDe
 
 - **ServiceDefaults** is a shared project (scaffolded as **source you own**) whose `AddServiceDefaults()` wires four cross-cutting concerns into every service **by convention**: **OpenTelemetry** (traces/metrics/logs), **health checks**, **HTTP resilience** (standard handler), and **service discovery**.
 - Call **`builder.AddServiceDefaults()`** in each service's `Program.cs` and **`app.MapDefaultEndpoints()`** to expose **`/health`** (readiness) and **`/alive`** (liveness) — matching the orchestrator liveness/readiness model.
-- Its OpenTelemetry setup exports via **OTLP** to the **dashboard** locally (and your APM in prod), giving **distributed tracing across services for free** ([Ch12](../26-Observability/README.md)).
+- Its OpenTelemetry setup exports via **OTLP** to the **dashboard** locally (and your APM in prod), giving **distributed tracing across services for free** ([Ch26](../26-Observability/README.md)).
 - It's **editable source** — add org-wide defaults (extra telemetry, custom checks, resilience policies) in one place; it complements the **AppHost** (which wires the graph *outside* services) by configuring each service's *internals*.
 
 → Next: [04-ServiceDiscovery.md](04-ServiceDiscovery.md)

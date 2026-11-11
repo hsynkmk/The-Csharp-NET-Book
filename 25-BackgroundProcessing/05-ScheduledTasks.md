@@ -77,7 +77,7 @@ public class NightlyJob(IServiceProvider services, ILogger<NightlyJob> log) : Ba
 }
 ```
 
-A cron library parses the expression and computes the next occurrence (handling DST, month lengths, etc.); you delay until then, run, and repeat. **Use UTC** for scheduling to avoid DST ambiguity ([Ch02 §06](../14-BCL/02-DateTimeAndTime.md)) — or be deliberate about the time zone if "2 AM local" is required.
+A cron library parses the expression and computes the next occurrence (handling DST, month lengths, etc.); you delay until then, run, and repeat. **Use UTC** for scheduling to avoid DST ambiguity ([Ch14 §02](../14-BCL/02-DateTimeAndTime.md)) — or be deliberate about the time zone if "2 AM local" is required.
 
 ---
 
@@ -118,7 +118,7 @@ A `BackgroundService` timer fires in **every** replica → N runs. For run-once-
 
 ### Local time + DST for schedules
 
-Scheduling in local time across DST transitions causes skipped/double runs. Schedule in **UTC** (or handle DST explicitly with a zone-aware cron library) — [Ch02 §06](../14-BCL/02-DateTimeAndTime.md).
+Scheduling in local time across DST transitions causes skipped/double runs. Schedule in **UTC** (or handle DST explicitly with a zone-aware cron library) — [Ch14 §02](../14-BCL/02-DateTimeAndTime.md).
 
 ### Ignoring the stopping token
 
