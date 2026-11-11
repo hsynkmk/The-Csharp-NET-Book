@@ -1,159 +1,240 @@
-# The Options Pattern (Deep)
+# The Options Pattern
 
-## Typed configuration, properly
+## What it is
 
-The Options pattern binds configuration sections to strongly-typed classes and injects them — the recommended way to consume configuration ([01-IConfiguration.md](07-IConfiguration.md)). It gives type safety, validation ([06-Validation.md](12-OptionsValidation.md)), testability, and encapsulation, instead of scattering stringly-typed `config["A:B"]` reads.
+The Options pattern binds a configuration section to a **strongly typed class** and makes it **injectable**. You don't read stringly-typed `config["Worker:MaxRetries"]` all over the codebase. You bind once to a `WorkerOptions` POCO and inject that, which makes the setting typed, validated and testable. It is the recommended way to consume configuration (the model underneath is in [07-IConfiguration.md](07-IConfiguration.md)).
 
 ```csharp
-public class WorkerOptions {
+// 1. The options class: a plain POCO whose properties match the config section
+public class WorkerOptions
+{
+    public const string SectionName = "Worker";
     public int MaxRetries { get; set; } = 3;
     public TimeSpan Interval { get; set; } = TimeSpan.FromSeconds(30);
+    public string QueueName { get; set; } = "";
 }
-builder.Services.Configure<WorkerOptions>(builder.Configuration.GetSection("Worker"));
 
-public class Worker(IOptions<WorkerOptions> options) {
+// 2. Bind it to the "Worker" section (composition root)
+builder.Services.Configure<WorkerOptions>(builder.Configuration.GetSection(WorkerOptions.SectionName));
+
+// 3. Inject it
+public class Worker(IOptions<WorkerOptions> options)
+{
     private readonly WorkerOptions _opts = options.Value;   // typed access
+    public async Task Run() { for (int i = 0; i < _opts.MaxRetries; i++) { /* ... */ } }
 }
 ```
 
-> The Options pattern is introduced in [Ch03 §08](11-Options.md) (the three accessors, named options). This file goes deeper: accessor selection, `OptionsBuilder`, post-configuration, and lifetime nuances.
+```json
+{ "Worker": { "MaxRetries": 5, "Interval": "00:00:30", "QueueName": "orders" } }
+```
 
----
-
-## The three accessors (recap + selection)
-
-The crucial decision is *which accessor to inject*, because they differ in lifetime and reload behavior ([04-Reload.md](10-ConfigReload.md)):
-
-| Accessor | Lifetime | Reload | Inject into |
-|---|---|---|---|
-| `IOptions<T>` | singleton | **never** (read once) | anything; config that doesn't change |
-| `IOptionsSnapshot<T>` | **scoped** | per request | scoped services (controllers, handlers) |
-| `IOptionsMonitor<T>` | singleton | **live** (`CurrentValue` + `OnChange`) | **singletons / background services** |
+## Why it exists
 
 ```csharp
-public class A(IOptions<WorkerOptions> o) { var v = o.Value; }                 // fixed config
-public class B(IOptionsSnapshot<WorkerOptions> o) { var v = o.Value; }          // per-request, reflects reload
-public class C(IOptionsMonitor<WorkerOptions> m) { var v = m.CurrentValue; }    // singleton, live
+// ✗ stringly-typed: the typo compiles, nothing validates it, reads are scattered, hard to test
+var n = config.GetValue<int>("Worker:MaxReties");   // typo → silently returns the default 0
+
+// ✓ typed, validated, testable, intent-revealing
+public class Worker(IOptions<WorkerOptions> o) { var n = o.Value.MaxRetries; }
+
+// Trivial to test, with no configuration plumbing:
+var worker = new Worker(Options.Create(new WorkerOptions { MaxRetries = 5 }));
 ```
 
-The recurring trap: **don't inject `IOptionsSnapshot<T>` into a singleton** (it's scoped → captive dependency — [Ch03 §03](03-Lifetimes.md)). Use `IOptionsMonitor<T>` in singletons/background services for live config; `IOptions<T>` for config that's fixed at startup; `IOptionsSnapshot<T>` in request-scoped services that want per-request (reload-reflecting) values.
+- **Type safety**: you use properties, not magic strings, so a typo is a compile error.
+- **Validation**: constraints are enforced once, at startup ([12-OptionsValidation.md](12-OptionsValidation.md)).
+- **Testability**: `Options.Create(...)` hands a service its settings without any configuration setup.
+- **Encapsulation and the Interface Segregation Principle**: a service depends on *its* options class, not on the whole configuration tree.
 
 ---
 
-## `OptionsBuilder` — the fluent configuration API
+## The three accessors
 
-`AddOptions<T>()` returns an `OptionsBuilder<T>` for richer configuration than `Configure` alone — binding, validation, and dependency-aware configuration in one fluent chain:
+The key decision is *which accessor to inject*. They differ in lifetime and in how they handle reloads ([10-ConfigReload.md](10-ConfigReload.md)):
+
+| Accessor | Lifetime | Reload behavior | Inject into |
+|---|---|---|---|
+| `IOptions<T>` | **singleton** | computed **once**, never changes | anything; config that's fixed at startup (the default) |
+| `IOptionsSnapshot<T>` | **scoped** | recomputed **per scope/request** | scoped services (controllers, handlers) that want per-request values |
+| `IOptionsMonitor<T>` | **singleton** | **live**: `CurrentValue` plus `OnChange` notifications | **singletons and background services** that need live reload |
+
+```csharp
+// IOptions<T>: singleton, value fixed at first access (the common case)
+public class A(IOptions<WorkerOptions> o) { var v = o.Value; }
+
+// IOptionsSnapshot<T>: scoped, fresh per request (request-scoped services only)
+public class B(IOptionsSnapshot<WorkerOptions> o) { var v = o.Value; }
+
+// IOptionsMonitor<T>: singleton, current value plus change callback
+public sealed class C : IDisposable
+{
+    private readonly IOptionsMonitor<WorkerOptions> _monitor;
+    private readonly IDisposable? _sub;
+    public C(IOptionsMonitor<WorkerOptions> monitor)
+    {
+        _monitor = monitor;
+        _sub = monitor.OnChange(updated => Reconfigure(updated));   // returns a subscription
+    }
+    void Use() { var v = _monitor.CurrentValue; }                  // always the latest
+    void Reconfigure(WorkerOptions o) { /* ... */ }
+    public void Dispose() => _sub?.Dispose();                      // unsubscribe
+}
+```
+
+Rules of thumb:
+- **`IOptions<T>`** is the default, for configuration read once at startup.
+- **`IOptionsSnapshot<T>`** gives per-request values that reflect reloads, in **scoped** services only. **Never inject it into a singleton**: it's scoped, so that creates a captive dependency ([03-Lifetimes.md](03-Lifetimes.md)). Scope validation throws in Development.
+- **`IOptionsMonitor<T>`** is for a **singleton** or **background service** that needs the current value and has to react to live reloads (`reloadOnChange` + `OnChange`). Dispose the `OnChange` subscription when the consumer is disposed.
+
+---
+
+## `OptionsBuilder`: the fluent configuration API
+
+`AddOptions<T>()` returns an `OptionsBuilder<T>`. It chains binding, in-code configuration, validation and startup validation into one fluent call:
 
 ```csharp
 builder.Services.AddOptions<WorkerOptions>()
-    .Bind(builder.Configuration.GetSection("Worker"))     // bind from config
-    .Configure(o => o.MaxRetries = Math.Max(o.MaxRetries, 1))  // adjust after binding
-    .ValidateDataAnnotations()                            // validate (see [06-Validation.md])
-    .ValidateOnStart();                                   // fail at startup if invalid
+    .Bind(builder.Configuration.GetSection("Worker"))          // or .BindConfiguration("Worker")
+    .Configure(o => o.MaxRetries = Math.Max(o.MaxRetries, 1)) // adjust after binding
+    .ValidateDataAnnotations()                                 // [Required], [Range], ...
+    .Validate(o => o.Interval > TimeSpan.Zero, "Interval must be positive")
+    .ValidateOnStart();                                        // fail at host startup, not on first use
 ```
 
-`OptionsBuilder` chains binding, in-code configuration, validation, and startup validation. It's the modern, fuller way to set up options (vs the basic `Configure<T>(section)`), especially when you need validation or dependency-aware configuration.
+`BindConfiguration("Worker")` binds against the app's `IConfiguration` from DI, so you don't need `builder.Configuration` in scope. That's handy inside reusable `AddMyFeature()` extension methods. `OptionsBuilder` is the modern, fuller alternative to `Configure<T>(section)`, especially when you need validation.
 
 ---
 
 ## Configuration that depends on other services
 
-A powerful feature: options can be configured using **other DI services** (e.g., compute a value from another option, or look something up):
+Options can be configured using **other DI services**. For example, a value can be computed from the environment or from another service:
 
 ```csharp
 builder.Services.AddOptions<CacheOptions>()
     .Configure<IHostEnvironment>((o, env) =>
-        o.Directory = Path.Combine(env.ContentRootPath, "cache"))   // config depends on the environment
-    .Configure<IClock>((o, clock) => o.StartTime = clock.UtcNow);
+        o.Directory = Path.Combine(env.ContentRootPath, "cache"))
+    .Configure<TimeProvider>((o, time) => o.StartTime = time.GetUtcNow());
 ```
 
-`Configure<TDep1, ...>((options, dep) => ...)` injects services into the configuration step (up to 5 dependencies). This lets options be computed from runtime services rather than only static config — useful when a setting derives from the environment, another service, or runtime state.
+`Configure<TDep1, …>((options, dep) => …)` injects up to five services into the configuration step.
+
+For more complex logic, implement **`IConfigureOptions<T>`** (or `IConfigureNamedOptions<T>`, or `IPostConfigureOptions<T>`) as a class and register it. Its dependencies come through ordinary constructor injection:
+
+```csharp
+public sealed class ConfigureCache(IHostEnvironment env) : IConfigureOptions<CacheOptions>
+{
+    public void Configure(CacheOptions o) => o.Directory = Path.Combine(env.ContentRootPath, "cache");
+}
+builder.Services.AddSingleton<IConfigureOptions<CacheOptions>, ConfigureCache>();
+```
+
+This is how libraries such as ASP.NET Core configure their own options.
 
 ---
 
-## Post-configuration
-
-`PostConfigure` runs **after** all `Configure` actions — for defaults/overrides that must win regardless of order:
+## Post-configuration and ordering
 
 ```csharp
-builder.Services.Configure<WorkerOptions>(config.GetSection("Worker"));   // bind
-builder.Services.PostConfigure<WorkerOptions>(o => o.QueueName ??= "default");  // ensure a default last
+services.Configure<WorkerOptions>(config.GetSection("Worker"));                    // 1. bind
+services.Configure<WorkerOptions>(o => o.MaxRetries = Math.Max(o.MaxRetries, 1));  // 2. adjust
+services.PostConfigure<WorkerOptions>(o => o.QueueName ??= "default");              // 3. always last
 ```
 
-`Configure` actions run in registration order; `PostConfigure` runs last. Use it for final normalization/defaults that should apply after everything else has had its say (e.g., "if no queue name was set by any source, use 'default'").
+When options are built, the **options factory** runs:
+1. every `IConfigureOptions<T>` in **registration order**,
+2. then every `IPostConfigureOptions<T>`,
+3. then every `IValidateOptions<T>`.
+
+Use `PostConfigure` for final normalization and defaults that have to win no matter what registered before. For example: "if no source set a queue name, use `default`."
 
 ---
 
 ## Named options
 
-For **multiple instances** of the same options type (per-tenant, per-endpoint — [Ch03 §08](11-Options.md)):
+When you need **several instances** of the same options type, for example per tenant or per endpoint:
 
 ```csharp
 builder.Services.Configure<EndpointOptions>("primary", config.GetSection("Endpoints:Primary"));
 builder.Services.Configure<EndpointOptions>("replica", config.GetSection("Endpoints:Replica"));
 
-public class Service(IOptionsMonitor<EndpointOptions> monitor) {
-    void Use() {
+public class Service(IOptionsMonitor<EndpointOptions> monitor)
+{
+    void Use()
+    {
         var primary = monitor.Get("primary");   // retrieve by name
         var replica = monitor.Get("replica");
     }
 }
 ```
 
-Named options let one type carry several configurations, retrieved via `Get(name)` on `IOptionsMonitor`/`IOptionsSnapshot`. Useful for multi-tenant or multi-endpoint scenarios where the same shape has different values per name.
+`IOptionsMonitor.Get(name)` and `IOptionsSnapshot.Get(name)` return a named instance. `IOptions<T>` only exposes the **default** (unnamed) instance, whose name is `Options.DefaultName`, the empty string. `ConfigureAll<T>` applies to every name. `HttpClientFactory` uses named options internally for named clients.
 
 ---
 
-## Why the Options pattern (recap)
+## Records and immutability
 
-```csharp
-// ✗ — stringly-typed: typo compiles, no validation, scattered, hard to test
-var n = config.GetValue<int>("Worker:MaxReties");   // typo → silent default
+The binder needs a way to set values. It supports:
+- mutable POCOs with a public parameterless constructor and settable properties (classic),
+- `init`-only properties, and
+- (since .NET 7) types with a **single public parameterized constructor**, including positional `record`s, whose parameters are matched by name.
 
-// ✓ — typed, validated, testable, encapsulated
-public class Worker(IOptions<WorkerOptions> o) { var n = o.Value.MaxRetries; }
-
-// Trivial to test — no config plumbing:
-var worker = new Worker(Options.Create(new WorkerOptions { MaxRetries = 5 }));
-```
-
-Type safety (typos are compile errors), validation at startup ([06-Validation.md](12-OptionsValidation.md)), testability (`Options.Create(...)`), and encapsulation (a service depends on *its* options, not the whole config) — all reasons to prefer Options over raw `IConfiguration` reads.
+Mutable classes are still the most predictable choice for options, especially with `PostConfigure`, which mutates the instance.
 
 ---
 
-## Common gotchas
+## Common bugs
 
 ### `IOptionsSnapshot` in a singleton
 
-It's scoped → captive dependency. Use `IOptionsMonitor` in singletons/background services.
+It's scoped, so injecting it into a singleton is a captive dependency. Use `IOptionsMonitor` in singletons and background services.
 
 ### Expecting `IOptions<T>` to reload
 
-`IOptions<T>.Value` is computed once and never updates. For live config use `IOptionsMonitor<T>.CurrentValue` ([04-Reload.md](10-ConfigReload.md)).
+`IOptions<T>.Value` is computed once and never updates, even with `reloadOnChange`. For live config use `IOptionsMonitor<T>.CurrentValue`, or `IOptionsSnapshot<T>` per request.
+
+### Caching `.Value` / `CurrentValue` in a field of a long-lived object
+
+`_opts = monitor.CurrentValue` in a constructor freezes the value and defeats live reload. Read `CurrentValue` at the point of use.
 
 ### Property names not matching config keys
 
-Binding is by name (case-insensitive); a mismatch silently leaves the default. Validate at startup to catch it ([06-Validation.md](12-OptionsValidation.md)).
+Binding is by name (case-insensitive), and a mismatch silently leaves the default. Validate at startup ([12-OptionsValidation.md](12-OptionsValidation.md)).
 
-### Options class without settable properties / parameterless ctor
+### No validation means bad config fails silently
 
-Binding needs mutable properties and a parameterless constructor. Use mutable POCOs for options.
+An unset or invalid value silently falls back to the default. Add `.ValidateDataAnnotations().ValidateOnStart()`.
 
-### Not validating
+### Capturing a scoped service in `Configure<TDep>`
 
-An unset/invalid value silently uses the default. Add `.ValidateDataAnnotations().ValidateOnStart()` ([06-Validation.md](12-OptionsValidation.md)).
+The dependency is resolved when the options are built. For `IOptions<T>` that happens from the root provider, so a scoped dependency there is a captive dependency.
 
-### Configuring options with services but using the wrong lifetime
+### Forgetting to dispose an `OnChange` subscription
 
-`Configure<TDep>` resolves the dependency when options are built; ensure the dependency's lifetime is compatible (don't capture a scoped service into a singleton option).
+The monitor keeps a reference to your callback. Short-lived objects that subscribe without unsubscribing leak.
+
+---
+
+## Performance notes
+
+- `IOptions<T>` is the cheapest: one bind for the life of the app.
+- `IOptionsSnapshot<T>` rebinds the section **on every scope** (every request). With large sections and high request rates it shows up in profiles. Prefer `IOptionsMonitor<T>`, whose values are cached and rebuilt only when the configuration changes.
+- Enable the configuration binding source generator for AOT/trimmed apps and faster startup ([07-IConfiguration.md](07-IConfiguration.md)).
+
+## When to use / when to avoid
+
+- **Use** it for any group of related settings a service consumes. One options class per feature or section.
+- **Avoid** one giant `AppSettings` class injected everywhere, because it defeats encapsulation. Don't use options for values that change per call either; those are parameters.
 
 ---
 
 ## Summary
 
-- The **Options pattern** binds config sections to typed POCOs (`Configure<T>` / `AddOptions<T>()`) and injects them — typed, validated, testable; prefer it over raw `IConfiguration` reads.
-- Choose the accessor by lifetime/reload: **`IOptions<T>`** (singleton, read once), **`IOptionsSnapshot<T>`** (scoped, per-request, reflects reload), **`IOptionsMonitor<T>`** (singleton, live — for singletons/background services). Never inject `IOptionsSnapshot` into a singleton.
-- **`OptionsBuilder`** (`AddOptions<T>()`) fluently chains bind + configure + validate + `ValidateOnStart`; **`Configure<TDep>`** configures options using other DI services; **`PostConfigure`** applies final defaults last.
-- **Named options** carry multiple configs of one type (`Get("name")`); validate options at startup ([06-Validation.md](12-OptionsValidation.md)).
+- The **Options pattern** binds a config section to a typed POCO (`Configure<T>` / `AddOptions<T>().Bind(...)`) and injects it: typed, validated, testable. **Prefer it to raw `IConfiguration`.**
+- Pick the accessor: **`IOptions<T>`** (singleton, read once, the default), **`IOptionsSnapshot<T>`** (scoped, per request, reflects reloads), **`IOptionsMonitor<T>`** (singleton, live `CurrentValue` + `OnChange`). **Never inject `IOptionsSnapshot` into a singleton.**
+- **`OptionsBuilder`** chains bind, configure, validate and `ValidateOnStart`. **`Configure<TDep>`** and **`IConfigureOptions<T>`** configure options from other services. **`PostConfigure`** runs last.
+- Build order: Configure (in registration order), then PostConfigure, then Validate.
+- **Named options** carry several configurations of one type (`monitor.Get("name")`).
+- **Validate at startup**: [12-OptionsValidation.md](12-OptionsValidation.md).
 
-→ Next: [06-Validation.md](12-OptionsValidation.md)
+→ Next: [12-OptionsValidation.md](12-OptionsValidation.md)
