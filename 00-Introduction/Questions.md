@@ -28,7 +28,7 @@
 <details><summary>Answer</summary>**.NET 10** (November 2025). It will receive support until November 2028.</details>
 
 **Q8.** Which versions of .NET are LTS, and how long do they get support?
-<details><summary>Answer</summary>Even-numbered versions (.NET 6, 8, 10) get 3 years of LTS support. Odd-numbered (7, 9) get 18 months of Standard-Term Support (STS).</details>
+<details><summary>Answer</summary>Even-numbered versions (.NET 6, 8, 10) get 3 years of LTS support. Odd-numbered (7, 9, 11) get Standard-Term Support (STS): 24 months since .NET 9 (18 months before). As of November 2026, .NET 10 is the current LTS and .NET 11 the newest STS.</details>
 
 **Q9.** What's the difference between .NET Framework 4.8 and .NET 10?
 <details><summary>Answer</summary>They're different runtimes. .NET Framework is Windows-only legacy (no new features after 4.8.1). Modern .NET (5+) is cross-platform and actively developed.</details>
@@ -227,7 +227,7 @@ No. It's the final Framework version, supported for security but receiving no ne
 **Q43.** What is the LTS/STS cadence?
 <details><summary>Answer</summary>
 
-A major release every November. **Even versions (6, 8, 10) are LTS** (~3 years of support); **odd versions (7, 9, 11) are STS** (~18 months). Target the latest LTS for production — .NET 10 today (supported to November 2028).
+A major release every November. **Even versions (6, 8, 10) are LTS** (~3 years of support); **odd versions (7, 9, 11) are STS** (24 months since .NET 9). Target the latest LTS for production — .NET 10 today (supported to November 2028).
 
 </details>
 

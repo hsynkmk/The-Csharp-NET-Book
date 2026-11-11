@@ -10,7 +10,7 @@ SDK/tooling. **C# is a language** that targets it. Your C# compiles to **IL**, w
 **JITs** (or AOT-compiles) to native code and runs as **managed** code with garbage collection,
 type safety and interop. Since **.NET 5** there is **one unified .NET** for web, desktop, mobile
 and cloud — cross-platform and open source, on a **November release cadence** where **even
-versions are LTS** (3 years) and odd are STS (18 months). **.NET 10** is the current LTS. The old
+versions are LTS** (3 years) and odd are STS (24 months since .NET 9). **.NET 10** is the current LTS. The old
 **.NET Framework 4.8** is Windows-only and maintenance-only: don't start new projects on it.
 
 ---
@@ -39,7 +39,7 @@ your C#  →  Roslyn  →  IL + metadata (an assembly)  →  CoreCLR: JIT → na
 | **.NET Core** (2016–2019) | The cross-platform, open-source, side-by-side rewrite. |
 | **.NET 5+** (2020–) | Unified into "just .NET". One release every November. |
 
-**Even = LTS (~3 years), odd = STS (~18 months).** Target the latest LTS in production.
+**Even = LTS (~3 years), odd = STS (24 months since .NET 9).** Target the latest LTS in production.
 
 ### Three runtimes, one BCL
 
@@ -80,7 +80,7 @@ all of it — which is why [15](15-DI-Hosting-Config.md) is the highest-leverage
   and Core. With unified .NET it's largely historical; you target `net10.0` and multi-target only
   for library compatibility.
 - **Starting a new project on .NET Framework** — maintenance-only, no new features, Windows-only.
-- **Targeting an STS release for a long-lived production service** — 18 months of support means an
+- **Targeting an STS release for a long-lived production service** — 24 months of support (18 before .NET 9) still means an
   upgrade project sooner than you planned.
 - **Forgetting `global.json`** — a developer with a newer SDK silently builds differently from CI.
 - **Thinking Native AOT is just "a faster build option"** — it changes what your code is allowed to
@@ -109,7 +109,7 @@ side. .NET 5 unified them into a single "just .NET", which is what everything si
 
 **Q: What is the release cadence and which version should you target?**
 A: One release every November. Even-numbered versions are **LTS** with about three years of
-support; odd ones are **STS** with about eighteen months. For production, target the latest LTS —
+support; odd ones are **STS** with 24 months (eighteen before .NET 9). For production, target the latest LTS —
 currently **.NET 10**.
 
 **Q: What are the .NET runtimes?**

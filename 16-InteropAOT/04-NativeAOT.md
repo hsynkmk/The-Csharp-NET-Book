@@ -253,7 +253,7 @@ The AOT compiler can't see that `configValue` will name a type, so it may trim i
 
 ### Expression.Compile in a dependency
 
-A NuGet package using `Expression.Compile` (older serializers, mappers, validators) throws under AOT. Check dependencies for AOT compatibility; prefer source-generated alternatives (e.g., Mapperly over AutoMapper, STJ source-gen over reflection).
+A NuGet package using `Expression.Compile` (older serializers, mappers, validators) doesn't crash under AOT, but it silently falls back to the **expression interpreter**, which can be orders of magnitude slower in hot paths, and it raises `IL3050` warnings. Packages that emit IL with `Reflection.Emit` **do** throw. Check dependencies for AOT compatibility, and prefer source-generated alternatives (Mapperly over AutoMapper, STJ source generation over reflection).
 
 ### Assuming every library is AOT-compatible
 

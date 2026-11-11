@@ -180,7 +180,7 @@ public class C {
 - **Reduced allocations** in BCL hot paths.
 - **Native AOT polished**: many real apps now AOT-compatible.
 
-.NET 8 is the second LTS — many production services run on it through 2026. Solid baseline.
+.NET 8 was an LTS release; its support **ended on November 10, 2026**, so services still on it should move to .NET 10 (LTS).
 
 ---
 

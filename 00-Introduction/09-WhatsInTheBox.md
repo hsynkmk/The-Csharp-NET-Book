@@ -85,7 +85,7 @@ The package manager. The SDK restores packages declared in your project into a s
 
 ```
 Even versions (6, 8, 10) = LTS (Long-Term Support, ~3 years)
-Odd versions  (7, 9, 11) = STS (Standard-Term Support, ~18 months)
+Odd versions  (7, 9, 11) = STS (Standard-Term Support, 24 months since .NET 9)
 One release every November.
 ```
 

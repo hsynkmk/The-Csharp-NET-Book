@@ -69,9 +69,9 @@ Starting with version 5 (Nov 2020), the "Core" name was dropped. There's just **
 | .NET 9 | Nov 2024 | STS | May 2026 |
 | **.NET 10** | **Nov 2025** | **LTS** | **Nov 2028** |
 
-The pattern: **even-numbered versions are LTS** (3 years of support); odd are STS (Short-Term Support, 18 months). Always prefer LTS for production unless you specifically want a feature in an STS release.
+The pattern: **even-numbered versions are LTS** (3 years of support); odd are STS (Standard-Term Support, 24 months since .NET 9; previously 18). Always prefer LTS for production unless you specifically want a feature in an STS release.
 
-**.NET 10 is the current LTS as of this book's writing.** Examples in the book target it.
+**.NET 10 is the current LTS; .NET 11 (November 2026) is the newest release (STS).** Examples work on .NET 10 unless they use a newer feature, which is always marked.
 
 ---
 
@@ -234,7 +234,7 @@ Chapter 11 §08 has the full deep-dive. For now: upgrading the runtime gives you
 
 - C# the language → compiled to IL → run by the CLR → with the BCL → built and managed by the SDK + NuGet.
 - Modern .NET (6+) is cross-platform; .NET Framework is Windows-only legacy.
-- LTS releases (.NET 6, 8, 10) get 3 years of support; STS releases get 18 months.
+- LTS releases (.NET 6, 8, 10) get 3 years of support; STS releases get 24 months (18 before .NET 9).
 - JIT compiles IL on demand; Native AOT compiles ahead of time.
 - The platform improves itself every November release — your code gets faster for free.
 

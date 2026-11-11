@@ -30,7 +30,7 @@ Download from <https://dotnet.microsoft.com/download/dotnet/10.0> → SDK x64 (o
 ```bash
 brew install --cask dotnet-sdk
 ```
-(This installs the latest LTS — currently .NET 10.)
+(This installs the latest LTS — currently .NET 10. To use C# 15, install the .NET 11 SDK instead; SDKs install side by side.)
 
 **Option B — installer:**
 Download `.pkg` from the official link above.

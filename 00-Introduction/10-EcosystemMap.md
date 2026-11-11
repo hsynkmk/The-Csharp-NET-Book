@@ -111,11 +111,11 @@ BenchmarkDotNet, profilers, and the `dotnet-counters`/`-trace`/`-dump` diagnosti
 
 | Library | Purpose |
 |---|---|
-| **MediatR** | In-process messaging / CQRS dispatch ([Ch36](../36-BestPractices/README.md)) |
+| **MediatR** | In-process messaging / CQRS dispatch ([Ch36](../36-BestPractices/18-CQRS.md)). Commercially licensed since 2025 (free tiers exist); the pattern is easy to hand-roll |
 | **FluentValidation** | Validation rules ([Ch18](../18-AspNetCore/README.md)) |
-| **AutoMapper / Mapperly** | Object-to-object mapping (Mapperly is source-gen / AOT-safe) |
+| **AutoMapper / Mapperly** | Object-to-object mapping. AutoMapper became commercially licensed in 2025; Mapperly is free, source-generated and AOT-safe |
 | **Serilog** | Structured logging ([Ch26](../26-Observability/README.md)) |
-| **xUnit / Moq / FluentAssertions** | Testing (Ch31) |
+| **xUnit / NSubstitute / Moq / AwesomeAssertions** | Testing ([Ch31](../31-Testing/README.md)). FluentAssertions v8+ is commercial for commercial use; AwesomeAssertions is the free fork |
 | **ML.NET / Semantic Kernel** | Machine learning / AI orchestration |
 | **Newtonsoft.Json** | JSON (legacy default; STJ is now built-in) |
 

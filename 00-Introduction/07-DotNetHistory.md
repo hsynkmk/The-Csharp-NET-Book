@@ -65,7 +65,7 @@ The cadence settled into a predictable pattern:
 ### The LTS / STS cadence
 
 - **Even versions (6, 8, 10)** → **LTS (Long-Term Support)**, ~3 years of support.
-- **Odd versions (7, 9, 11)** → **STS (Standard-Term Support)**, ~18 months.
+- **Odd versions (7, 9, 11)** → **STS (Standard-Term Support)**, 24 months since .NET 9 (it was ~18 months for .NET 5 and 7).
 - One major release every **November**.
 
 **Rule of thumb**: production projects target the latest **LTS** (today, .NET 10). Adopt STS only if you need a specific feature and can keep upgrading. See [09-WhatsInTheBox.md](09-WhatsInTheBox.md) for picking versions.
@@ -118,7 +118,7 @@ The original Framework couldn't evolve fast enough: Windows-only blocked cloud/L
 - **.NET Framework (2002–2019, Windows-only, closed)** → final version **4.8**, maintenance-only, don't start new projects on it.
 - **.NET Core (2016–2019)** was the cross-platform, open-source, side-by-side rewrite.
 - **.NET 5+ (2020–today)** unified everything into "just .NET," one release each November.
-- **Even = LTS (~3 yr), odd = STS (~18 mo).** Target the latest LTS — **.NET 10** today.
+- **Even = LTS (~3 yr), odd = STS (24 mo).** Target the latest LTS — **.NET 10** today; **.NET 11** (Nov 2026) is the newest STS; .NET 8 and 9 reached end of support in November 2026.
 - **.NET Standard** was a compatibility spec for the split era; now legacy except for libraries needing Framework reach.
 - Prefer the modern stack (ASP.NET Core, EF Core, System.Text.Json, `IHttpClientFactory`, `AssemblyLoadContext`) over Framework-era equivalents.
 

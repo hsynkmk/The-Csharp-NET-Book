@@ -235,7 +235,7 @@
 | .NET vs C#? | .NET is the platform (runtime + BCL + tooling); C# is a language that targets it. |
 | What does C# compile to? | IL + metadata in an assembly; the JIT turns it into native code at runtime. |
 | Which .NET version should production use? | The latest **LTS** — even-numbered, ~3 years support. **.NET 10** today. |
-| Release cadence? | One release every November; even = LTS, odd = STS (~18 months). |
+| Release cadence? | One release every November; even = LTS (3 years), odd = STS (24 months since .NET 9). Newest: .NET 11 (Nov 2026, STS); current LTS: .NET 10. |
 | Three runtimes? | **CoreCLR** (server/desktop), **Mono** (mobile, Blazor WASM), **Native AOT**. |
 | SDK vs runtime? | SDK builds (Roslyn, MSBuild, CLI); runtime runs. SDK includes a runtime. |
 | What is `global.json` for? | Pinning the SDK version per repository. |

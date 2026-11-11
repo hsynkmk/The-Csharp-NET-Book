@@ -100,7 +100,7 @@ Choose based on the client: cookies for browser-rendered apps, tokens for APIs/S
 |---|---|
 | **ASP.NET Core Identity** | your app owns accounts; you want full control of the user store and login flows |
 | **External IdP** (Entra ID, Auth0, Okta, Google) via OIDC | you want SSO, social login, or to **outsource** auth entirely ([04-OAuth-OIDC.md](04-OAuth-OIDC.md)) |
-| **Duende IdentityServer** / OpenIddict | you need to **be** an OAuth/OIDC provider (issue tokens to multiple clients) |
+| **Duende IdentityServer** / OpenIddict | you need to **be** an OAuth/OIDC provider (issue tokens to multiple clients). Duende IdentityServer is commercially licensed (free community edition for small organizations); OpenIddict is open source |
 
 A major architectural decision: **own** authentication (Identity) or **delegate** it (an external IdP via OpenID Connect). Delegating to an IdP offloads the hardest security work (account management, MFA, threat detection, compliance) and enables SSO/social login — increasingly the default for new apps. Use Identity when you specifically need to own the user store and flows. Either way, **don't hand-roll** password handling.
 

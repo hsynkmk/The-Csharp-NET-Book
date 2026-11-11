@@ -59,7 +59,7 @@ Which framework version your code targets:
 - `net48` → .NET Framework 4.8 (legacy)
 - `net10.0-windows10.0.19041.0` → Windows-specific APIs available
 
-For new projects: **target the latest LTS** (currently `net10.0`).
+For new projects: **target the latest LTS** (currently `net10.0`), or the newest release (`net11.0`, STS) if you want C# 15 and will upgrade yearly.
 
 ### `TargetFrameworks` (plural) — multi-targeting
 For libraries that should compile against multiple frameworks:
