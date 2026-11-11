@@ -1,6 +1,6 @@
 # WinForms
 
-## The pragmatic veteran
+## What it is
 
 **WinForms** (Windows Forms) is the oldest and simplest .NET desktop UI model — and still one of the most *productive* for the right job. Its model is straightforward: drag controls from a toolbox onto a form in the **visual designer**, set properties, and wire up **event handlers** in code-behind. No XAML, no binding ceremony, no MVVM required. For internal tools, utilities, prototypes, and data-entry apps, WinForms gets you a working UI faster than anything else — and it's fully supported on modern .NET (.NET 10), rock-solid after two decades.
 
@@ -14,6 +14,10 @@ public partial class MainForm : Form {
     }
 }
 ```
+
+## Why it exists
+
+WinForms is the fastest way to put a working Windows form in front of users: drag controls onto a designer, double-click to handle events, ship. Despite its age it's **open source, fully supported on modern .NET**, and still gaining features. That makes it a pragmatic choice for internal tools, data-entry apps and for modernizing huge legacy codebases without a rewrite.
 
 ---
 
@@ -76,8 +80,58 @@ WinForms keeps receiving investment. .NET 11 adds an **opt-in modern visual styl
 
 ---
 
-## Common gotchas
+## What modern .NET added to WinForms
 
+| Version | Addition |
+|---|---|
+| .NET Core 3.0+ | runs on modern .NET (side-by-side, self-contained, single-file), open source |
+| .NET 5–6 | `ApplicationHighDpiMode` / PerMonitorV2 by default, new `Application.SetDefaultFont`, `TaskDialog` |
+| .NET 7–8 | **command binding** (`Button.Command`, `CommandParameter`), `DataContext` on controls for MVVM-style binding, binding improvements |
+| .NET 9 | **async APIs** (`Control.InvokeAsync`, `Form.ShowAsync`, `TaskDialog.ShowDialogAsync`) and **dark mode** (`Application.SetColorMode(SystemColorMode.Dark)`), both experimental at introduction |
+| .NET 11 | opt-in **modern visual styles**, system visual/accessibility settings, deferred form reveal, paint suspension during bulk updates |
+
+Experimental APIs raise `WFO*` diagnostics until they're finalized. Check the current status for your target version.
+
+## Async UI code done right
+
+```csharp
+private async void LoadButton_Click(object sender, EventArgs e)   // event handlers are the ONE place async void is OK
+{
+    LoadButton.Enabled = false;
+    try
+    {
+        var orders = await _api.GetOrdersAsync();          // UI thread is free while awaiting
+        ordersGrid.DataSource = orders;                     // resumes on the UI thread (WindowsFormsSynchronizationContext)
+    }
+    catch (Exception ex)
+    {
+        MessageBox.Show(this, ex.Message, "Load failed");  // always catch: async void exceptions crash the app
+    }
+    finally { LoadButton.Enabled = true; }
+}
+
+// From a background thread, marshal to the UI thread (.NET 9+):
+await this.InvokeAsync(() => statusLabel.Text = "Done");
+```
+
+## Hosting, DI and testability
+
+Modern WinForms apps can use the Generic Host. Build a host in `Program.Main`, register forms and services in DI, and resolve the main form:
+
+```csharp
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddSingleton<IOrderApi, OrderApi>();
+builder.Services.AddTransient<MainForm>();
+using var host = builder.Build();
+ApplicationConfiguration.Initialize();
+Application.Run(host.Services.GetRequiredService<MainForm>());
+```
+
+Move logic out of the form into services or presenters (MVP or MVVM-ish with command binding) so it can be unit-tested without a UI ([17-HostingDIConfig](../17-HostingDIConfig/README.md)).
+
+---
+
+## Common bugs
 ### Blocking the UI thread
 
 Long work in an event handler freezes the UI (WinForms is single-UI-threaded). Use `async`/`await` for I/O and `Task.Run` for CPU-bound work, and marshal UI updates back via the form's synchronization context (await resumes on the UI thread, or use `Control.Invoke`).
@@ -97,6 +151,17 @@ Older WinForms apps blur on high-DPI displays. Modern .NET WinForms has improved
 ### Expecting a modern look
 
 WinForms looks classic, not Fluent. If visual modernity matters, choose WinUI 3/WPF; WinForms trades polish for speed-of-development.
+
+---
+
+## Performance notes
+
+Wrap bulk changes in `SuspendLayout()`/`ResumeLayout()` and `BeginUpdate()`/`EndUpdate()` (ListView, ComboBox, TreeView). Enable `DoubleBuffered` on custom-painted controls to stop flicker. Use virtual mode (`DataGridView.VirtualMode`, `ListView.VirtualMode`) for very large data sets. WinForms doesn't support trimming or Native AOT; ReadyToRun improves startup ([07-Packaging.md](07-Packaging.md)).
+
+## When to use / when to avoid
+
+- **Use** it for internal tools, data-entry and admin apps, quick utilities, and for modernizing existing WinForms codebases in place.
+- **Avoid** it for apps that need rich custom visuals, animation, cross-platform reach or touch-first design (WPF, WinUI 3, Avalonia, MAUI).
 
 ---
 

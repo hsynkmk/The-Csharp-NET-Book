@@ -1,6 +1,6 @@
 # WinUI 3
 
-## The modern Windows UI
+## What it is
 
 **WinUI 3** is Microsoft's modern, forward-looking Windows UI framework, shipped as part of the **Windows App SDK**. It delivers the latest **Fluent Design** controls and visuals (the look of modern Windows 11 apps) and — crucially — is **decoupled from the OS**: it ships via the App SDK NuGet packages rather than being baked into Windows, so you get the newest controls without waiting for a Windows release. For *new* Windows apps that should look modern, WinUI 3 is Microsoft's recommended path. It uses the familiar **XAML + data binding + MVVM** model, so concepts and view-models carry over from WPF ([02-WPF.md](02-WPF.md)) and MAUI ([Ch28 §06](../28-MAUI/06-MVVM.md)).
 
@@ -14,6 +14,10 @@
     </StackPanel>
 </Window>
 ```
+
+## Why it exists
+
+UWP introduced a modern Windows UI stack but tied it to the UWP app model: a sandbox, Store-centric deployment and limited Win32 access. **WinUI 3** decouples that UI layer from the OS and ships it in the **Windows App SDK**, so ordinary Win32 desktop apps (packaged or unpackaged) get modern Fluent controls, composition effects and current APIs, updated through NuGet instead of OS releases.
 
 ---
 
@@ -75,8 +79,43 @@ WinUI 3 is **newer and less mature** than WPF: a smaller third-party control eco
 
 ---
 
-## Common gotchas
+## Windows App SDK essentials
 
+- **NuGet-delivered**: you reference `Microsoft.WindowsAppSDK`. UI, windowing (`AppWindow`), lifecycle, notifications and resources come from the SDK, not from the Windows version.
+- **Packaged or unpackaged**: MSIX-packaged apps get identity (notifications, background tasks, clean install and uninstall). **Unpackaged** apps (`<WindowsPackageType>None</WindowsPackageType>`) behave like classic desktop apps and need the Windows App SDK runtime, or a **self-contained** deployment (`<WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>`).
+- **Native AOT**: supported for WinUI 3 apps from Windows App SDK 1.6 onwards. It requires trim-safe code (`x:Bind` and source-generated MVVM help a lot), and it gives fast startup and a smaller footprint ([16-InteropAOT/04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
+
+## Threading: `DispatcherQueue`
+
+Like every UI stack, WinUI has a single UI thread. From background work, marshal back with the window's `DispatcherQueue`:
+
+```csharp
+private readonly DispatcherQueue _ui = DispatcherQueue.GetForCurrentThread();   // capture on the UI thread
+
+async Task RefreshAsync()
+{
+    var data = await _service.LoadAsync();                // await resumes on the UI thread here anyway
+    _ = Task.Run(() =>
+    {
+        var summary = Compute(data);                      // CPU work off the UI thread
+        _ui.TryEnqueue(() => SummaryText.Text = summary); // back to the UI thread to touch controls
+    });
+}
+```
+
+## Windowing and Win32 interop
+
+- `AppWindow` controls size, position, title bar customization, presenters (full screen, compact overlay) and multiple windows.
+- **Mica** and **Acrylic** backdrops (`SystemBackdrop = new MicaBackdrop()`) give the Windows 11 look.
+- Get the `HWND` with `WinRT.Interop.WindowNative.GetWindowHandle(window)` when you need a Win32 API, for example to initialize file pickers in a desktop app with `InitializeWithWindow`.
+
+## Tooling
+
+**Template Studio for WinUI** scaffolds navigation, MVVM (CommunityToolkit.Mvvm) and DI. XAML Hot Reload and the Live Visual Tree work in Visual Studio. The **WinUI 3 Gallery** app is the reference for every control, with copy-paste XAML.
+
+---
+
+## Common bugs
 ### `{x:Bind}` defaults to `OneTime`
 
 Unlike `{Binding}`, `{x:Bind}` is `OneTime` by default — bound values won't update unless you set `Mode=OneWay`/`TwoWay`. Forgetting this makes the UI appear "stuck."
@@ -96,6 +135,17 @@ Concepts transfer (XAML/MVVM), but controls, some XAML dialect, `{x:Bind}`, and 
 ### Underestimating maturity gaps
 
 The third-party ecosystem and certain features are less mature than WPF. Verify your required controls/libraries exist for WinUI 3 before committing.
+
+---
+
+## Performance notes
+
+Prefer `{x:Bind}` (compiled, strongly typed, no reflection) over `{Binding}`. Use `ItemsRepeater`/`ListView` virtualization for large lists, load heavy pages lazily (`x:Load`), and keep the UI thread free. Self-contained and AOT deployments improve startup but increase package size.
+
+## When to use / when to avoid
+
+- **Use** it for new Windows 10/11 desktop apps that want the native Fluent look, modern controls and current Windows APIs.
+- **Avoid** it if you need macOS or Linux (Avalonia, Uno, MAUI), if you're comfortable on WPF with no pressing need to move, or if you depend on a WPF-only third-party control suite.
 
 ---
 

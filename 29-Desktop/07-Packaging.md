@@ -1,8 +1,12 @@
 # Packaging and Deployment
 
-## Getting the app onto users' machines
+## What it is
 
 Building the app is half the job; **getting it installed and updated** on users' machines is the other half. Desktop deployment on .NET has several options — **MSIX** (the modern Windows package), **ClickOnce** (simple click-to-install + auto-update), plain **self-contained / single-file** publish (an xcopy-able folder/exe), and the **Microsoft Store**. Each trades off install experience, update mechanism, and IT/enterprise friendliness. The right choice depends on your audience (consumers vs enterprise), update needs, and whether you require an installer at all.
+
+## Why it exists
+
+A desktop app is only useful once it's installed, updated and trusted on users' machines. Packaging decides whether users need .NET preinstalled, how updates reach them, whether Windows SmartScreen warns about an "unknown publisher", and how cleanly the app uninstalls. These decisions are easier to make at the start than to retrofit.
 
 ---
 
@@ -77,8 +81,39 @@ Need .NET not pre-installed?                                     → self-contai
 
 ---
 
-## Common gotchas
+## Modern installer and update options
 
+| Option | Updates | Notes |
+|---|---|---|
+| **MSIX** (+ App Installer file) | automatic via an `.appinstaller` URL or the Store | clean install/uninstall, package identity, needs signing |
+| **Microsoft Store** | Store-managed | discovery, payments; Win32 apps can also ship through the Store as MSI/EXE |
+| **winget** | user/IT-driven (`winget upgrade`) | publish a manifest to the community repo; great for developer and IT tools |
+| **Velopack** (successor to Squirrel) | built-in delta updates | cross-platform installers and updaters for .NET apps; simple CI integration |
+| **WiX Toolset** (v4+) | your logic / MSI patches | full MSI authoring for enterprise deployment (Group Policy, Intune) |
+| **ClickOnce** | automatic, from a web or file share | simple, per-user, .NET-native; limited customization |
+| **xcopy / zip** | manual | internal tools; pair with self-contained single-file |
+
+## Code signing
+
+Unsigned executables trigger SmartScreen warnings and are blocked by many enterprise policies. MSIX packages **must** be signed. Sign every published binary and installer with an **Authenticode** certificate, preferably from a cloud signing service or a hardware-backed key (EV/OV certificates now require secure key storage). Sign in CI as part of `dotnet publish` (`signtool sign /fd SHA256 /tr <timestamp-url> /td SHA256 ...`), and always **timestamp** the signature so it stays valid after the certificate expires.
+
+## Single-file and self-contained for desktop
+
+```xml
+<PropertyGroup>
+  <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  <SelfContained>true</SelfContained>
+  <PublishSingleFile>true</PublishSingleFile>
+  <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+  <PublishReadyToRun>true</PublishReadyToRun>
+</PropertyGroup>
+```
+
+This produces one `.exe` with no .NET prerequisite and R2R-compiled code for fast startup. WPF and WinForms **can't be trimmed or AOT-compiled**, so expect a size of roughly 60–150 MB self-contained. Framework-dependent publishing is much smaller if you can rely on the Desktop Runtime being installed.
+
+---
+
+## Common bugs
 ### Forgetting users may not have .NET
 
 A framework-dependent app fails on machines without the matching .NET runtime. Use **self-contained** publish for unmanaged/consumer machines.
@@ -98,6 +133,17 @@ Even with xcopy/installer deployment, unsigned apps trigger SmartScreen warnings
 ### ClickOnce for the wrong scenario
 
 ClickOnce is great for internal auto-updating apps but isn't the path for Store distribution or MSIX-identity-dependent features. Match the mechanism to the audience.
+
+---
+
+## Performance notes
+
+Self-contained + R2R gives the best startup without AOT. MSIX/Store installs are fast and deduplicate shared files. Delta updates (MSIX, Velopack) keep update downloads small, which matters for large self-contained apps.
+
+## When to use / when to avoid
+
+- **Use** MSIX or Store distribution for consumer and modern Windows apps, MSI (WiX) for enterprise fleet deployment, Velopack or ClickOnce for self-updating internal tools, and winget for developer and IT audiences.
+- **Avoid** shipping unsigned binaries or relying on users to install the right .NET runtime manually.
 
 ---
 

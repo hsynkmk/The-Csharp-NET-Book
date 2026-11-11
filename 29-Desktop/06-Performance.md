@@ -1,8 +1,12 @@
 # Desktop Performance
 
-## Keep the UI thread free, render efficiently
+## What it is
 
 Desktop UI frameworks (WPF, WinUI 3, WinForms, Avalonia) share a fundamental constraint: a **single UI thread** owns the controls and the message loop. Performance and responsiveness come down to three things: **never block the UI thread**, **virtualize large data sets**, and **render efficiently** (avoid layout/visual-tree thrash). Get those right and a desktop app feels instant; get them wrong and it freezes, jank-scrolls, or hogs memory.
+
+## Why it exists
+
+Users judge desktop apps by responsiveness. A UI that freezes for 300 ms feels broken even if total throughput is excellent. Desktop performance comes down to three things: **never blocking the single UI thread**, **not doing rendering and layout work you don't need**, and **starting quickly**. The techniques are similar across WPF, WinUI, WinForms and Avalonia.
 
 ---
 
@@ -74,8 +78,32 @@ WPF, WinUI 3, and Avalonia render via the GPU (DirectX/Skia) — most rendering 
 
 ---
 
-## Common gotchas
+## Framework-specific techniques
 
+| Technique | WPF | WinUI 3 | WinForms |
+|---|---|---|---|
+| UI-thread marshaling | `Dispatcher.InvokeAsync` | `DispatcherQueue.TryEnqueue` | `Control.InvokeAsync` (.NET 9+) / `BeginInvoke` |
+| List virtualization | `VirtualizingStackPanel.IsVirtualizing="True"`, `VirtualizationMode="Recycling"` | `ListView`/`ItemsRepeater` (virtualized by default) | `VirtualMode` on `DataGridView`/`ListView` |
+| Batch updates | `using (view.DeferRefresh())` on `ICollectionView` | update a new collection, then swap it in | `SuspendLayout`/`BeginUpdate` |
+| Cheaper bindings | avoid binding errors (they're slow and logged); `OneTime` where possible | `{x:Bind}` (compiled) | bind once; avoid `Refresh()` loops |
+| Rendering | `Freeze()` brushes/geometries; `CacheMode="BitmapCache"` for complex static visuals | composition animations instead of layout animations | `DoubleBuffered = true` |
+
+## Measuring UI performance
+
+- **WPF**: the *Visual Studio Application Timeline* and the WPF Performance Suite show layout, render and binding time per frame.
+- **Any framework**: the VS profiler's CPU Usage plus *Events*, or PerfView's **Thread Time** view to see what the UI thread was doing when it froze ([32-Performance/06-PerfView.md](../32-Performance/06-PerfView.md)).
+- **Measure startup** with an `EventSource` or `Stopwatch` markers from `Main` to "first window rendered", in Release, on a cold machine.
+
+## Startup checklist
+
+1. Publish **ReadyToRun** to cut JIT time ([34-Deployment/06-ReadyToRun.md](../34-Deployment/06-ReadyToRun.md)). WinUI and Avalonia can also go **Native AOT**.
+2. Defer work: load modules, plugins and heavy data **after** the first window shows, and show cached or placeholder data first.
+3. Avoid synchronous I/O and network calls in constructors and `OnStartup`.
+4. Trim the dependency graph. Each assembly loaded at startup costs time.
+
+---
+
+## Common bugs
 ### Synchronous work on the UI thread
 
 Blocking I/O or CPU work in an event handler freezes the app. Use `async`/`await` (I/O) and `Task.Run` (CPU), update UI after the await.
@@ -95,6 +123,17 @@ Not unsubscribing from a long-lived publisher keeps subscribers alive. Unsubscri
 ### Heavy/legacy effects forcing software rendering
 
 Deprecated CPU effects (and some complex visuals) drop GPU acceleration. Use modern GPU-friendly effects; profile for software-render fallback.
+
+---
+
+## Performance notes
+
+The rule of thumb is that any UI-thread operation longer than ~50 ms is perceptible and longer than ~100 ms feels laggy. Profile on representative hardware: a developer workstation hides problems that a modest laptop exposes.
+
+## When to use / when to avoid
+
+- **Use** these techniques for every non-trivial desktop app. Virtualization and off-UI-thread work aren't optional once lists or data grow.
+- **Avoid** premature micro-tuning of rendering before you've confirmed (with a profiler) that the UI thread is busy rendering, not waiting on I/O.
 
 ---
 

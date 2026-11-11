@@ -1,6 +1,6 @@
 # Avalonia
 
-## Cross-platform XAML
+## What it is
 
 **Avalonia** is a mature, open-source UI framework that brings the **XAML + data binding + MVVM** model to **multiple platforms** — Windows, macOS, Linux, and (increasingly) mobile and WebAssembly — from a single codebase. It's not a Microsoft product, but it's conceptually close to WPF/WinUI ([02-WPF.md](02-WPF.md), [03-WinUI3.md](03-WinUI3.md)), so the concepts and much of the architecture transfer directly. For developers who want a *desktop* app that runs beyond Windows and prefer the WPF-style XAML/MVVM approach (rather than MAUI's native-control model — [Ch28](../28-MAUI/README.md)), Avalonia is the leading choice.
 
@@ -14,6 +14,10 @@
     </StackPanel>
 </Window>
 ```
+
+## Why it exists
+
+Microsoft's desktop frameworks are Windows-only (WPF, WinUI, WinForms) or mobile-first (MAUI, which has no Linux support). Teams that need **one XAML desktop app on Windows, macOS and Linux**, often porting WPF skills or code, needed another option. Avalonia fills that gap: an open-source (MIT), WPF-inspired framework that draws its own UI with Skia, so it looks and behaves the same everywhere.
 
 ---
 
@@ -60,8 +64,49 @@ Reach for **MAUI** instead if you need **mobile** as the primary target with **n
 
 ---
 
-## Common gotchas
+## A minimal Avalonia view with compiled bindings
 
+```xml
+<!-- MainWindow.axaml -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:MyApp.ViewModels"
+        x:Class="MyApp.Views.MainWindow"
+        x:DataType="vm:MainViewModel" x:CompileBindings="True"
+        Title="Orders">
+  <StackPanel Margin="16" Spacing="8">
+    <TextBox Text="{Binding Search}" Watermark="Search…"/>
+    <Button Content="Load" Command="{Binding LoadCommand}"/>
+    <ListBox ItemsSource="{Binding Orders}"/>
+  </StackPanel>
+</Window>
+```
+
+```csharp
+public partial class MainViewModel : ObservableObject      // CommunityToolkit.Mvvm works unchanged
+{
+    [ObservableProperty] private string _search = "";
+    public ObservableCollection<string> Orders { get; } = [];
+    [RelayCommand] private async Task LoadAsync() { /* ... */ }
+}
+```
+
+`x:DataType` plus `x:CompileBindings="True"` make the bindings compile-time checked and reflection-free. You get errors at build time, it's faster, and it's trim/AOT friendly.
+
+## Differences from WPF that bite when porting
+
+- **Styling is CSS-like**: selectors (`Button.primary:pointerover`) instead of WPF `Style TargetType` plus triggers. There are **no triggers**; use selectors and pseudo-classes.
+- Files are `.axaml`, the namespace is `https://github.com/avaloniaui`, and property names sometimes differ (`ItemsSource`, `Watermark`, `IsVisible` instead of `Visibility`).
+- Dependency properties become **`StyledProperty` / `DirectProperty`** (`AvaloniaProperty.Register<...>`).
+- For large WPF codebases, **Avalonia XPF** (a commercial product from the Avalonia team) runs existing WPF apps cross-platform with minimal changes.
+
+## Deployment
+
+Avalonia 11+ supports **Native AOT** and trimming when you use compiled bindings and avoid reflection-heavy libraries. Package per OS: MSIX/installers on Windows, `.app` bundles (notarized) on macOS, AppImage/Flatpak/deb on Linux ([07-Packaging.md](07-Packaging.md)).
+
+---
+
+## Common bugs
 ### Expecting pixel-native per-OS look
 
 Avalonia **draws** its controls (Skia), so the app looks consistent everywhere — not like each OS's native widgets. If platform-native appearance is required, use MAUI (native controls) instead.
@@ -77,6 +122,17 @@ Like WinUI's `{x:Bind}`, Avalonia supports compiled bindings (`x:DataType`/`Comp
 ### Treating it as unsupported because it's not Microsoft
 
 Avalonia is mature, widely used, and actively maintained (commercial backing/support available). Being OSS/non-Microsoft isn't a maturity concern here.
+
+---
+
+## Performance notes
+
+Skia rendering is GPU-accelerated where available and consistent across platforms. Use virtualization (`ItemsRepeater`, virtualizing panels) for long lists, compiled bindings everywhere, and keep the UI thread free (`Dispatcher.UIThread.InvokeAsync` to marshal back).
+
+## When to use / when to avoid
+
+- **Use** it for desktop apps that must run on Windows, macOS and Linux, especially with WPF/XAML experience on the team.
+- **Avoid** it when Windows-native look and APIs matter most (WinUI 3), or when mobile is the main target and you want native controls (MAUI).
 
 ---
 

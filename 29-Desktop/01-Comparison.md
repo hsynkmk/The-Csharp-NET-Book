@@ -1,6 +1,6 @@
 # Choosing a Desktop Framework
 
-## Three Windows options (plus a cross-platform one)
+## What it is
 
 For Windows desktop apps on .NET, there are three first-party UI frameworks — **WPF**, **WinUI 3**, and **WinForms** — each with a distinct niche, plus the third-party cross-platform **Avalonia** ([05-Avalonia.md](05-Avalonia.md)). They all run on modern .NET (.NET 10), but differ in age, design language, capability, and ideal use case. The decision hinges on: is it a *new* app or *maintaining a legacy* one? Do you need *modern Fluent UI* or *maximum stability*? Windows-only or *cross-platform*?
 
@@ -15,6 +15,10 @@ Platforms         Windows         Windows         Windows (modern)   Win/macOS/L
 Best for          internal tools, line-of-biz,    new modern         cross-platform
                   quick UIs       MVVM apps       Windows apps        desktop
 ```
+
+## Why it exists
+
+Desktop apps are still everywhere: line-of-business tools, trading terminals, engineering software, kiosks, internal admin apps. .NET offers several UI stacks that overlap but differ sharply in platform reach, maturity, tooling and future direction. Choosing well up front avoids a rewrite later. Choosing the framework also has less impact than it seems, **if** the business logic lives in view models and services rather than in UI code.
 
 ---
 
@@ -79,8 +83,29 @@ There's no single "best" — match the framework to the app's needs, your team's
 
 ---
 
-## Common gotchas
+## The wider landscape (including cross-platform options)
 
+| Framework | Platforms | Rendering | Status / direction | Pick when |
+|---|---|---|---|---|
+| **WPF** | Windows | DirectX, retained mode | mature, open source, maintained; reliability fixes in .NET 11 | rich Windows LOB apps, huge existing ecosystem |
+| **WinUI 3** (Windows App SDK) | Windows 10/11 | DirectX/Composition | Microsoft's modern native Windows UI | new Windows-only apps wanting Fluent, Mica, modern controls |
+| **WinForms** | Windows | GDI+ | maintained and still improving (visual styles in .NET 11) | quick internal tools, data-entry forms, legacy modernization |
+| **Avalonia** | Windows, macOS, Linux (+ iOS, Android, WASM) | Skia, its own | very active OSS (MIT) | one desktop codebase across OSes, WPF-like XAML |
+| **.NET MAUI** | Windows, macOS (+ Android, iOS) | native controls | Microsoft's cross-platform mobile-first UI | mobile + desktop from one codebase ([28-MAUI](../28-MAUI/README.md)) |
+| **Blazor Hybrid** | anywhere MAUI/WPF/WinForms runs | web UI in a native WebView | Microsoft | sharing Razor components between web and desktop ([28-MAUI/09-BlazorHybrid.md](../28-MAUI/09-BlazorHybrid.md)) |
+| **Uno Platform** | Windows, macOS, Linux, iOS, Android, WASM | Skia or native | active OSS + commercial | WinUI-style XAML everywhere, including the browser |
+
+## Questions that decide it
+
+1. **Which OSes must it run on?** Windows only → WPF / WinUI 3 / WinForms. Windows + macOS + Linux → Avalonia (or Uno). Desktop + mobile → MAUI or Uno, or Avalonia's mobile targets.
+2. **Is there existing code?** Large WPF/WinForms codebases usually modernize **in place** (retarget to modern .NET, adopt MVVM gradually) rather than being rewritten.
+3. **Team skills?** XAML + MVVM experience transfers across WPF, WinUI, Avalonia, Uno and MAUI. Web skills point to Blazor Hybrid.
+4. **Look and feel?** Native Windows 11 Fluent → WinUI 3. Pixel-identical across OSes → Avalonia/Uno (Skia).
+5. **Deployment and AOT?** WPF and WinForms don't support Native AOT. WinUI 3 (Windows App SDK 1.6+) and Avalonia do in many scenarios ([07-Packaging.md](07-Packaging.md)).
+
+---
+
+## Common bugs
 ### Assuming WinUI 3 replaces WPF everywhere
 
 WinUI 3 is newer and Fluent-modern, but WPF is more mature with a larger ecosystem. For many business apps WPF is still the pragmatic choice; WinUI 3 shines for new, modern-looking apps. Both are supported.
@@ -96,6 +121,17 @@ WPF/WinUI 3/WinForms are **Windows-only**. For cross-platform desktop, use **Ava
 ### Thinking the choice locks in your logic
 
 With MVVM, view-models and services are portable across WPF/WinUI/Avalonia. The View tech is the main difference — architect with MVVM so the choice isn't a deep lock-in.
+
+---
+
+## Performance notes
+
+All of these can be fast or slow. UI responsiveness depends far more on keeping work off the UI thread, virtualizing lists and limiting layout and binding churn than on the framework itself ([06-Performance.md](06-Performance.md)). WinForms has the lightest runtime footprint, WPF and WinUI pay for rich composition, and Skia-based renderers (Avalonia, Uno) behave the same on every OS.
+
+## When to use / when to avoid
+
+- **Use** WPF for rich Windows LOB, WinUI 3 for new Fluent-native Windows apps, WinForms for fast internal tools, and Avalonia for cross-platform desktop.
+- **Avoid** choosing on hype. Factor in existing code, team skills and platform requirements, and keep the logic UI-agnostic (MVVM) so the decision stays reversible.
 
 ---
 
