@@ -101,7 +101,7 @@ Here's what happens when you `dotnet run` a console app:
 
 5. **Garbage collection**
    - Periodically, the GC pauses the program to reclaim unreachable heap memory.
-   - .NET 10 uses **DATAS** (Dynamically Adapting To Application Sizes) by default — the GC auto-tunes its heap targets based on observed allocation patterns.
+   - Server GC uses **DATAS** (Dynamically Adapting To Application Sizes) by default since .NET 9: the GC auto-tunes its heap count and targets based on observed allocation patterns.
 
 6. **Shutdown**
    - Finalizers run for objects with `~Dtor`.

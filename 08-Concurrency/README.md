@@ -29,6 +29,8 @@
 | [15-TaskWhenAllWhenAny.md](15-TaskWhenAllWhenAny.md) | `Task.WhenAll`, `Task.WhenAny`, `Task.WhenEach` (.NET 9), exception handling for fan-out. |
 | [16-MemoryModelVolatile.md](16-MemoryModelVolatile.md) | The .NET memory model, when reads/writes can be reordered, `volatile`, `Volatile.Read/Write`, what `lock` guarantees. |
 | [17-CommonAsyncBugs.md](17-CommonAsyncBugs.md) | Deadlocks, `async void`, sync-over-async (`.Result`), fire-and-forget, captured-context surprises. |
+| [18-ThreadPoolInternals.md](18-ThreadPoolInternals.md) | How the thread pool works: worker vs I/O threads, hill climbing, starvation and how to diagnose it. |
+| [19-AmbientStateAndTimers.md](19-AmbientStateAndTimers.md) | `ThreadStatic`/`ThreadLocal`/`AsyncLocal`, `ExecutionContext` flow, `PeriodicTimer` and the other timers, `TimeProvider`, `CountdownEvent`/`Barrier`. |
 | [Questions.md](Questions.md) | ~40 questions — the longest in the book. |
 | [Coding.md](Coding.md) | ~20 problems: producer-consumer, throttled HTTP, deadlock prediction, custom semaphore. |
 

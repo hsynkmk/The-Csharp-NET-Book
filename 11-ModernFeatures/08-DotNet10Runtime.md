@@ -9,7 +9,7 @@ The language features in [§07](07-CSharp14.md) get the headlines. The runtime i
 ## DATAS — Dynamically Adapting To Application Sizes
 
 ```xml
-<!-- .csproj — DATAS is the default in .NET 10 -->
+<!-- .csproj — DATAS is already the Server GC default (since .NET 9); set explicitly only to opt out (0) -->
 <PropertyGroup>
   <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>
 </PropertyGroup>

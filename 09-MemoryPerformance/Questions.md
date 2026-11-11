@@ -25,8 +25,8 @@
 **Q5.** What's the generational hypothesis?
 <details><summary>Answer</summary>Most objects die young. Collecting Gen0 frequently is cheap and reclaims most garbage. Gen2 collections are rare because long-lived objects don't churn. Justifies the cost/benefit of generational design.</details>
 
-**Q6.** What's DATAS and why does .NET 10 make it default?
-<details><summary>Answer</summary>DATAS = Dynamically Adapting To Application Sizes. The GC auto-tunes its heap targets based on the running app's allocation pattern. Pre-DATAS Server GC pre-allocated huge heaps based on CPU count — wasteful in containers. DATAS starts small, grows as needed. .NET 10 enables by default — better memory efficiency for cloud / container workloads.</details>
+**Q6.** What's DATAS, and why is it the default for Server GC (since .NET 9)?
+<details><summary>Answer</summary>DATAS = Dynamically Adapting To Application Sizes. The GC auto-tunes its heap targets based on the running app's allocation pattern. Pre-DATAS Server GC pre-allocated huge heaps based on CPU count — wasteful in containers. DATAS starts small, grows as needed. It was opt-in in .NET 8 and is on by default for Server GC since .NET 9 (so in .NET 10 and 11 too). The result is better memory efficiency for cloud / container workloads.</details>
 
 **Q7.** What's the LOH and why does it matter?
 <details><summary>Answer</summary>Large Object Heap, for allocations ≥85,000 bytes. Not compacted by default. Only collected during Gen2 GC. Allocating/freeing large objects of varying sizes causes fragmentation. Use ArrayPool to avoid churning the LOH.</details>

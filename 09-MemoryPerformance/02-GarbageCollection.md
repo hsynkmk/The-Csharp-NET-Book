@@ -14,7 +14,7 @@ data = null;                        // reference gone
 
 You never call `delete` — the GC tracks reachability. The trade-off: occasional **collection pauses** when the GC scans the heap.
 
-.NET 10 makes **DATAS** (Dynamically Adapting To Application Sizes) the default GC mode — it auto-tunes itself per workload. Major win for cloud / container scenarios.
+Since .NET 9, **Server GC** runs with **DATAS** (Dynamically Adapting To Application Sizes) enabled by default. It grows and shrinks the heap to fit the workload instead of reserving per-core heaps up front, which is a major win for cloud and container scenarios.
 
 ---
 
@@ -104,7 +104,7 @@ Gen2 GC happens concurrently with app threads. Default on. Trades a bit of throu
 <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
 ```
 
-### DATAS (Dynamically Adapting To Application Sizes) — .NET 8+, default in .NET 10
+### DATAS (Dynamically Adapting To Application Sizes): .NET 8 opt-in, default for Server GC since .NET 9
 
 DATAS adjusts heap size and GC behavior **based on the running app's allocation pattern**.
 
@@ -117,7 +117,23 @@ Enable / disable:
 <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>   <!-- 1 = on, 0 = off -->
 ```
 
-In .NET 10, it's **on by default**. Most apps see better memory efficiency without performance regressions.
+DATAS applies only to **Server GC**. It was opt-in in .NET 8 and has been **on by default since .NET 9** (so also in .NET 10 and 11). It dynamically changes the number of heaps and the Gen0 budget based on the live data size and the throughput cost of GC. Most services use far less memory with little or no throughput loss. Latency-critical, very high-throughput services should benchmark both settings.
+
+### Container and memory-limit knobs
+
+The GC is **container-aware**: it reads the cgroup memory limit and, by default, caps the GC heap at **75% of the container's memory limit**. You can tune this explicitly:
+
+```json
+// runtimeconfig.template.json (or the DOTNET_GCHeapHardLimit / DOTNET_GCHeapHardLimitPercent env vars)
+{
+  "configProperties": {
+    "System.GC.HeapHardLimitPercent": 60,   // GC heap may use at most 60% of the limit
+    "System.GC.ConserveMemory": 5           // 0–9: trade CPU for less fragmentation / smaller heap
+  }
+}
+```
+
+Leave headroom below 100% for native memory: thread stacks, the JIT, native libraries, and buffers used by sockets and TLS. An app that dies with OOMKilled while the GC heap looks small is usually hitting the container limit through **native** memory.
 
 ---
 
@@ -308,17 +324,13 @@ For high-frequency write-heavy workloads, this can be measurable. Generally not 
 
 ---
 
-## .NET 10 improvements
+## Recent changes (.NET 9 → .NET 11)
 
-The .NET 10 GC has several wins over .NET 8:
+- **.NET 9**: DATAS on by default for Server GC (above).
+- **.NET 10**: the biggest memory win is in the **JIT**, not the GC. Escape analysis lets the JIT **stack-allocate** small objects, small fixed-size arrays and delegates that provably don't escape the method, so they never reach the GC heap ([11-EscapeAnalysis.md](11-EscapeAnalysis.md), [11-ModernFeatures/08-DotNet10Runtime.md](../11-ModernFeatures/08-DotNet10Runtime.md)).
+- **.NET 11**: no headline GC feature. Notable items are a fix for machines with multiple CPU groups on Windows, support for more than 1024 logical processors, and the raised x64 hardware baseline ([11-ModernFeatures/10-DotNet11.md](../11-ModernFeatures/10-DotNet11.md)).
 
-- **DATAS as default**: adaptive heap sizing.
-- **Reduced write barrier cost**: ~30% faster in microbenchmarks for some patterns.
-- **Better Gen2 throughput**: improved partitioning, less contention.
-- **NUMA-aware** allocation on multi-socket machines.
-- **Bulk free for LOH** — faster reclaim of large arrays.
-
-For most apps, upgrading to .NET 10 yields better memory behavior with no code changes.
+Every release also brings incremental GC tuning, so upgrading usually improves memory behavior without code changes. **Measure your own workload** with `dotnet-counters` before and after.
 
 ---
 
@@ -365,6 +377,14 @@ async Task M() {
 ```
 
 On the first suspension, the state machine struct is boxed. For methods called millions of times, this allocates a lot. .NET 8+ has box-elision optimizations; .NET 10 improves further. For ultra-hot paths, prefer `ValueTask` with sync-completion fast path.
+
+### Mid-life crisis: objects that die in Gen 2
+
+Objects that live "medium" long (seconds to minutes) survive Gen 0 and Gen 1, get **promoted to Gen 2**, and then die. Only an expensive full GC can reclaim them. Caches with churn, per-request objects held by long-running operations, and buffers kept "for a while" are the classic causes. Make objects either very short-lived or truly long-lived (pool them), and tune cache eviction. `dotnet-counters` shows this as a high Gen 2 collection count with a large "promoted bytes" figure.
+
+### Wrong GC mode for the workload
+
+Server GC without DATAS in a small 1–2 core container wastes memory. Workstation GC on a busy many-core server limits throughput. ASP.NET Core defaults to Server GC, so rely on DATAS (the default) for sizing, and benchmark before overriding.
 
 ### Holding LOH arrays for too long
 
@@ -431,7 +451,7 @@ You should NOT:
 - .NET's GC is generational, tracing, with Gen0 / Gen1 / Gen2 / LOH / POH.
 - Most objects die young — Gen0 collections are cheap, frequent.
 - Gen2 collections are rare, expensive — but background GC overlaps with app threads.
-- DATAS (.NET 8+, default in .NET 10) auto-tunes heap size for the workload.
+- DATAS (.NET 8 opt-in; default for Server GC since .NET 9) auto-tunes heap size for the workload; the GC respects container memory limits (75% heap cap by default).
 - Static fields are GC roots — they keep their referenced objects alive.
 - For perf: minimize allocations on hot paths; use Span, ArrayPool, structs.
 
