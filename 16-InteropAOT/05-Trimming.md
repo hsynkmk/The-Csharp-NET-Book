@@ -176,8 +176,29 @@ To build a trim-clean app, replace reflection-based components with source-gener
 | `new Regex(pattern)` | `[GeneratedRegex]` |
 | `ILogger.LogInformation($"...")` | `[LoggerMessage]` source-gen |
 | AutoMapper | Mapperly (source-gen) |
-| Reflection-based config binding | `[GeneratedBindingExtensions]` / source-gen binding |
+| Reflection-based config binding (`Bind`, `Get<T>`, `Configure<T>`) | configuration binding source generator: `<EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>` (on automatically for AOT/trimmed apps) |
+| `ValidateDataAnnotations()` | `[OptionsValidator]` source-generated validator |
+| MVC controllers / reflection-based endpoint binding | minimal APIs + the Request Delegate Generator |
 | Reflection-based DI scanning | explicit registration |
+
+---
+
+## Feature switches: trimming whole features
+
+Beyond reachability, the SDK exposes **feature switches**: MSBuild properties that tell the trimmer (and the runtime) that a feature is never used, so its code can be removed. Several are set automatically for AOT apps:
+
+```xml
+<PropertyGroup>
+  <InvariantGlobalization>true</InvariantGlobalization>       <!-- drop ICU/culture data (see 15-IO/08-Globalization.md) -->
+  <UseSystemResourceKeys>true</UseSystemResourceKeys>         <!-- exception messages become resource keys: smaller, less readable -->
+  <EventSourceSupport>false</EventSourceSupport>              <!-- removes EventSource-based diagnostics -->
+  <DebuggerSupport>false</DebuggerSupport>
+  <StackTraceSupport>false</StackTraceSupport>                <!-- AOT: drop stack-trace metadata -->
+  <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
+</PropertyGroup>
+```
+
+Each switch is a real trade-off, because it removes a capability. For example, `InvariantGlobalization` breaks culture-aware formatting and `EventSourceSupport=false` breaks `dotnet-counters`/`dotnet-trace` providers. Turn them on deliberately and measure the size win.
 
 ---
 
@@ -200,6 +221,18 @@ Annotate with `DynamicallyAccessedMemberTypes.PublicProperties` (includes access
 ### Generic instantiation trimmed
 
 A generic type used only via reflection may have its instantiation trimmed. Reference it statically or preserve it.
+
+### Testing only the untrimmed build
+
+Trimming bugs exist **only in the published, trimmed artifact**. `dotnet run` and unit tests run untrimmed code and pass happily. Run the actual `dotnet publish` output, ideally in CI with smoke tests, in a representative environment.
+
+### Over-relying on `[DynamicDependency]` and descriptors
+
+Preserving huge reflection surfaces with `DynamicallyAccessedMemberTypes.All` or root-everything descriptors gives back most of trimming's size benefit, and only hides the design problem. Prefer source generators, so there's no reflection left to preserve.
+
+### Non-trimmable dependencies
+
+A library full of unannotated reflection produces warnings you can't fix, and breaks at runtime. Check that dependencies declare `IsTrimmable`/`IsAotCompatible` before you rely on trimming.
 
 ### Ignoring warnings
 
