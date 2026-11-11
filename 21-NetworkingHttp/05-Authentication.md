@@ -1,6 +1,6 @@
 # Outbound Authentication
 
-## Authenticating your calls to other services
+## What it is
 
 When your app calls another API, it usually must authenticate — most commonly with a **bearer token** (JWT/OAuth access token), sometimes with a client certificate or API key. This file covers the **client side**: acquiring tokens, attaching them to requests, refreshing them, and the OAuth client-credentials flow for service-to-service auth.
 
@@ -130,8 +130,7 @@ Whatever the scheme, the **credentials are secrets** — handle them properly ([
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Fetching a token per request
 
 Tokens are valid for their lifetime (often ~1 hour) — fetching one per request hammers the IdP and adds latency. **Cache** the token; refresh before expiry.

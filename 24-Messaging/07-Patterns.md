@@ -1,6 +1,6 @@
 # Messaging Patterns
 
-## The patterns that make messaging reliable
+## What it is
 
 Brokers give you durable delivery, but **reliable** messaging requires patterns on top: the **outbox** (atomic DB-write + publish), **idempotent consumers** (handle duplicates), **ordered processing** (when order matters), and **sagas** (multi-step workflows). These solve the hard distributed-systems problems that naive "publish a message" code gets wrong.
 
@@ -106,8 +106,7 @@ This separates transient failures (retried) from permanent ones (dead-lettered f
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Non-idempotent consumers
 
 The #1 messaging bug — at-least-once delivery means duplicates, and a non-idempotent consumer double-charges/double-sends. Every consumer must be idempotent (dedup ids, natural idempotency, or conditional writes).

@@ -1,6 +1,6 @@
 # Your First ASP.NET Core App
 
-## The web host and the request pipeline
+## What it is
 
 ASP.NET Core is the framework for HTTP applications. At its core: a **web host** (a Generic Host specialized for HTTP — [Ch17](../17-HostingDIConfig/README.md)) running **Kestrel** (a fast cross-platform web server), processing each request through a **middleware pipeline** to your endpoint handler.
 
@@ -145,8 +145,7 @@ Because `WebApplication` *is* a host, everything from Chapter 17 applies: DI lif
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Middleware order
 
 Putting `UseAuthorization` before `UseAuthentication`, or routing after the endpoints, breaks the pipeline. Order is significant — see [05-Middleware.md](05-Middleware.md).

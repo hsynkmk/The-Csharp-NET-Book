@@ -1,6 +1,6 @@
 # WPF
 
-## The mature XAML framework
+## What it is
 
 **WPF** (Windows Presentation Foundation) is the most full-featured Windows UI framework: XAML markup, a powerful **data binding** system, **MVVM** ([Ch28 §06](../28-MAUI/06-MVVM.md)), and a vector-based, fully templatable rendering engine. Though dating to 2006, it runs on modern .NET (.NET 10) and remains the pragmatic choice for serious Windows line-of-business apps thanks to its maturity, deep capabilities (styles, templates, triggers, animations), and enormous ecosystem.
 
@@ -101,8 +101,7 @@ WPF supports DI via the Generic Host too — bootstrap a host, register view-mod
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Confusing dependency properties with view-model properties
 
 Dependency properties are for **controls** (bindable/animatable targets); view-model properties are plain properties with `INotifyPropertyChanged`. Don't make view-model properties dependency properties — it's unnecessary and couples the VM to WPF.

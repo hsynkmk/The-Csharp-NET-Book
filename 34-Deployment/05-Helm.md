@@ -1,6 +1,6 @@
 # Helm
 
-## Packaging Kubernetes manifests
+## What it is
 
 Raw Kubernetes YAML ([04-Kubernetes.md](04-Kubernetes.md)) has a problem at scale: you end up with near-identical manifests duplicated per environment (dev/staging/prod), differing only in a few values (image tag, replica count, connection strings). **Helm** is the package manager for Kubernetes — it templates your manifests into a reusable **chart** with **values** you override per environment, and manages installs/upgrades/rollbacks as versioned **releases**. For a .NET app, a Helm chart turns "edit five YAML files for each environment" into "one chart, three values files."
 
@@ -105,8 +105,7 @@ The chart lives in your repo alongside the app (or in a chart repository); the p
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Secrets in committed values files
 
 Putting real secrets in `values.prod.yaml` in git leaks them. Keep secrets in an external store / sealed secrets and reference them; never commit plaintext secrets.

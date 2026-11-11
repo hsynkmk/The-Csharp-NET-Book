@@ -1,6 +1,6 @@
 # Controls
 
-## The built-in control library
+## What it is
 
 MAUI ships a rich set of cross-platform controls, each backed by a native widget on every platform ([01-Overview.md](01-Overview.md)). They fall into a few families: **text/labels**, **input**, **buttons/commands**, **collections**, **layout/container**, and **display/media**. You compose pages from these, bind them to view-model data ([06-MVVM.md](06-MVVM.md)), and style them ([02-XAML.md](02-XAML.md)).
 
@@ -126,8 +126,7 @@ Use `CollectionView` for data lists; avoid the legacy `ListView`/`TableView` for
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Using `ListView` for new code
 
 `CollectionView` is the modern, more flexible, better-performing list. Reserve `ListView`/`TableView` for legacy or settings-form scenarios.

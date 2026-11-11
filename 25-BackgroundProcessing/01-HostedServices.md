@@ -1,6 +1,6 @@
 # Hosted Services
 
-## The lifecycle hook for background work
+## What it is
 
 `IHostedService` is the interface the Generic Host uses to start and stop components alongside the application. Anything that needs to run *outside* a request — a queue consumer, a cache warmer, a scheduled job, a startup migration — is a hosted service. The host calls `StartAsync` on each at startup and `StopAsync` at shutdown.
 
@@ -107,8 +107,7 @@ public async Task StartAsync(CancellationToken ct) {
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Long-running work in `StartAsync`
 
 It blocks the host from finishing startup (the app never becomes ready). Kick off background work and return; use `BackgroundService` for loops.

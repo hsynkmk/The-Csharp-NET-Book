@@ -1,6 +1,6 @@
 # Authentication and Authorization
 
-## Identity in a component world
+## What it is
 
 Blazor builds on ASP.NET Core's authentication/authorization ([Ch23](../23-Security/README.md)) — the same `ClaimsPrincipal`, policies, and Identity system — but surfaces it through **components**: `AuthorizeView` to show/hide UI, `[Authorize]` to gate pages, and `AuthenticationStateProvider` to access the current user. The mechanics differ by render mode (where the user's identity is established and how it reaches the browser), which is the part that trips people up.
 
@@ -101,8 +101,7 @@ The non-negotiable rule across all modes: **authorize on the server where the op
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Treating `AuthorizeView` as security
 
 Hiding UI doesn't secure the operation — a user can still call the API. Enforce authorization server-side ([Ch23](../23-Security/README.md)); component gating is UX.

@@ -1,6 +1,6 @@
 # Filters
 
-## Cross-cutting logic around endpoints
+## What it is
 
 Filters run code **before and after** an endpoint executes, for cross-cutting concerns — authorization, validation, logging, caching, exception handling, response shaping. MVC has a rich, typed **filter pipeline**; Minimal APIs have lighter **endpoint filters**. Both let you factor out repetitive logic that would otherwise clutter every handler.
 
@@ -152,8 +152,7 @@ Choose by **what you need to see**: middleware sees raw HTTP (runs before model 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Filter with DI deps applied as a plain attribute
 
 A plain `[MyFilter]` attribute can't receive constructor DI. Use `[ServiceFilter]` (registered) or `[TypeFilter]` (DI-constructed) for filters needing dependencies.

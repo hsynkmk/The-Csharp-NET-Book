@@ -1,6 +1,6 @@
 # Blazor Hybrid
 
-## Web UI in a native app
+## What it is
 
 **Blazor Hybrid** hosts Blazor components ([Ch27](../27-Blazor/README.md)) inside a native MAUI app, rendered in an embedded **`BlazorWebView`**. Unlike Blazor WebAssembly (which runs in a browser sandbox) or Blazor Server (which runs over a network), Hybrid runs your Blazor components **on the native .NET runtime, in-process, with full native-device access** — and displays their HTML in a local web view. It's the way to reuse Blazor/web UI skills and components to build native desktop/mobile apps, sharing UI across web and native.
 
@@ -100,8 +100,7 @@ Trade-offs of Hybrid: the UI is HTML/CSS in a web view (so it looks like *your* 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Expecting native-widget look
 
 Hybrid renders HTML/CSS in a web view — it looks like your web styling, not native platform controls. If platform-native UX is the priority, use MAUI XAML instead.

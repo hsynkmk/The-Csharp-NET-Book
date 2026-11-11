@@ -1,6 +1,6 @@
 # Scheduled Tasks
 
-## Running work on a schedule
+## What it is
 
 A huge class of background work is **periodic** or **scheduled**: run every 30 seconds, every hour, nightly at 2 AM, on a cron expression. The right tool depends on the schedule's complexity — from the built-in `PeriodicTimer` (simple intervals) to cron libraries (complex schedules) to durable job schedulers ([06-Hangfire.md](06-Hangfire.md)/[07-QuartzNet.md](07-QuartzNet.md)).
 
@@ -102,8 +102,7 @@ if (lease is not null) await RunJobAsync(ct);   // only the lock holder runs it
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Callback `Timer` overlap
 
 `System.Threading.Timer` callbacks re-enter if work outlasts the period (concurrent runs, lost exceptions). Use `PeriodicTimer` in a `BackgroundService` loop.

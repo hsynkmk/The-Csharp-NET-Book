@@ -1,6 +1,6 @@
 # Routing and Navigation
 
-## `@page` — components as routable pages
+## What it is
 
 A component becomes a routable page by declaring one or more route templates with the **`@page`** directive. The Blazor `Router` (in `Routes.razor`/`App.razor`) matches the browser URL to a component's route template and renders it:
 
@@ -110,8 +110,7 @@ Layouts can nest (a layout can itself specify a parent layout), letting you buil
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Not unsubscribing from `LocationChanged`
 
 Subscribing to `Nav.LocationChanged` (or other events) without unsubscribing in `Dispose` leaks the component — especially costly in Interactive Server. Implement `IDisposable` and detach ([07-Lifecycle.md](07-Lifecycle.md)).

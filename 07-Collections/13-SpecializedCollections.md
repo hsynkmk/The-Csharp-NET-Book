@@ -1,6 +1,6 @@
 # Collections Deep — Specialized & Concurrent
 
-## Beyond the everyday collections
+## What it is
 
 Chapter 07 covers the core collections (`List<T>`, `Dictionary`, `HashSet`, `Queue`, `Stack`, sorted/immutable/frozen). This file covers the **specialized** ones the BCL ships for specific needs: concurrent collections, the producer/consumer `BlockingCollection`, `OrderedDictionary<TKey,TValue>`, `BitArray`, `PriorityQueue`, and how to pick among the immutable/frozen families.
 
@@ -166,8 +166,7 @@ public ReadOnlyCollection<int> Snapshot => _items.AsReadOnly(); // wrapper that 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Using a non-concurrent collection across threads
 
 `Dictionary`/`List` mutated concurrently corrupts internal state (and can throw or hang). Use `Concurrent*`, or lock, or isolate per thread.

@@ -1,6 +1,6 @@
 # Keyed Services
 
-## Multiple implementations, selected by key (.NET 8+)
+## What it is
 
 Sometimes you have several implementations of one interface and want to pick a specific one **by name/key** rather than getting all of them. Before .NET 8 this required workarounds (factories, marker interfaces). **Keyed services** make it first-class: register implementations under a key, resolve by that key.
 
@@ -104,8 +104,7 @@ If two "implementations" don't actually share a meaningful contract, don't force
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Keyed and keyless are separate
 
 `GetService<IFoo>()` does **not** return keyed registrations; you must use `GetKeyedService<IFoo>(key)`. Mixing them up yields "no service registered" surprises.

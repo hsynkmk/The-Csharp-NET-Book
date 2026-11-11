@@ -1,6 +1,6 @@
 # Diagnostics — Tracing, Metrics, Activities
 
-## The observability primitives in the BCL
+## What it is
 
 Long before you add a logging library or an APM vendor, the BCL ships the primitives that all of them build on: **`Activity`/`ActivitySource`** (distributed tracing), **`Meter`** (metrics), **`EventSource`** (high-performance structured events), plus `Stopwatch`, `Process`, `Debug`, and `Trace`. These are **vendor-neutral** and **OpenTelemetry-compatible** — instrument with them and any backend (OpenTelemetry, Application Insights, Prometheus, Jaeger) can consume the data.
 
@@ -191,8 +191,7 @@ Console.WriteLine($"{p.ExitCode}: {await stdout}{await stderr}");
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting `StartActivity` returns null
 
 When no listener is registered, `StartActivity` returns `null` — guard with `?.`. (This is the feature that makes instrumentation free when uncollected, not a bug.)

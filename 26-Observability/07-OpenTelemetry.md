@@ -1,6 +1,6 @@
 # OpenTelemetry
 
-## The unifying observability standard
+## What it is
 
 **OpenTelemetry (OTel)** is the vendor-neutral, open standard for generating, collecting, and exporting all three pillars — logs, metrics, traces — with broad backend support. The crucial .NET fact: the BCL's observability primitives (`ILogger`, `Meter`, `ActivitySource` — [02](02-ILogger.md)/[05](05-Metrics.md)/[06](06-Activities.md)) **are** the OTel APIs. So you instrument with the standard .NET types, and the **OTel SDK** collects and **exports** that telemetry to any compatible backend — instrument once, send anywhere, no vendor lock-in.
 
@@ -117,8 +117,7 @@ This is why OTel is the recommended observability approach for modern .NET — a
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Coding to a vendor SDK instead of OTel
 
 Couples you to one backend. Instrument with the .NET/OTel APIs and export via OTLP — swap backends freely.

@@ -1,6 +1,6 @@
 # Layouts
 
-## Arranging controls on screen
+## What it is
 
 A **layout** is a container that positions and sizes its child controls. MAUI gives you several layout types, each with a different arrangement strategy; choosing the right one (and nesting them sensibly) is most of building a responsive UI that adapts across phone, tablet, and desktop. The main ones: **Grid** (rows/columns), **StackLayout** (a line), **FlexLayout** (wrapping/flexible), and **AbsoluteLayout** (explicit coordinates).
 
@@ -112,8 +112,7 @@ Real screens nest these: a Grid for overall structure, stacks inside cells, a Co
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### CollectionView/ListView inside a StackLayout or ScrollView
 
 Stacks and ScrollViews give infinite space, defeating the list's virtualization and breaking scroll. Put scrolling list controls in a bounded Grid `*` cell, not inside a stack/ScrollView.

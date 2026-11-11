@@ -1,6 +1,6 @@
 # Serilog
 
-## Structured logging, done richly
+## What it is
 
 Serilog is the most popular third-party logging framework for .NET. It plugs into `ILogger` (so your logging code is unchanged — [02-ILogger.md](02-ILogger.md)) but adds **first-class structured logging**, **enrichment** (automatically attaching context to every log), and a huge ecosystem of **sinks** (output destinations). When you want richer structured logging than the built-in providers offer, Serilog is the common choice.
 
@@ -104,8 +104,7 @@ These aren't mutually exclusive — Serilog has an **OpenTelemetry sink** (`Writ
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Not destructuring complex objects
 
 `{Order}` calls `ToString()` (a flat string); `{@Order}` captures the object's properties as structured data. Use `@` when you want queryable fields from an object.

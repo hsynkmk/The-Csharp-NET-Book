@@ -104,8 +104,7 @@ The throughline: **metadata is what makes .NET introspectable**, and the modern 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Assuming reflection is cheap
 
 Each `GetMethod`/`GetCustomAttribute`/`Invoke` is metadata lookup + dynamic dispatch (~hundreds of ns). Cache results; compile or source-gen hot paths.

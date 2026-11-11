@@ -1,6 +1,6 @@
 # Threading & the Thread Pool
 
-## What the runtime provides
+## What it is
 
 The runtime gives you OS threads, but you rarely create them directly. Instead, almost all concurrency flows through the **thread pool** — a managed set of reusable worker threads that execute `Task`s, `async` continuations, timer callbacks, and I/O completions. Understanding the pool explains why `async`/`await` scales, why blocking it is dangerous, and why thread counts behave the way they do.
 
@@ -124,8 +124,7 @@ For background *services* in a host, prefer `BackgroundService`/`IHostedService`
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Blocking pool threads → starvation
 
 `.Result`/`.Wait()`/sync I/O on pool threads starves the pool under load (slow thread injection). Await instead. The #1 production async bug.

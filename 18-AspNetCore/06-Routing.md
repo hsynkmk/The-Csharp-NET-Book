@@ -1,6 +1,6 @@
 # Routing
 
-## Matching URLs to endpoints
+## What it is
 
 Routing maps an incoming request's **method + path** to an **endpoint** (a Minimal API handler, MVC action, Razor Page, or other terminal). Modern ASP.NET Core uses **endpoint routing**: `UseRouting` matches the request to an endpoint early in the pipeline, then `UseEndpoints`/the terminal middleware runs it — so middleware in between (auth, etc.) can see the matched endpoint's metadata.
 
@@ -123,8 +123,7 @@ Strategies: URL segment (`/v1/`), query (`?api-version=1.0`), or header. URL-seg
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Constraints aren't validation
 
 `{id:int}` ensures the route only matches integer-looking values — it doesn't validate business rules (range, existence). A non-matching value yields **404** (not 400). Validate real constraints in the handler/model.

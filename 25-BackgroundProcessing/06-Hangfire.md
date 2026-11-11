@@ -1,6 +1,6 @@
 # Hangfire
 
-## Durable background jobs with a dashboard
+## What it is
 
 Hangfire is a popular library for **durable** background jobs — fire-and-forget, delayed, and recurring — backed by persistent storage (SQL Server, PostgreSQL, Redis). Unlike an in-process `Channel<T>` queue (lost on restart — [04-QueuedBackgroundWork.md](04-QueuedBackgroundWork.md)), Hangfire **persists jobs to a database**, so they survive restarts/crashes, retry automatically on failure, and run **once across a cluster** — plus it gives you a web dashboard to monitor everything.
 
@@ -95,8 +95,7 @@ Hangfire occupies the middle ground: more durable/featureful than an in-process 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Unsecured dashboard
 
 The dashboard exposes job data and lets users requeue/trigger jobs. Don't expose it publicly — configure authorization (it's local-only by default).

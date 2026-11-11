@@ -1,6 +1,6 @@
 # Middleware
 
-## The request pipeline
+## What it is
 
 Middleware are the components that process every HTTP request in sequence — the **request pipeline**. Each middleware can inspect/modify the request, short-circuit (return early), or call the next middleware, then act on the response on the way back out. It's a **decorator chain** ([Ch17 §06](../17-HostingDIConfig/06-Decorate.md)) over the request: nested, with each layer wrapping the rest.
 
@@ -177,8 +177,7 @@ Most apps compose a handful of these in the canonical order plus a little custom
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Wrong order
 
 Auth before authentication, exception handler not outermost, static files after routing — the #1 ASP.NET Core bug. Follow the canonical order.

@@ -118,8 +118,7 @@ To inspect an assembly **without running its code** (e.g., a tool analyzing plug
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Shared contract loaded in the wrong context
 
 Causes `InvalidCastException` casting the plugin to your interface. Keep contracts in Default; return `null` from the ALC's `Load` for them.

@@ -1,6 +1,6 @@
 # Worker Services
 
-## Headless apps with no HTTP
+## What it is
 
 A **Worker Service** is a .NET app whose whole purpose is background processing — no web server, no HTTP endpoints, just hosted services running under the Generic Host. It's the project template for daemons: queue processors, scheduled jobs, message consumers, ETL pipelines, IoT gateways. Same DI/config/logging as a web app ([Ch17](../17-HostingDIConfig/README.md)), minus ASP.NET Core.
 
@@ -107,8 +107,7 @@ No relearning — `IConfiguration`, `IOptions`, and `ILogger` work identically (
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Putting heavy background work in the web app when it should be isolated
 
 A heavy/independently-scaling worker inside the API couples their scaling and failure. Split it into a dedicated Worker Service communicating via a queue/broker.

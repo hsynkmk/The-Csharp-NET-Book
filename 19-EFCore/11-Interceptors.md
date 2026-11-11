@@ -1,6 +1,6 @@
 # Interceptors
 
-## Hooking into EF's pipeline
+## What it is
 
 Interceptors let you observe and modify EF Core's operations — SQL commands, `SaveChanges`, connections, transactions — at well-defined points. They're the clean way to implement cross-cutting data concerns (auditing, soft delete, query logging, multi-tenancy stamping) without scattering that logic through your code.
 
@@ -136,8 +136,7 @@ You can also **override `SaveChangesAsync` on the `DbContext`** for save-time lo
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Interceptor lifetime mismatch
 
 An interceptor needing per-request state (current user) registered as a singleton captures stale/wrong state. Register it scoped and resolve per request; stateless interceptors can be singletons.

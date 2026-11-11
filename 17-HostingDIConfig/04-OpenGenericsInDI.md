@@ -1,6 +1,6 @@
 # Open Generics in DI
 
-## Registering a generic family in one line
+## What it is
 
 You often have a generic service (`IRepository<T>`, `IValidator<T>`, `IHandler<TCommand>`) with a single generic implementation. Registering each closed type by hand is tedious and doesn't scale. **Open generic registration** registers the whole family at once — the container closes the generic for whatever `T` is requested.
 
@@ -101,8 +101,7 @@ Open generic registration relies on the container closing the generic at runtime
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Mismatched arity
 
 `typeof(IRepository<>)` (one param) can't map to a two-param implementation. The open service and implementation must have the same number of type parameters.

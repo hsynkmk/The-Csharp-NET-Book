@@ -1,6 +1,6 @@
 # Profiling & Diagnostic Tools
 
-## Looking inside a running process
+## What it is
 
 Observability (logs/metrics/traces) tells you *what* and *where*; **profiling and diagnostic tools** let you look inside a live or captured process to answer *why* at a deeper level — CPU hot spots, allocations, GC behavior, thread stalls, memory leaks. .NET's cross-platform **`dotnet-*` diagnostic tools** work in production (no debugger), and complement the always-on telemetry pillars.
 
@@ -100,8 +100,7 @@ Telemetry detects and localizes (this route is slow, this service, memory is cli
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Optimizing without profiling
 
 Guessing the hot path wastes effort on the wrong code. Use `dotnet-counters` → `dotnet-trace` to find the *actual* bottleneck first.

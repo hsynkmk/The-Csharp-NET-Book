@@ -1,6 +1,6 @@
 # Polly
 
-## The resilience library
+## What it is
 
 Polly is the de-facto .NET resilience library — it provides composable **resilience strategies** (retry, circuit breaker, timeout, fallback, rate limiter, hedging) that you wrap around any operation. Modern Polly (v8+) is integrated into **`Microsoft.Extensions.Resilience`** and is what powers `HttpClient`'s standard resilience handler ([Ch22 §09](09-HttpResilience.md)).
 
@@ -125,8 +125,7 @@ Use the standard HTTP handler for HTTP; build custom Polly pipelines for non-HTT
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Wrong strategy order
 
 Circuit breaker inside vs outside retry, total vs per-attempt timeout placement — order changes behavior. Use the standard order (total timeout → retry → breaker → per-attempt timeout → call) and reason about what each layer sees.

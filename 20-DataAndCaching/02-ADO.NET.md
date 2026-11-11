@@ -1,6 +1,6 @@
 # ADO.NET
 
-## The foundation under every data library
+## What it is
 
 ADO.NET is the low-level data-access API that **everything else is built on** — EF Core, Dapper, and the database providers all sit on top of `DbConnection`, `DbCommand`, and `DbDataReader`. You rarely use it directly (Dapper/EF are more productive), but understanding it explains connection pooling, parameterization, and what the higher layers actually do.
 
@@ -124,8 +124,7 @@ For everyday queries, use **Dapper** ([01-Dapper.md](01-Dapper.md)) or **EF Core
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Holding connections open
 
 The biggest ADO.NET mistake — keeping a connection open across work ties up a pool slot; many held connections exhaust the pool → "timeout obtaining a connection." Open late, dispose early; let pooling handle reuse.

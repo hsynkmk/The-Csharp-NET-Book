@@ -1,6 +1,6 @@
 # gRPC
 
-## High-performance, contract-first RPC
+## What it is
 
 gRPC is a remote-procedure-call framework: you define a **service contract** in a `.proto` file, and gRPC generates strongly-typed client and server code. It serializes with **Protocol Buffers** (compact binary) over **HTTP/2** (multiplexed, streaming). It's the go-to for efficient, typed **service-to-service** communication where you control both ends — faster and more contract-rigorous than JSON-over-HTTP. The .NET implementation is `grpc-dotnet` (`Grpc.AspNetCore`).
 
@@ -157,8 +157,7 @@ gRPC-Web enables Blazor WebAssembly and JS clients to call gRPC services (with s
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Using gRPC for public/browser APIs
 
 Browsers need gRPC-Web (with limitations), and gRPC's binary contracts are less convenient for public consumers than REST/JSON. Use gRPC for service-to-service; REST at the public/browser edge.

@@ -1,6 +1,6 @@
 # JSON Web Tokens (JWT)
 
-## Stateless, self-contained tokens
+## What it is
 
 A JWT is a signed, self-contained token carrying **claims** about the caller. The server issues it at login; the client sends it on each request (`Authorization: Bearer <token>`); the server **validates the signature** and reads the claims — without a database lookup or server-side session. This statelessness makes JWTs the default for APIs, SPAs, mobile apps, and microservices.
 
@@ -122,8 +122,7 @@ Signing keys must be **rotatable** (in case of compromise, and as good hygiene).
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Putting secrets in the payload
 
 JWTs are **encoded, not encrypted** — anyone can read the claims. Never include passwords, secrets, or sensitive PII. The signature protects integrity, not confidentiality.

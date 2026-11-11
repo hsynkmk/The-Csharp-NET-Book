@@ -1,6 +1,6 @@
 # Retry
 
-## Re-attempting transient failures
+## What it is
 
 Retry is the most basic resilience strategy: when an operation fails **transiently** (a network blip, a transient DB deadlock, a momentary 503), try again — the second attempt often succeeds. Done well, retry turns intermittent failures invisible; done badly, it amplifies outages and corrupts data. The art is in **what** you retry, **how** you back off, and **whether the operation is safe to repeat**.
 
@@ -101,8 +101,7 @@ Size the total timeout to accommodate the retry policy (or accept fewer retries)
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Retrying non-idempotent operations
 
 Retrying a POST/charge/increment can **duplicate** it if the first attempt succeeded but the response was lost. Retry only idempotent operations, or use an **idempotency key** the server dedupes on.

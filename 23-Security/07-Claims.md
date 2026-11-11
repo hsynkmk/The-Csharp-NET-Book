@@ -1,6 +1,6 @@
 # Claims
 
-## The identity model
+## What it is
 
 A **claim** is a statement about a user — `name = Alice`, `email = alice@x.com`, `role = Admin`, `permission = orders:write`. The authenticated user is a **`ClaimsPrincipal`** (`HttpContext.User`) containing one or more **`ClaimsIdentity`** objects, each holding **`Claim`**s. This claims model is the universal currency of .NET auth: authentication produces claims, authorization consumes them.
 
@@ -112,8 +112,7 @@ Prefer **fine-grained permission claims** (`permission: orders:write`) over coar
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Expecting IdP claim names to match .NET defaults
 
 External IdPs emit their own claim names (`roles` vs `role`, `tid` vs `tenant_id`). Map them (`NameClaimType`/`RoleClaimType`/`ClaimActions`) so `IsInRole`/policies work.

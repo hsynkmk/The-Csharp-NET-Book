@@ -1,6 +1,6 @@
 # Querying
 
-## LINQ to Entities → SQL
+## What it is
 
 EF Core translates LINQ queries over `DbSet<T>` into SQL, executes them on the database, and materializes the results into entities. You write C#; EF generates SQL. The key skills: knowing **what translates** (and what silently doesn't), projecting efficiently, controlling tracking, and shaping joins.
 
@@ -188,8 +188,7 @@ See [Chapter 06 §05](../06-LINQ/05-StandardOperators.md) and [Chapter 11 §10](
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### N+1 from lazy loading / loops
 
 The #1 EF perf bug. Avoid lazy loading; use `Include` or projection; detect via query logging.

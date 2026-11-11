@@ -1,6 +1,6 @@
 # Azure Service Bus
 
-## Microsoft's managed enterprise message broker
+## What it is
 
 Azure Service Bus is a fully-managed, cloud message broker — the Azure-native choice for reliable enterprise messaging. It offers **queues** (point-to-point) and **topics/subscriptions** (pub-sub), with enterprise features: sessions (ordered/grouped processing), dead-lettering, scheduled/deferred messages, duplicate detection, and transactions. The .NET SDK is `Azure.Messaging.ServiceBus`.
 
@@ -132,8 +132,7 @@ Choose **Service Bus** for managed enterprise messaging on Azure (sessions, dead
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting to complete messages
 
 Not calling `CompleteMessageAsync` (with peek-lock) means the lock eventually expires and the message is **redelivered** → reprocessed. Complete on success; abandon/dead-letter on failure.

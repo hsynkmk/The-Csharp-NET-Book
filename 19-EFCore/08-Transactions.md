@@ -1,6 +1,6 @@
 # Transactions
 
-## Atomic units of work
+## What it is
 
 A transaction groups operations so they **all** succeed or **all** roll back — no partial state. EF Core gives you transactions implicitly (per `SaveChanges`) and explicitly (spanning multiple saves or raw commands). The goal: keep your data consistent even when something fails midway.
 
@@ -137,8 +137,7 @@ This is a key distributed-systems principle: design so a single local transactio
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Multiple `SaveChanges` for one logical operation
 
 Each `SaveChanges` is its own transaction; a failure between them leaves partial state. Make all related changes and `SaveChanges` **once**, or wrap multiple saves in an explicit transaction.

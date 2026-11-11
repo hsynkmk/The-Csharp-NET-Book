@@ -1,6 +1,6 @@
 # The Generic Host
 
-## The universal application model
+## What it is
 
 The **Generic Host** is the shared skeleton of every modern .NET application — web APIs, console workers, gRPC services, desktop apps. It wires together **dependency injection**, **configuration**, **logging**, and **lifetime management** into one consistent object, so the machinery is the same whether you're building Kestrel or a background daemon. Learn it once; it applies everywhere.
 
@@ -162,8 +162,7 @@ This is the canonical .NET worker: host + DI + config + options + a `BackgroundS
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Heavy work in `StartAsync`
 
 Blocks host startup (the app isn't "up" until all `StartAsync` complete). Put long-running work in `BackgroundService.ExecuteAsync`, which runs after startup.

@@ -1,6 +1,6 @@
 # Relationships
 
-## Modeling how entities relate
+## What it is
 
 Relationships map foreign keys and navigations between entities: one-to-many (a customer has many orders), one-to-one (a user has one profile), many-to-many (products have many tags). EF Core configures these by **convention**, **data annotations**, or the **fluent API** — with the fluent API giving the most control.
 
@@ -157,8 +157,7 @@ Avoid lazy loading (N+1 — [02-Querying.md](02-Querying.md)). Use `Include` or 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Cascade delete surprises
 
 A required relationship defaults to `Cascade` — deleting a principal silently deletes all dependents. Set `OnDelete` deliberately; consider `Restrict` or soft delete.

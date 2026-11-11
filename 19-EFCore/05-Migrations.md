@@ -1,6 +1,6 @@
 # Migrations
 
-## Evolving the database schema with your model
+## What it is
 
 Migrations are versioned, code-generated scripts that bring the database schema in line with your EF model as it changes over time. You modify your entities, generate a migration (a diff), and apply it — keeping schema changes in source control, reviewable, and repeatable across environments.
 
@@ -113,8 +113,7 @@ b.Entity<Category>().HasData(
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Auto-migrate on startup across instances
 
 `Database.Migrate()` in app startup with multiple replicas races (concurrent schema changes) and couples deploys to migration success. Apply migrations as a controlled, single-run deploy step.

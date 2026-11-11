@@ -1,6 +1,6 @@
 # Integrations
 
-## Backing services in one call
+## What it is
 
 Real apps depend on databases, caches, message brokers, and cloud services. Wiring each one means: start it (locally), inject its connection string, register a client in DI, add health checks, add telemetry, add resilience — repetitive and easy to get inconsistent. Aspire **integrations** (formerly "components") collapse all of that into a couple of method calls. There are **two halves**: a **hosting integration** used in the AppHost to *provision/orchestrate* the resource, and a **client integration** used in a service to *consume* it with a fully-wired, instrumented client.
 
@@ -104,8 +104,7 @@ This replaces manual `AddDbContext` + connection-string plumbing; EF Core querie
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Confusing hosting vs client integration
 
 `AddPostgres` (AppHost — runs the server) is **not** `AddNpgsqlDataSource` (service — connects a client). You need the **hosting** integration to provision and the **client** integration to consume, tied by name. Using only one half leaves the wiring broken.

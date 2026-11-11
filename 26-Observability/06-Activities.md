@@ -1,6 +1,6 @@
 # Activities & Distributed Tracing
 
-## The traces pillar
+## What it is
 
 A **trace** follows one request across services, recording each step (**span**) with timing and parent/child relationships — the pillar that shows *where time went* and *where a failure occurred* in a distributed call ([01-WhatIsObservability.md](01-WhatIsObservability.md)). In .NET, a span is an **`Activity`**, created from an **`ActivitySource`** — which **is** the OpenTelemetry tracing API ([Ch14 §03](../14-BCL/03-Diagnostics.md)).
 
@@ -106,8 +106,7 @@ Sampling controls trace cost while keeping enough data to diagnose problems. **T
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Not propagating context across non-HTTP boundaries
 
 HTTP propagates `traceparent` automatically; **messaging/queues don't** — you must propagate the context in message headers, or the trace breaks at the queue ([Ch24](../24-Messaging/README.md)).

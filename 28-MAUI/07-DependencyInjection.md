@@ -1,6 +1,6 @@
 # Dependency Injection
 
-## The same container you already know
+## What it is
 
 MAUI is built on the .NET **Generic Host** ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)), so it uses the **exact same DI container** as ASP.NET Core and worker services — `Microsoft.Extensions.DependencyInjection`. You register services, pages, and view-models in `MauiProgram`, and the framework constructs them with their dependencies injected. Everything you know about DI lifetimes, captive dependencies, and registration ([Ch17 §02–03](../17-HostingDIConfig/02-DependencyInjection.md)) applies directly — MAUI just adds the wrinkle that *pages and view-models* are also resolved from the container.
 
@@ -97,8 +97,7 @@ Prefer constructor injection; reserve manual resolution (service location) for e
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Singleton page/VM holding stale state
 
 A singleton detail page reuses the same instance (and its old state) on every navigation. Use **transient** for pages/VMs that should be fresh per navigation; singleton only for persistent roots.

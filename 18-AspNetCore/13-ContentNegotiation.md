@@ -1,6 +1,6 @@
 # Content Negotiation
 
-## Serving the right format
+## What it is
 
 Content negotiation is how the server picks a **response format** based on what the client asks for (the `Accept` header) and what the server can produce. The same endpoint can return JSON, XML, or another format depending on the client. In practice, modern APIs are JSON-first, but understanding negotiation matters for interop and correctness.
 
@@ -104,8 +104,7 @@ Most APIs simply return JSON; reach for negotiation/other formats only for genui
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Expecting Minimal APIs to negotiate
 
 Minimal APIs serialize to JSON; they don't run content negotiation. Return a specific format explicitly (`Results.Json`/`Text`/`Bytes`/`File`).

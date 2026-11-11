@@ -1,6 +1,6 @@
 # DbContextFactory
 
-## When the scoped DbContext doesn't fit
+## What it is
 
 The default `AddDbContext` gives you a **scoped** `DbContext` — one per request, injected into your services. That's perfect for typical request/response apps. But some scenarios don't have a clean "scope per operation" or need **multiple contexts at once** — and there, injecting a single scoped context breaks (it's not thread-safe — [01-DbContext.md](01-DbContext.md)). For these, use **`IDbContextFactory<T>`**: you create (and own) a context on demand.
 
@@ -117,8 +117,7 @@ The crucial difference from injected scoped contexts: with the factory, **you cr
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Sharing one context across parallel tasks
 
 The error that drives people to the factory: "A second operation was started on this context." A `DbContext` is single-threaded — use a context per parallel task via the factory.

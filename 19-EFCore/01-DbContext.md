@@ -1,6 +1,6 @@
 # DbContext
 
-## The unit of work and gateway to the database
+## What it is
 
 `DbContext` is the heart of EF Core: it represents a **session** with the database, exposes your tables as `DbSet<T>` properties, tracks changes to entities, and translates LINQ queries to SQL. It's simultaneously a **unit of work** (batches changes and saves them together) and a set of **repositories** (`DbSet<T>` per entity) — which is why wrapping it in *another* repository/UoW layer is often redundant ([Ch36](../36-BestPractices/README.md)).
 
@@ -123,8 +123,7 @@ await using var ctx = await factory.CreateDbContextAsync();   // you own it → 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Sharing a `DbContext` across threads
 
 Not thread-safe → "second operation started on this context" / corruption. One context per unit of work; use `IDbContextFactory` for parallelism.

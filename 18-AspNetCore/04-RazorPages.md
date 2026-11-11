@@ -1,6 +1,6 @@
 # Razor Pages
 
-## Page-based server-rendered UI
+## What it is
 
 Razor Pages is ASP.NET Core's model for **page-centric, server-rendered web UI**. Where MVC routes to controller *actions*, Razor Pages routes to *pages* — each page is a `.cshtml` template (markup + Razor syntax) paired with a `PageModel` class (its handlers and state). It's simpler than MVC for form-driven, page-oriented apps (admin panels, CRUD UIs, content sites).
 
@@ -169,8 +169,7 @@ Use **Razor Pages** for straightforward server-rendered, form-based pages (CRUD 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting `@page`
 
 A `.cshtml` without the `@page` directive isn't a routable Razor Page (it's treated as an MVC view). The directive must be the first line.

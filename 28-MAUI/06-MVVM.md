@@ -1,6 +1,6 @@
 # MVVM
 
-## Separating UI from logic
+## What it is
 
 **MVVM** (Model-View-ViewModel) is the dominant architectural pattern for XAML UIs (MAUI, WPF, WinUI). It separates the **View** (XAML — what the user sees), the **ViewModel** (C# — UI state and commands, with no UI-framework references), and the **Model** (your domain data/services). The View **binds** to the ViewModel ([02-XAML.md](02-XAML.md)) rather than calling logic in code-behind — which makes the logic **testable** (no UI required), reusable across views, and cleanly separated from presentation.
 
@@ -127,8 +127,7 @@ A plain `List<T>` won't notify the UI — the list would appear static. Use `Obs
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### UI types in the ViewModel
 
 Referencing `Page`/`Button`/`DisplayAlert` in a ViewModel breaks testability and the separation. Abstract UI concerns (dialogs, navigation) behind injected interfaces so the ViewModel stays UI-free.

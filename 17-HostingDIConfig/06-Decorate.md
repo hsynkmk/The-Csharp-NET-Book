@@ -1,6 +1,6 @@
 # Decorating Services
 
-## Wrapping a service to add behavior
+## What it is
 
 The **decorator pattern** wraps a service in another implementation of the same interface to add cross-cutting behavior — logging, caching, retry, metrics, validation — **without modifying the original**. In DI, you register a decorator that takes the inner service as a dependency.
 
@@ -104,8 +104,7 @@ Decorators are the DI-level tool. For HTTP-wide concerns use middleware/handlers
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Wrong decorator order
 
 `Logging(Caching(Real))` logs every call; `Caching(Logging(Real))` logs only misses. Order the chain to match your intent.

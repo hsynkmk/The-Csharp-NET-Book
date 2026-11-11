@@ -1,6 +1,6 @@
 # Navigation
 
-## Moving between pages
+## What it is
 
 A multi-screen app needs **navigation** — moving between pages, passing data, going back. MAUI offers two main models: **Shell** (a structured, URI-based navigation host that's the recommended default) and **`NavigationPage`** stack navigation (lower-level, push/pop). Plus **modal** pages for interruptions. Choosing Shell up front gives you a consistent app structure (flyout, tabs, routes) with far less boilerplate.
 
@@ -123,8 +123,7 @@ Register pages and view-models in DI ([07-DependencyInjection.md](07-DependencyI
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting to register a detail route
 
 `GoToAsync("some/route")` to an unregistered route fails. Register non-flyout/tab pages with `Routing.RegisterRoute`.

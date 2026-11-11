@@ -1,6 +1,6 @@
 # Dependency Injection (the Container)
 
-## The built-in container
+## What it is
 
 `Microsoft.Extensions.DependencyInjection` is .NET's built-in IoC container — the engine behind every host. You **register** services (mapping abstractions to implementations) in `IServiceCollection`, the host **builds** an `IServiceProvider`, and it **resolves** dependency graphs by constructor injection.
 
@@ -147,8 +147,7 @@ Exception: instances **you** provide via `AddSingleton<T>(instance)` are **not**
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Service-locator instead of injection
 
 Injecting `IServiceProvider` and calling `GetService` in business logic hides dependencies. Inject the specific abstractions (Ch36 §12).

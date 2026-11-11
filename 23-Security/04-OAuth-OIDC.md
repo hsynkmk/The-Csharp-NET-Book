@@ -1,6 +1,6 @@
 # OAuth 2.0 & OpenID Connect
 
-## Delegated authorization and authentication
+## What it is
 
 **OAuth 2.0** is a framework for **delegated authorization** — letting an app access resources on a user's behalf without handling their password (the user authenticates with a provider, which issues the app a token). **OpenID Connect (OIDC)** is an authentication layer **on top of** OAuth — it adds a standard way to establish *who the user is* (an **id token**) and a discovery mechanism. Together they're how modern apps do "Sign in with Google/Microsoft/Auth0" and enterprise SSO, **outsourcing** auth to an identity provider (IdP).
 
@@ -126,8 +126,7 @@ Delegating to an IdP offloads the hardest, riskiest work (account security, MFA,
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Using deprecated flows
 
 The **implicit** flow (token in the redirect URL) and **resource-owner-password** flow are insecure/deprecated. Use **Authorization Code + PKCE** for user login, client credentials for service-to-service.

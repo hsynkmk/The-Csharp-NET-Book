@@ -1,6 +1,6 @@
 # Platform-Specific Code
 
-## Sharing most, specializing some
+## What it is
 
 MAUI's promise is one codebase, but each platform genuinely differs — APIs, permissions, lifecycle, idioms. The art is sharing the **majority** of code (often 80–95%) while cleanly isolating the per-platform bits. MAUI offers several mechanisms at different granularities: **conditional compilation** (`#if`), **partial classes** per platform, **`OnPlatform`** values in XAML, **platform folders**, and the **Essentials** APIs that already abstract common device features. Choosing the right tool keeps platform code contained instead of scattered.
 
@@ -123,8 +123,7 @@ Handler mappers let you reach the native control (`handler.PlatformView`) for pl
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Writing platform code Essentials already provides
 
 Reinventing GPS/battery/preferences with `#if` when Essentials covers it. Check Essentials first — it abstracts most device features with no platform branching.

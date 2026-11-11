@@ -1,6 +1,6 @@
 # Azure Functions
 
-## Serverless event-driven compute
+## What it is
 
 **Azure Functions** is Azure's serverless compute platform: you write small functions that run **in response to events** — an HTTP request, a queue message, a timer, a blob upload — and Azure handles the hosting, scaling (including scale-to-zero), and infrastructure. You pay per execution (on the Consumption plan), and the platform scales out automatically under load. For .NET, the modern model is the **isolated worker** (.NET 8+, current in .NET 10): your function runs in its **own process**, decoupled from the Functions host, giving you full control over the runtime, DI, middleware, and .NET version.
 
@@ -96,8 +96,7 @@ New .NET versions run on Azure Functions **only in the isolated worker model**. 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Using the legacy in-process model for new apps
 
 The in-process model is being retired. Use the **isolated worker** model (.NET 8+) for new Functions — full DI/middleware, any .NET version, no host coupling.

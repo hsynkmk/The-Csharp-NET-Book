@@ -1,6 +1,6 @@
 # Configuration Layering
 
-## Overriding settings across sources
+## What it is
 
 Layering is configuration's defining feature: multiple providers ([08-ConfigProviders.md](08-ConfigProviders.md)) merge into one `IConfiguration`, and **later sources override earlier ones** for the same key. This is what enables "base defaults in JSON, environment-specific overrides, secrets from the environment, ad-hoc overrides from the command line" — each layer refining the one below.
 
@@ -93,8 +93,7 @@ The pattern: **non-secret defaults in committed JSON** (base + per-environment),
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Misunderstanding precedence
 
 Later providers override earlier ones. If an env var isn't taking effect, it's likely registered before the JSON that overrides it (the host defaults handle the common case — env > JSON). Check the order.

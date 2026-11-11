@@ -1,6 +1,6 @@
 # Numerics
 
-## The numeric toolbox
+## What it is
 
 Beyond the primitive numeric types (Ch01 §02), the BCL provides math functions, arbitrary-precision integers, complex numbers, random generation, and bit manipulation. This file maps them and the correctness traps (especially around `Random` and floating point).
 
@@ -192,8 +192,7 @@ Integer overflow **wraps silently by default**. Use `checked` (or the project se
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### `Math.Round` banker's rounding
 
 Defaults to round-half-to-even (2.5 → 2). Pass `MidpointRounding.AwayFromZero` for conventional rounding.

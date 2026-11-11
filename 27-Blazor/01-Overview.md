@@ -1,6 +1,6 @@
 # Blazor — The Mental Model
 
-## C# in the browser, components everywhere
+## What it is
 
 Blazor is .NET's framework for building **interactive web UIs in C#** instead of JavaScript. You compose your UI from **components** — self-contained units of markup + C# logic — and Blazor handles turning that into HTML, wiring up events, and updating the DOM when state changes. The radical part: the *same component model* runs in several very different environments — on the server over a WebSocket, in the browser via WebAssembly, or inside a native app — and you pick *where* a component runs per-component via **render modes** ([02-RenderModes.md](02-RenderModes.md)).
 
@@ -100,8 +100,7 @@ Release overview: [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#blazor).
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Assuming Blazor is one thing
 
 "Blazor" is a component model with *multiple* render modes (Server, WebAssembly, Auto, Hybrid, static SSR). Each has very different runtime characteristics (latency, offline, payload size). The render mode — not "Blazor" — determines behavior.

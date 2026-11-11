@@ -1,6 +1,6 @@
 # XAML
 
-## Declarative UI markup
+## What it is
 
 XAML (eXtensible Application Markup Language) is an XML-based language for describing UI declaratively. In MAUI, a page is typically a `.xaml` file (the layout) paired with a `.xaml.cs` **code-behind** (the C# logic). XAML maps elements to .NET objects and attributes to properties — `<Button Text="Save" />` constructs a `Button` and sets its `Text`. It's the idiomatic way to build MAUI UI (though you *can* build everything in C#), and it pairs naturally with **data binding** and **MVVM** ([06-MVVM.md](06-MVVM.md)).
 
@@ -108,8 +108,7 @@ A `Style` with a `TargetType` and no `x:Key` is an **implicit style** — applie
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting `BindingContext`
 
 `{Binding Foo}` resolves against the element's `BindingContext` (inherited down the tree). If it's not set (or set to the wrong object), bindings silently produce nothing. Set the page's `BindingContext` to its view-model ([06-MVVM.md](06-MVVM.md)).

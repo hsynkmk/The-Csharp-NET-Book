@@ -1,6 +1,6 @@
 # Delegating Handlers
 
-## Middleware for outbound HTTP
+## What it is
 
 A `DelegatingHandler` is a component in the **outbound HTTP pipeline** — the client-side equivalent of ASP.NET Core middleware ([Ch18 §05](../18-AspNetCore/05-Middleware.md)). Each handler wraps the next, so it can inspect/modify the request on the way out and the response on the way back. This is where cross-cutting concerns for outbound calls live: authentication, logging, metrics, retry, correlation headers.
 
@@ -120,8 +120,7 @@ For **resilience** specifically (retry, circuit breaker, timeout), don't hand-ro
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Wrong order
 
 Handlers wrap in registration order (first = outermost). A logging handler outermost logs retries; innermost logs only the final attempt. Order deliberately based on what each should see.

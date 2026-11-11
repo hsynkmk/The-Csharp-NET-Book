@@ -1,6 +1,6 @@
 # Authentication vs Authorization
 
-## The two halves of access control
+## What it is
 
 Security in a web app has two distinct questions, and conflating them is a common source of bugs and vulnerabilities:
 
@@ -93,8 +93,7 @@ ASP.NET Core returns these automatically: an unauthenticated request to a protec
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Confusing AuthN and AuthZ
 
 They're distinct: authentication establishes *who*, authorization decides *what they can do*. A valid token (authenticated) doesn't mean the user is allowed to do everything (authorization is separate).

@@ -1,6 +1,6 @@
 # Owned Types & Value Objects
 
-## Modeling parts of an entity that aren't their own entity
+## What it is
 
 Some types are conceptually **part of** an entity, not independent things with their own identity — an `Address` belongs to a `Customer`; `Money` is a value, not a row to look up. **Owned types** let EF map these as components of the owner, with no separate key or `DbSet` — supporting clean domain modeling (value objects) and reducing table sprawl.
 
@@ -117,8 +117,7 @@ Because owned data is part of the owner's record (or JSON column), it's loaded w
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Using owned types for things with identity
 
 If the "owned" thing is actually an independent entity (queried on its own, shared, has its own lifecycle), model it as a related entity, not owned. Owned = value with no identity.

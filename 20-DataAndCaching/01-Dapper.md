@@ -1,6 +1,6 @@
 # Dapper
 
-## The micro-ORM
+## What it is
 
 Dapper is a tiny, fast data-access library that maps SQL query results to objects — without EF Core's change tracking, migrations, or LINQ translation. You write the SQL; Dapper handles parameterization and materialization. It's the go-to when you want **SQL control + speed** and don't need EF's higher-level features.
 
@@ -136,8 +136,7 @@ When **not** to: rich domain modeling with change tracking, schema migrations, a
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### String concatenation → SQL injection
 
 The cardinal sin. Always pass parameters via the anonymous object; never interpolate user input into the SQL.

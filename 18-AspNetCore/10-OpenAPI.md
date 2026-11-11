@@ -1,6 +1,6 @@
 # OpenAPI
 
-## Describing your API
+## What it is
 
 OpenAPI (formerly Swagger) is a standard, machine-readable description of an HTTP API — its endpoints, parameters, request/response shapes, and status codes — as a JSON/YAML document. From it, tools generate interactive docs, client SDKs, and test collections. ASP.NET Core can produce this document for you.
 
@@ -126,8 +126,7 @@ builder.Services.AddOpenApi(options =>
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Built-in package doesn't include a UI
 
 `AddOpenApi`/`MapOpenApi` generate the **document** only. For an interactive page, add a UI (Scalar, Swashbuckle UI, etc.) pointed at the doc — don't expect a UI out of the box (unlike old Swashbuckle).

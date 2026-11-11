@@ -1,6 +1,6 @@
 # Minimal APIs
 
-## Endpoints as lambdas
+## What it is
 
 Minimal APIs (.NET 6+, matured in 7/8) let you define HTTP endpoints as **route handlers** — lambdas or methods mapped to routes — with no controller class ceremony. Parameters bind automatically from the route, query, body, headers, and DI. They're the modern default for APIs and microservices.
 
@@ -171,8 +171,7 @@ This is a key reason Minimal APIs are favored for cloud-native/serverless .NET. 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Wrong binding source inference
 
 A complex type binds from the body, a simple type from query/route. If binding isn't what you expect, be explicit (`[FromQuery]`, `[FromBody]`, etc.). Only one body parameter per request.

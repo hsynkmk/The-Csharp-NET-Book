@@ -1,6 +1,6 @@
 # Authorization
 
-## Deciding what an authenticated user can do
+## What it is
 
 Authorization runs **after** authentication ([01-AuthN-vs-AuthZ.md](01-AuthN-vs-AuthZ.md)) and decides whether the established identity may perform an action or access a resource. ASP.NET Core offers a progression of models — from simple "must be logged in" to fine-grained, **policy-based** authorization with custom requirements and handlers. Policy-based is the recommended, flexible default.
 
@@ -129,8 +129,7 @@ With a fallback policy requiring authentication, every endpoint is protected by 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting to protect an endpoint
 
 Endpoints are public by default — a missing `[Authorize]` is an open door. Use a **fallback policy** (deny by default) + `[AllowAnonymous]` opt-outs.

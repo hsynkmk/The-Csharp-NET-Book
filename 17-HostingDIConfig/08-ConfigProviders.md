@@ -1,6 +1,6 @@
 # Configuration Providers
 
-## Sources that feed IConfiguration
+## What it is
 
 A **configuration provider** reads settings from a source (a JSON file, environment variables, command line, a secret store) and contributes them as string key/value pairs into the merged `IConfiguration` ([07-IConfiguration.md](07-IConfiguration.md)). The provider model is what lets one `IConfiguration` transparently combine many sources — and it's extensible (you can write your own).
 
@@ -119,8 +119,7 @@ Centralized config services reduce config drift across many services/instances a
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Wrong env-var separator
 
 Environment variables use `__` (double underscore) for hierarchy, not `:`. `Worker__MaxRetries`, not `Worker:MaxRetries`.

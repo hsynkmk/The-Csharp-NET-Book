@@ -1,6 +1,6 @@
 # Performance
 
-## Where EF Core apps get slow
+## What it is
 
 EF Core makes data access easy — and easy to make slow. The common culprits: N+1 queries, fetching too much, tracking when you don't need it, chatty round-trips, and over-materializing. Most EF performance wins come from a handful of patterns. As always: **measure first** ([Ch32](../32-Performance/README.md)) — log the SQL and find the actual hot queries before optimizing.
 
@@ -152,8 +152,7 @@ A query filtering/sorting on an unindexed column does a full table scan. Add ind
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### N+1 from lazy loading / loops
 
 The dominant EF perf bug. Disable lazy loading; use `Include`/projection; detect via SQL logging.

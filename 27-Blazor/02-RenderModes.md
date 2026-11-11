@@ -1,6 +1,6 @@
 # Render Modes
 
-## The single most important Blazor decision
+## What it is
 
 In modern Blazor (.NET 8+, current in .NET 10), every interactive component runs in a **render mode** that determines *where its C# executes and how interactivity is delivered*. This isn't a cosmetic setting — it dictates latency, offline capability, download size, server load, and what APIs you can call. Choosing render modes well is the central architectural decision in a Blazor app.
 
@@ -97,8 +97,7 @@ You can **mix** modes in one app: static SSR for the marketing pages, Server for
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Lifecycle runs twice (prerendering)
 
 With prerendering on, `OnInitializedAsync` runs during the server prerender *and* again when the component becomes interactive — duplicating data fetches. Cache state across the two phases (`PersistentComponentState`) or disable prerender for that component ([07-Lifecycle.md](07-Lifecycle.md)).

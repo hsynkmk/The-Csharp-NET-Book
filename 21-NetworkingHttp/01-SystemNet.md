@@ -1,6 +1,6 @@
 # Networking (`System.Net.*`)
 
-## The networking stack in the BCL
+## What it is
 
 `System.Net.*` spans from high-level HTTP clients down to raw sockets: `HttpClient` (HTTP/1.1, HTTP/2, HTTP/3), DNS resolution, `IPAddress`/`IPEndPoint`, `Socket`, and lower-level building blocks. This file maps the stack and the must-know correctness rules (especially `HttpClient` lifetime).
 
@@ -136,8 +136,7 @@ Use `Uri`/`UriBuilder` rather than string concatenation for URLs — they handle
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### `new HttpClient()` per request
 
 Exhausts sockets under load (`TIME_WAIT` buildup). Reuse a shared instance or use `IHttpClientFactory` ([Ch21](README.md)).

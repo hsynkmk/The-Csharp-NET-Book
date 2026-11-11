@@ -1,6 +1,6 @@
 # Validation
 
-## Checking incoming data
+## What it is
 
 Validation ensures request data meets your rules **before** it reaches business logic, returning a clear **400 Bad Request** (with details) when it doesn't. This is *request/input* validation — distinct from options validation ([Ch17 §12](../17-HostingDIConfig/12-OptionsValidation.md)) and argument guards (Ch36 §08). The three approaches: DataAnnotations, FluentValidation, and Minimal-API validation.
 
@@ -158,8 +158,7 @@ FluentValidation remains a good choice for complex rule sets. The built-in pipel
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Expecting automatic validation in Minimal APIs (pre-.NET 10)
 
 MVC's `[ApiController]` auto-validates; Minimal APIs historically did not. Add an endpoint filter, use `.AddValidation()` (.NET 10), or FluentValidation.

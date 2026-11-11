@@ -1,6 +1,6 @@
 # Global Query Filters
 
-## Automatic WHERE clauses on every query
+## What it is
 
 A global query filter is a predicate EF Core **automatically adds to every query** for an entity type — so you don't have to remember to write `Where(x => !x.IsDeleted)` or `Where(x => x.TenantId == current)` everywhere. The two dominant uses: **soft delete** (hide deleted rows) and **multi-tenancy** (show only the current tenant's rows).
 
@@ -102,8 +102,7 @@ Query filters apply to **navigations and `Include`s** too — a `Customer.Orders
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Soft delete filter without the write interceptor (or vice versa)
 
 The filter hides deleted rows on read; the interceptor turns deletes into flag-updates on write. You need **both** — filter alone doesn't soft-delete; interceptor alone leaves deleted rows visible.

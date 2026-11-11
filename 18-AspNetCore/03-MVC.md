@@ -1,6 +1,6 @@
 # MVC Controllers
 
-## Convention-based endpoints in classes
+## What it is
 
 MVC (Model-View-Controller) organizes endpoints into **controller classes** with **action methods**. It predates Minimal APIs and remains the choice for larger APIs/apps that benefit from conventions, attribute routing on classes, built-in model binding/validation, and the rich filter pipeline. For APIs you typically use **API controllers** (the "VC" without server-rendered views).
 
@@ -165,8 +165,7 @@ For page-centric server-rendered UI, **Razor Pages** ([04-RazorPages.md](04-Razo
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting `[ApiController]`
 
 Without it you lose automatic 400 validation, binding inference, and ProblemDetails — you'd hand-write `if (!ModelState.IsValid) return BadRequest(...)`. Add it to API controllers.

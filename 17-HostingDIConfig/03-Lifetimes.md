@@ -1,6 +1,6 @@
 # Service Lifetimes
 
-## The three lifetimes
+## What it is
 
 A lifetime answers "how many instances, and how long do they live?" Choosing wrong causes either subtle state-sharing bugs or the dreaded **captive dependency**. There are three:
 
@@ -135,8 +135,7 @@ If a singleton has mutable state, protect it (`Interlocked`, `lock`, concurrent 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Singleton → Scoped captive dependency
 
 The classic bug — a `DbContext` (scoped, not thread-safe) trapped in a singleton, shared across concurrent requests → corruption. Use `CreateScope()` per work item. Scope validation catches it in Development.

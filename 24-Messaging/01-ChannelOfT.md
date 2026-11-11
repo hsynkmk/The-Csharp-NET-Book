@@ -1,6 +1,6 @@
 # Channel&lt;T&gt;
 
-## In-process producer-consumer
+## What it is
 
 `Channel<T>` is the BCL's async-first producer-consumer queue: producers write items, consumers read them, with optional bounding for back-pressure — all without blocking threads. It's the **in-process** foundation for decoupling work (an API handler hands work to a background consumer) before you reach for an out-of-process broker.
 
@@ -104,8 +104,7 @@ Use **`Channel<T>`** for in-process decoupling where losing in-flight items on r
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Unbounded channel + fast producer
 
 Unbounded + a producer outpacing the consumer = unbounded memory growth (effectively a leak). Use a **bounded** channel for back-pressure unless you're certain.

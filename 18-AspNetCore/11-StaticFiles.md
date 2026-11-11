@@ -1,6 +1,6 @@
 # Static Files
 
-## Serving files from disk
+## What it is
 
 Static file middleware serves files (HTML, CSS, JS, images, fonts) directly from a folder — by default `wwwroot` — without routing through endpoints. It's how SPAs, Blazor WebAssembly, and any app with client assets ship their static content.
 
@@ -113,8 +113,7 @@ For Razor/Blazor apps this replaces manual `UseStaticFiles` tuning with build-ti
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### `UseStaticFiles` placed after routing/auth
 
 Serving public assets then pays routing/auth cost unnecessarily (and may be blocked by auth). Place it early — unless you intend to protect the files.

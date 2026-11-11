@@ -1,6 +1,6 @@
 # Reliability & Scale
 
-## Making background work production-grade
+## What it is
 
 Background work has reliability concerns request handlers don't: it must shut down gracefully (without losing in-flight work), survive crashes, run correctly across multiple instances, and not silently fail. This file ties together the cross-cutting reliability patterns — graceful shutdown, idempotency, exactly-once vs at-least-once, scaling out (leader election/distributed locks), and the outbox.
 
@@ -131,8 +131,7 @@ A queue silently backing up or a worker silently dying is a common production in
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Dropping in-flight work on shutdown
 
 Ignoring the stopping token / not bounding work means in-flight items are killed on deploy. Honor cancellation, finish within `ShutdownTimeout`, and make work resumable (durable) for what can't finish.

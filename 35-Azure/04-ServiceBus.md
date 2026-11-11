@@ -1,6 +1,6 @@
 # Azure Service Bus
 
-## Enterprise messaging on Azure
+## What it is
 
 **Azure Service Bus** is Azure's fully-managed enterprise message broker — the cloud equivalent of RabbitMQ ([Ch24 §03](../24-Messaging/03-RabbitMQ.md)) — for reliable, asynchronous, decoupled communication between services. It offers **queues** (point-to-point) and **topics/subscriptions** (publish-subscribe), with enterprise features: **sessions** (ordered/grouped processing), **dead-lettering** (poison-message handling), scheduled/deferred delivery, duplicate detection, and transactions. The .NET client is `Azure.Messaging.ServiceBus`, following the standard Azure SDK pattern ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)) — construct with a namespace + `DefaultAzureCredential`, register in DI.
 
@@ -97,8 +97,7 @@ These are why Service Bus is "enterprise" messaging vs a simple queue — it sup
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Non-idempotent handlers (at-least-once)
 
 Service Bus redelivers on failure/lock-expiry, so a handler can run more than once per message. Make handlers **idempotent** (dedupe by id, or use duplicate detection) — never assume exactly-once ([Ch24 §07](../24-Messaging/07-Patterns.md)).

@@ -1,6 +1,6 @@
 # Metrics
 
-## The metrics pillar
+## What it is
 
 Metrics are numeric measurements aggregated over time — requests/sec, error rate, p99 latency, queue depth, active connections — the cheap, always-on pillar for dashboards, alerting, and trends ([01-WhatIsObservability.md](01-WhatIsObservability.md)). .NET's metrics API is **`System.Diagnostics.Metrics`** (`Meter`, `Counter`, `Histogram`, gauges), which **is** the OpenTelemetry metrics API ([Ch14 §03](../14-BCL/03-Diagnostics.md)) — so instrumenting with it is OTel-ready.
 
@@ -100,8 +100,7 @@ Locally, **`dotnet-counters`** ([09-Profiling.md](09-Profiling.md)) shows live m
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### High-cardinality dimensions
 
 Tagging metrics with user/request/order ids explodes time-series count → overwhelmed/expensive backend. Use only **low-cardinality** dimensions; put ids in logs/traces.

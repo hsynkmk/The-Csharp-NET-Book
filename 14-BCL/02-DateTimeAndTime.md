@@ -1,6 +1,6 @@
 # Date, Time & Time Zones
 
-## The most error-prone corner of the BCL
+## What it is
 
 Date/time handling causes more subtle production bugs than almost anything else: ambiguous `DateTime.Kind`, time-zone math, daylight-saving transitions, untestable `DateTime.Now`. This file gives you the decision rules: which type to use when, how to store time correctly, and how to make time testable.
 
@@ -167,8 +167,7 @@ fake.Advance(TimeSpan.FromHours(1));   // move time forward deterministically
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### `DateTime.Now` vs `UtcNow`
 
 `Now` is local (zone-dependent, DST-affected, machine-dependent). Use **`UtcNow`** for timestamps and logic; `Now` only for local display.

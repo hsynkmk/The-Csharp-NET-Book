@@ -1,6 +1,6 @@
 # Logging Primer
 
-## `ILogger<T>` — the logging abstraction
+## What it is
 
 The host wires up logging so you can inject **`ILogger<T>`** anywhere and write structured, level-filtered, multi-destination logs. This primer covers everyday usage; **Chapter 26 (Observability)** covers the full pipeline (providers, OpenTelemetry, Serilog, distributed tracing).
 
@@ -119,8 +119,7 @@ In production you typically route to a structured sink (Serilog → Seq/Elastics
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### String interpolation instead of templates
 
 `LogInformation($"...{x}...")` loses structured fields and formats even when filtered out. Use `LogInformation("...{X}...", x)`.

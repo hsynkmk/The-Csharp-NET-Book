@@ -1,6 +1,6 @@
 # Queued Background Work
 
-## Offloading work from the request path
+## What it is
 
 The most common background pattern: a request handler **enqueues** work and returns immediately; a `BackgroundService` **dequeues** and processes it. This decouples request latency from work duration — the user gets a fast 202 response, the slow work (email, report, external API call) happens off the request thread. In-process, this uses a **`Channel<T>`** ([Ch24 §01](../24-Messaging/01-ChannelOfT.md)); the consumer is a hosted service ([02-BackgroundService.md](02-BackgroundService.md)).
 
@@ -150,8 +150,7 @@ Match the durability to the work's importance.
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Sharing a scoped service across items
 
 The #1 bug — injecting a scoped `DbContext` into the singleton consumer, or reusing one scope for all items. Create a **fresh scope per item**.

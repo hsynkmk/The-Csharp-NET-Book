@@ -1,6 +1,6 @@
 # P/Invoke Internals
 
-## What happens at the boundary
+## What it is
 
 When managed code calls a native function, the runtime can't just `call` the address — managed and native code disagree about calling conventions, data layout, string encoding, error reporting, and (critically) how the GC interacts with the thread. The runtime bridges this with a **marshaling stub**: generated glue code that converts arguments, transitions the GC mode, calls the native function, and converts results back.
 

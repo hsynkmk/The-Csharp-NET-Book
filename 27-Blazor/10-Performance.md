@@ -1,6 +1,6 @@
 # Performance
 
-## What costs what
+## What it is
 
 Blazor performance has two faces: **render efficiency** (how much work each UI update does — relevant to all render modes) and **mode-specific costs** (circuit/latency for Server, download/runtime for WebAssembly — [02-RenderModes.md](02-RenderModes.md)). Most performance problems come from rendering too much, too often, or shipping too large a payload. The fixes are targeted: render less (`ShouldRender`, `@key`), render fewer rows (virtualization), and shrink the WASM payload (trimming, AOT, lazy loading).
 
@@ -96,8 +96,7 @@ The render path (the markup expressions and `BuildRenderTree`) runs on every ren
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Wrong `ShouldRender` → stale UI
 
 Returning `false` when state *did* change leaves outdated content on screen. Use `ShouldRender` only for measured hot spots, with correct change detection.

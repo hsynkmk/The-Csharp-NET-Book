@@ -1,6 +1,6 @@
 # HybridCache
 
-## The best of both, with stampede protection (.NET 9+)
+## What it is
 
 `HybridCache` is the modern caching API that combines an in-process **L1** cache (fast, like `IMemoryCache`) with an optional distributed **L2** cache (shared, like `IDistributedCache`) behind one interface — and adds the things both raw caches lack: **stampede protection**, built-in **serialization**, and **tag-based invalidation**. For most new apps, `HybridCache` is the recommended caching abstraction.
 
@@ -127,8 +127,7 @@ When raw caches suffice: trivial per-instance caching with no stampede risk (jus
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Expecting it pre-.NET 9
 
 `HybridCache` requires .NET 9+ (the `Microsoft.Extensions.Caching.Hybrid` package). On older runtimes, layer `IMemoryCache` + `IDistributedCache` manually (and add your own stampede protection).

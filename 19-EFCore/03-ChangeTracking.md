@@ -1,6 +1,6 @@
 # Change Tracking
 
-## How EF knows what to save
+## What it is
 
 When you query tracked entities, modify them, and call `SaveChanges`, EF Core figures out exactly which INSERTs, UPDATEs, and DELETEs to emit. The mechanism is the **change tracker**: it holds a snapshot of each tracked entity and compares current values to detect changes.
 
@@ -116,8 +116,7 @@ For updating/deleting **many rows**, these are far faster than load-modify-save 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting that mutating a tracked entity is enough
 
 You don't call `Update()` on a tracked entity — just mutate it and `SaveChanges`. Calling `Update` on an already-tracked entity needlessly marks all columns modified.

@@ -1,6 +1,6 @@
 # Quartz.NET
 
-## A full-featured job scheduler
+## What it is
 
 Quartz.NET is a mature, enterprise job-scheduling library — the .NET port of Java's Quartz. Where Hangfire emphasizes durable *queued jobs* with a dashboard, Quartz emphasizes **rich scheduling**: jobs, triggers (cron, calendar, interval), misfire handling, calendars (exclude holidays), and clustering for high-availability scheduling across instances. Use it when scheduling is the central concern and you need fine-grained control.
 
@@ -97,8 +97,7 @@ Choose **Quartz.NET** when scheduling is complex (multiple/calendar triggers, mi
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Using Quartz for simple intervals
 
 Quartz is heavyweight for "every 30 seconds." Use `PeriodicTimer` in a `BackgroundService` for simple intervals; reserve Quartz for genuinely complex scheduling.

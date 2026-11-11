@@ -1,6 +1,6 @@
 # IDistributedCache
 
-## Caching shared across instances
+## What it is
 
 `IDistributedCache` is an abstraction over an **out-of-process, shared** cache — most commonly **Redis** — so all instances of your app see the same cached data. Where `IMemoryCache` is per-instance (each server has its own copy), a distributed cache is the single source of cached truth across a load-balanced or scaled-out deployment.
 
@@ -118,8 +118,7 @@ Use **`IMemoryCache`** for hot per-instance data; **`IDistributedCache`** when i
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Treating it like IMemoryCache (forgetting serialization cost)
 
 Every access serializes + does a network round-trip. Don't cache tiny cheap values, and use an efficient serializer. It's not free like in-process caching.

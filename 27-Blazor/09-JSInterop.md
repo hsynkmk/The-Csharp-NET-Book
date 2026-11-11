@@ -1,6 +1,6 @@
 # JavaScript Interop
 
-## When C# isn't enough
+## What it is
 
 Blazor lets you write UI in C#, but the browser's APIs are JavaScript — and some things have no .NET equivalent: a charting library, a maps SDK, `localStorage`, the clipboard, focus management, a date picker widget. **JS interop** bridges the gap: you call JavaScript from C# (`IJSRuntime`) and call C# from JavaScript. Use it as a targeted escape hatch — most UI logic stays in C# ([01-Overview.md](01-Overview.md)); reach for JS only for browser APIs Blazor doesn't wrap.
 
@@ -115,8 +115,7 @@ JS interop **cannot run during prerendering / static SSR** — there's no live J
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### JS interop during prerender / `OnInitialized`
 
 There's no JS runtime during prerendering and the DOM doesn't exist during init. Do interop in `OnAfterRenderAsync(firstRender)`.

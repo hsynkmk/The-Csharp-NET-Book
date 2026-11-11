@@ -1,6 +1,6 @@
 # Components
 
-## The building blocks
+## What it is
 
 A Blazor component is a `.razor` file that compiles to a C# class deriving from `ComponentBase`. It combines **markup** (HTML + Razor `@`-syntax) with a **`@code`** block (fields, methods, parameters). Components are the unit of composition, reuse, and state ([01-Overview.md](01-Overview.md)). Mastering how data flows *into* a component (parameters, cascading values) and *out* via fragments and callbacks is most of Blazor.
 
@@ -133,8 +133,7 @@ Without `@key`, reordering a list can cause Blazor to reuse the wrong component 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Mutating a parameter
 
 Parameters are owned by the parent; mutating one is overwritten on the next parent render. Copy to a private field for mutable working state.

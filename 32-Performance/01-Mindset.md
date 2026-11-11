@@ -1,6 +1,6 @@
 # Performance Mindset
 
-## Measure, don't guess
+## What it is
 
 The single most important rule of performance work: **measure, don't guess.** Developers' intuition about *where* a program spends its time is famously, reliably wrong — the bottleneck is almost never where you think. Optimizing based on a hunch wastes effort on code that doesn't matter (and often makes it more complex and buggier) while the real hot path goes untouched. The discipline is: **profile first** to find the actual bottleneck, optimize *that*, then **measure again** to confirm the change helped. Everything in this chapter — BenchmarkDotNet ([02-BenchmarkDotNet.md](02-BenchmarkDotNet.md)), the `dotnet-*` tools ([03](03-DotnetCounters.md)–[05](05-DotnetDump.md)), profilers ([06](06-PerfView.md)–[08](08-JetBrainsTools.md)) — exists to replace guessing with data.
 
@@ -105,8 +105,7 @@ Measurements only matter if they reflect reality:
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Optimizing without measuring
 
 Editing code based on a hunch wastes effort on the wrong place and adds complexity/bugs. Always **profile first**, then optimize the proven bottleneck.

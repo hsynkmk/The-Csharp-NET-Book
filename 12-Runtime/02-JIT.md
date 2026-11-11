@@ -158,8 +158,7 @@ export DOTNET_TC_QuickJitForLoops=0
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Benchmarking cold (Tier 0) code
 
 Measuring a method's first few calls measures Tier 0 + JIT time, not steady-state. Use BenchmarkDotNet (it warms up to Tier 1) — never a naive `Stopwatch` on first call.

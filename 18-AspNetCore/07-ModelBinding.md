@@ -1,6 +1,6 @@
 # Model Binding
 
-## From HTTP to typed parameters
+## What it is
 
 Model binding converts raw HTTP data (route values, query string, headers, request body, form fields) into the typed parameters and model objects your handlers/actions receive. It's why you write `(int id, Product product)` instead of parsing `HttpRequest` by hand.
 
@@ -150,8 +150,7 @@ app.MapGet("/me", (
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Wrong source inference
 
 A type binds from the body when you expected query (or vice versa). Be explicit with `[FromQuery]`/`[FromBody]`/`[FromRoute]` when inference isn't what you want. Only one body param allowed.

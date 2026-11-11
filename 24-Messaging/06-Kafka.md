@@ -1,6 +1,6 @@
 # Kafka
 
-## A distributed event log, not a traditional queue
+## What it is
 
 Apache Kafka is fundamentally different from RabbitMQ/Service Bus: it's a **distributed, append-only log** of events, not a queue that deletes messages on consumption. Producers append events to **topics** (split into **partitions**); consumers read by tracking their **offset** (position) in the log. Messages are **retained** (for days/forever), so multiple consumers can read independently and **replay** history. The .NET client is `Confluent.Kafka`.
 
@@ -131,8 +131,7 @@ The mental shift: Kafka is a **durable event log you read by position**, not a *
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Treating Kafka like a queue
 
 Messages aren't deleted on consumption — they're retained and read by offset. Thinking "consume = remove" leads to confusion (e.g., expecting a message to be gone, or not understanding consumer groups/replay).

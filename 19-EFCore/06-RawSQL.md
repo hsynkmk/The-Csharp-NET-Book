@@ -1,6 +1,6 @@
 # Raw SQL
 
-## When LINQ isn't enough
+## What it is
 
 Sometimes you need SQL EF can't generate: a complex query, a stored procedure, a database-specific feature, or a bulk operation. EF Core lets you drop to raw SQL while staying integrated with the context — and, critically, while staying **safe from SQL injection** if you use the parameterized APIs.
 
@@ -125,8 +125,7 @@ When **not** to: ordinary CRUD/queries LINQ handles fine (you lose translation/p
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Interpolated string into a `...Raw` method → injection
 
 `FromSqlRaw($"...{userInput}...")` concatenates *before* EF sees it — injectable. Use `FromSql` (non-Raw) with interpolation, or pass explicit parameters to `Raw`.

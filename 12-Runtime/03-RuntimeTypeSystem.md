@@ -110,8 +110,7 @@ Static fields aren't in instances — they live in storage referenced by the MT 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Boxing in disguise
 
 Passing a struct to an `object`/non-generic-interface parameter, putting it in a non-generic collection, or string-formatting it can box. Use generics and `Span<T>` to stay unboxed. (Ch03 §07, Ch31 §03.)

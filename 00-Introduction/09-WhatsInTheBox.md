@@ -1,6 +1,6 @@
 # What's in the Box — SDK, Runtimes, Tooling
 
-## SDK vs Runtime — install the right thing
+## What it is
 
 The single most common beginner confusion:
 

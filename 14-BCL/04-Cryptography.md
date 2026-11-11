@@ -1,6 +1,6 @@
 # Cryptography
 
-## What the BCL gives you (and the rule above all rules)
+## What it is
 
 `System.Security.Cryptography` provides secure random generation, hashing, HMACs, symmetric and asymmetric encryption, key derivation, and digital signatures — production-grade implementations backed by the OS crypto libraries.
 
@@ -185,8 +185,7 @@ Post-quantum migration matters mostly for **data that must stay confidential for
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Using `Random` for secrets
 
 Predictable → forgeable tokens/keys. Use `RandomNumberGenerator`.

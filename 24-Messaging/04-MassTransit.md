@@ -1,6 +1,6 @@
 # MassTransit
 
-## A messaging abstraction over brokers
+## What it is
 
 MassTransit is a .NET messaging framework that sits **above** the raw broker clients (RabbitMQ, Azure Service Bus, Amazon SQS, Kafka), giving you a consistent, higher-level programming model: strongly-typed messages, consumers, automatic retries, dead-lettering, sagas, and the outbox pattern — without hand-coding exchanges, acks, and routing. You write consumers; MassTransit handles the broker plumbing.
 
@@ -138,8 +138,7 @@ Your consumers and messages stay the same; the transport changes. This lets you 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Confusing Send and Publish
 
 `Send` (command, one consumer) vs `Publish` (event, all subscribers). Publishing a command or sending an event misroutes intent. Model commands and events distinctly.

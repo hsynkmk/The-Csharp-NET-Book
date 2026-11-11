@@ -1,6 +1,6 @@
 # Sockets
 
-## Below HTTP — raw TCP and UDP
+## What it is
 
 Most networking uses HTTP (`HttpClient`) or higher-level protocols (gRPC, SignalR). But sometimes you need the raw transport: implementing a custom protocol, a game server, a proxy, a low-latency service, or talking to legacy/binary systems. `System.Net.Sockets` gives you TCP and UDP directly.
 
@@ -113,8 +113,7 @@ For almost everything else, use a **higher-level protocol**: **HTTP** (`HttpClie
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Treating TCP reads as messages
 
 TCP is a byte stream — a read may return partial or multiple messages. Implement **framing** (length-prefix/delimiter) and use `ReadExactlyAsync`; don't assume one read = one message.

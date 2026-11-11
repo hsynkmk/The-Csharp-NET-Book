@@ -1,6 +1,6 @@
 # HttpClient
 
-## The client for HTTP
+## What it is
 
 `HttpClient` is the .NET type for making HTTP requests — calling REST APIs, downloading files, talking to other services. It's a high-level wrapper over `SocketsHttpHandler` (the managed HTTP engine — [Ch21 §01](01-SystemNet.md)) that handles connection pooling, HTTP/2 and HTTP/3, redirects, compression, and more.
 
@@ -130,8 +130,7 @@ var request = new HttpRequestMessage(HttpMethod.Get, url) {
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### `new HttpClient()` per request
 
 The cardinal HTTP bug — socket exhaustion (`TIME_WAIT` buildup) under load. Reuse a shared instance or use `IHttpClientFactory` ([03-IHttpClientFactory.md](03-IHttpClientFactory.md)). (Covered there in depth.)

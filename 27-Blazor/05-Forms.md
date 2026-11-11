@@ -1,6 +1,6 @@
 # Forms and Validation
 
-## `EditForm` — model-bound forms
+## What it is
 
 Blazor's form story centers on **`EditForm`**, which binds to a model object, tracks edit state, and integrates validation. You bind inputs to model properties with Blazor's built-in input components (`InputText`, `InputNumber`, `InputSelect`, `InputCheckbox`, `InputDate`, `InputTextArea`), and `EditForm` raises `OnValidSubmit`/`OnInvalidSubmit` based on validation results.
 
@@ -109,8 +109,7 @@ This lets forms work *without* an interactive render mode — the form posts ove
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting the validator component
 
 Without `<DataAnnotationsValidator />` (or a FluentValidation validator) inside the `EditForm`, attributes are ignored and the form always "passes." Add the validator.

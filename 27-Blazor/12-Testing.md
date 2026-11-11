@@ -1,6 +1,6 @@
 # Testing Components with bUnit
 
-## Unit-testing the UI
+## What it is
 
 Components contain real logic — conditional rendering, event handling, parameter reactions, state changes — and that logic deserves tests. **bUnit** is the de-facto Blazor component testing library: it renders a component in-memory (no browser, no server), lets you inspect the rendered markup, trigger events, pass parameters, inject services, and assert on the result. It runs on a standard test runner (xUnit/NUnit/MSTest — [Ch31 Testing](../31-Testing/README.md)) and is fast because there's no real DOM or network.
 
@@ -123,8 +123,7 @@ JSInterop.VerifyInvoke("getWindowWidth");          // assert the call happened
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Asserting before async render settles
 
 Asserting immediately after `RenderComponent` for a component with async lifecycle sees the pre-data state. Use `WaitForState`/`WaitForAssertion`.

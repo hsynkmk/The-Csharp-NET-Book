@@ -1,6 +1,6 @@
 # Rate Limiting
 
-## Protecting your API from overload
+## What it is
 
 Rate limiting caps how many requests a client (or the whole app) can make in a time window — protecting against abuse, accidental floods, and resource exhaustion, and ensuring fair use. ASP.NET Core has **built-in rate limiting** middleware (`Microsoft.AspNetCore.RateLimiting`, .NET 7+) with several algorithms.
 
@@ -124,8 +124,7 @@ Rate limiting protects *your* app from *clients*; resilience protects your app f
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Global instead of per-client limits
 
 A single shared limit lets one abuser starve everyone. Partition by user/API-key/IP with `PartitionedRateLimiter`.

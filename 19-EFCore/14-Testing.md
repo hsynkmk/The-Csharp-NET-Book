@@ -1,6 +1,6 @@
 # Testing EF Core Code
 
-## How do you test data-access logic?
+## What it is
 
 Testing code that uses `DbContext` raises a question: do you mock EF, use a fake provider, or hit a real database? The answer depends on what you're testing — and the popular shortcut (the InMemory provider) has serious traps. The fidelity ladder: **InMemory** (low) → **SQLite in-memory** (medium) → **Testcontainers** (high, real DB).
 
@@ -109,8 +109,7 @@ Match the test type to what you're verifying; don't integration-test pure busine
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Mocking `DbContext`/`DbSet`
 
 You test the mock, not EF; it misses translation/async/constraint behavior. Mock a repository interface, or use a real provider.

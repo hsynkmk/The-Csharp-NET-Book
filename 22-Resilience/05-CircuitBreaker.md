@@ -1,6 +1,6 @@
 # Circuit Breaker
 
-## Fail fast when a dependency is down
+## What it is
 
 When a downstream service is genuinely down or overloaded, **retrying every request just makes it worse** — you pile load on a struggling service, and every caller waits through timeouts. A **circuit breaker** detects sustained failure and "trips open" — short-circuiting subsequent calls (failing them **immediately**, without even trying) for a cooldown period — then cautiously tests whether the service has recovered. It's the antidote to cascading failure ([01-WhyResilience.md](01-WhyResilience.md)).
 
@@ -102,8 +102,7 @@ Critically, the circuit breaker's **state is shared across all calls** through t
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Building the pipeline per call → no shared state
 
 The breaker tracks failures **across** calls; a new pipeline per call resets that state, so it never trips. Build/register the pipeline once and reuse it.

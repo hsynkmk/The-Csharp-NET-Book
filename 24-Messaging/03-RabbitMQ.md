@@ -1,6 +1,6 @@
 # RabbitMQ
 
-## A message broker for cross-service messaging
+## What it is
 
 RabbitMQ is a popular, mature **message broker** — an out-of-process server that durably holds messages between producers and consumers. Unlike an in-process `Channel<T>`, it persists messages (survives restarts), delivers across services/machines, and provides acknowledgments, routing, and retries. It implements the AMQP protocol; the .NET client is `RabbitMQ.Client`.
 
@@ -129,8 +129,7 @@ A low prefetch spreads work fairly across consumers (a slow consumer doesn't hog
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### `autoAck: true` loses messages on crash
 
 Auto-ack removes a message on delivery, before processing. A crash mid-processing loses it. Use **manual ack** (`autoAck: false`) and ack only after success — the basis of at-least-once delivery.

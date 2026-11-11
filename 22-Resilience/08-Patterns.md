@@ -1,6 +1,6 @@
 # Application-Level Resilience Patterns
 
-## Beyond Polly — resilience in the architecture
+## What it is
 
 Polly strategies (retry, breaker, timeout — [02](02-Polly.md)) handle resilience at the **call** level. But true resilience is also an **architectural** concern: how do you keep data consistent and operations recoverable across services when failures are inevitable? This file covers the application-level patterns — **idempotency**, the **outbox**, **sagas/compensation**, and graceful degradation — that complement the call-level strategies. (These are introduced for messaging in [Ch24 §07](../24-Messaging/07-Patterns.md) and background work in [Ch25 §08](../25-BackgroundProcessing/08-ReliabilityAndScale.md); here they're framed as resilience.)
 
@@ -95,8 +95,7 @@ No single layer suffices: Polly handles call-level faults, but without idempoten
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Call-level resilience without idempotency
 
 Retry/hedging re-run operations — without idempotency, they corrupt data (double charges). Idempotency is the foundation that makes retries safe.

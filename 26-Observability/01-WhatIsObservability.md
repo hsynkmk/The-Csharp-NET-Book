@@ -1,6 +1,6 @@
 # What Is Observability
 
-## Knowing what your system is doing
+## What it is
 
 **Observability** is the ability to understand a system's internal state from its external outputs — to answer "what is it doing right now?", "why is it slow?", "what failed and why?" without attaching a debugger. In distributed systems where you can't step through code across services, observability is how you operate, debug, and trust production. It rests on **three pillars**: **logs**, **metrics**, and **traces**.
 
@@ -95,8 +95,7 @@ Good observability is about capturing the **right signal** (high-value events, m
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Relying on one pillar
 
 Metrics alone can't tell you *why*; logs alone can't show trends; traces alone lack detail. Use all three and **correlate** them (shared trace id).

@@ -1,6 +1,6 @@
 # SignalR
 
-## Real-time, server-to-client push
+## What it is
 
 SignalR is ASP.NET Core's library for **real-time** communication — the server can **push** messages to connected clients (and clients invoke server methods) without the client polling. It powers live dashboards, chat, notifications, collaborative editing, live sports/trading feeds — anything where the server needs to update clients as things happen. It abstracts the transport (WebSockets, with fallbacks) behind a simple **hub** API.
 
@@ -143,8 +143,7 @@ A SignalR connection can outlive the access token it was opened with. Before .NE
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### No backplane when scaled out
 
 Multiple instances without a Redis backplane / Azure SignalR → clients miss messages from other instances. Add a backplane (and sticky sessions) for scale-out. The #1 SignalR scaling bug.

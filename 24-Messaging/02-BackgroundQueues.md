@@ -1,6 +1,6 @@
 # Background Queues
 
-## A hosted service that drains a channel
+## What it is
 
 The standard in-process job pattern: a **`Channel<T>`** ([01-ChannelOfT.md](01-ChannelOfT.md)) holds queued work, and a **`BackgroundService`** ([Ch17 §01](../17-HostingDIConfig/01-GenericHost.md)) consumes it. Producers (API endpoints, other services) enqueue and return immediately; the background worker processes items independently. This decouples request latency from work duration without any external broker.
 
@@ -117,8 +117,7 @@ The in-memory background queue is the lightweight first step; the broker is the 
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Sharing one `DbContext`/scoped service across items
 
 The singleton worker can't hold scoped services. Create a **scope per item** and resolve scoped services from it — else you share one `DbContext` across all items (corruption).

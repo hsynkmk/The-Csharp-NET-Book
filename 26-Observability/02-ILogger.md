@@ -1,6 +1,6 @@
 # ILogger & Structured Logging
 
-## The logging pillar
+## What it is
 
 `ILogger<T>` is .NET's logging abstraction and the foundation of the **logs** pillar. It's introduced in [Ch17 §14](../17-HostingDIConfig/14-LoggingPrimer.md) (everyday usage); this file goes deeper on **structured logging**, scopes, the `[LoggerMessage]` source generator, and how logs fit observability (correlation with traces).
 
@@ -101,8 +101,7 @@ Logs are the **detailed-event** pillar ([01-WhatIsObservability.md](01-WhatIsObs
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### String interpolation instead of templates
 
 Loses structured fields and formats even when filtered out. Use `"...{Named}...", arg` — the cardinal logging rule.

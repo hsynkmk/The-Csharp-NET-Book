@@ -1,6 +1,6 @@
 # IMemoryCache
 
-## In-process caching
+## What it is
 
 `IMemoryCache` stores objects in the app's own memory, keyed by a string (or any object key). It's the fastest cache — no serialization, no network — for data you read far more than you compute/fetch: reference data, expensive query results, computed values. It lives in the process, so it's per-instance (not shared across servers).
 
@@ -116,8 +116,7 @@ When **not** to: data that must be **consistent across instances** (use a distri
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Unbounded cache → OOM
 
 Caching high-cardinality keys without a `SizeLimit` exhausts memory. Set a limit and declare per-entry `Size`; cap what you cache.

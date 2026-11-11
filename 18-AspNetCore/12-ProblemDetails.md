@@ -1,6 +1,6 @@
 # Problem Details & Error Handling
 
-## A standard shape for HTTP errors
+## What it is
 
 When an API returns an error, clients need a **consistent, machine-readable** body — not ad-hoc JSON that differs per endpoint. **Problem Details** (RFC 7807 / RFC 9457) is that standard: a JSON object with `type`, `title`, `status`, `detail`, and `instance` fields, served as `application/problem+json`. ASP.NET Core produces it for you.
 
@@ -135,8 +135,7 @@ Use 4xx for client errors (don't return 500 for bad input), 5xx for server fault
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Inconsistent error shapes
 
 Some endpoints returning `{ "error": "..." }`, others ProblemDetails. Standardize on ProblemDetails everywhere (`AddProblemDetails` + `UseExceptionHandler` + `UseStatusCodePages`).

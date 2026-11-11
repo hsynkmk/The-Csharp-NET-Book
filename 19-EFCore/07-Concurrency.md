@@ -1,6 +1,6 @@
 # Concurrency
 
-## The lost-update problem
+## What it is
 
 When two users load the same record, both edit it, and both save, the second save silently **overwrites** the first — a lost update. EF Core's **optimistic concurrency** detects this: it checks, at save time, whether the row changed since you loaded it, and throws if so, letting you handle the conflict instead of clobbering data.
 
@@ -126,8 +126,7 @@ A transaction doesn't prevent the lost-update problem across requests (the two s
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### No concurrency token = silent lost updates
 
 Without a token, the last save wins silently, overwriting others' changes — often unnoticed until data is wrong. Add a rowversion to entities edited by multiple users.

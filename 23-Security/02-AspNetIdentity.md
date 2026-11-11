@@ -1,6 +1,6 @@
 # ASP.NET Core Identity
 
-## A full membership system
+## What it is
 
 ASP.NET Core Identity is a complete user-management framework: it stores users, hashes passwords, manages roles and claims, and handles email confirmation, password reset, two-factor auth, and account lockout. When your app **owns** its user accounts (registration, login, password management), Identity gives you the secure, battle-tested machinery so you don't build (and get wrong) password hashing and account flows yourself.
 
@@ -106,8 +106,7 @@ A major architectural decision: **own** authentication (Identity) or **delegate*
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Rolling your own user/password system
 
 The biggest security mistake — fast/unsalted password hashing, no lockout, guessable reset tokens. Use Identity (or an external IdP). It gets the hard parts right.

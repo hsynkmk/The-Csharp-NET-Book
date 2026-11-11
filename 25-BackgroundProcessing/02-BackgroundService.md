@@ -1,6 +1,6 @@
 # BackgroundService
 
-## The base class for long-running loops
+## What it is
 
 `BackgroundService` is an abstract base class implementing `IHostedService` for the common case: a component that runs a **continuous loop** for the app's lifetime. You override one method — `ExecuteAsync(stoppingToken)` — and the base class wires up the start/stop lifecycle correctly (avoiding the "long work in `StartAsync`" trap from [01-HostedServices.md](01-HostedServices.md)).
 
@@ -128,8 +128,7 @@ The most common shapes: periodic work (`PeriodicTimer`), queue consumption (chan
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Ignoring the stopping token
 
 Not forwarding `stoppingToken` (or using `Thread.Sleep`) means the service won't shut down promptly → forced termination, dropped work. Pass the token to every async call; use `Task.Delay(..., token)`.

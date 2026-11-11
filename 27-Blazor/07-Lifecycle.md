@@ -1,6 +1,6 @@
 # Component Lifecycle
 
-## The sequence of a component's life
+## What it is
 
 Every Blazor component goes through a defined **lifecycle**: it's created, given parameters, initialized, rendered, possibly re-rendered many times, and finally disposed. `ComponentBase` exposes virtual methods at each stage; overriding the right one — and understanding *when* and *how often* each runs — is essential to fetching data correctly, doing JS interop safely, and avoiding bugs like double-fetches and leaks.
 
@@ -107,8 +107,7 @@ This matters acutely in **Interactive Server**, where components live in a serve
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Data fetch in `OnInitialized` that depends on a parameter
 
 It won't re-run when the parameter changes (same component reused). Fetch parameter-dependent data in `OnParametersSetAsync`.

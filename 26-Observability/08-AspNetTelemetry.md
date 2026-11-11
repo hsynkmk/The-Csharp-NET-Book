@@ -1,6 +1,6 @@
 # Built-in ASP.NET Core Telemetry
 
-## You get a lot for free
+## What it is
 
 Modern .NET frameworks are **instrumented out of the box** — ASP.NET Core, `HttpClient`, EF Core, and the runtime itself emit metrics and activities via the standard APIs ([05](05-Metrics.md)/[06](06-Activities.md)). Once you wire up OpenTelemetry ([07-OpenTelemetry.md](07-OpenTelemetry.md)), you get rich traces and metrics with **almost no custom code** — you only add instrumentation for your *business* operations.
 
@@ -101,8 +101,7 @@ The combination is powerful: wire up OTel + the instrumentation libraries, and y
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Not registering custom sources/meters
 
 Auto-instrumentation covers framework components; your custom `ActivitySource`/`Meter` need `AddSource`/`AddMeter` or your business telemetry isn't exported.

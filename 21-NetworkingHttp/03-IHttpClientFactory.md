@@ -1,6 +1,6 @@
 # IHttpClientFactory
 
-## The right way to create HttpClients
+## What it is
 
 `IHttpClientFactory` is the recommended way to obtain `HttpClient` instances. It solves two problems that plague naive `HttpClient` usage: **socket exhaustion** (from creating clients per request) and **stale DNS** (from a single never-rotated static client). It manages the underlying handler pool, integrates with DI, and is the foundation for resilience and cross-cutting handlers.
 
@@ -122,8 +122,7 @@ This is why the factory matters beyond lifetime management: it composes the hand
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### `new HttpClient()` per request
 
 Socket exhaustion under load. Use the factory (`CreateClient`/typed clients). The reason `IHttpClientFactory` exists.

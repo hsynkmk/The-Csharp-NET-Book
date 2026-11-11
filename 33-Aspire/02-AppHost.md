@@ -1,6 +1,6 @@
 # The AppHost and the App Model
 
-## Describing your distributed app in C#
+## What it is
 
 The **AppHost** is the heart of Aspire: a small console project that describes your entire distributed application as a **graph of resources** — projects, containers, databases, caches, brokers — and their relationships, using a fluent C# API. Running the AppHost (`dotnet run` / F5) launches the whole graph locally, wired together, with the dashboard ([06-Dashboard.md](06-Dashboard.md)). The AppHost is the **single source of truth** for what your app is made of — replacing docker-compose files and manual launch scripts with type-safe, refactorable C#.
 
@@ -99,8 +99,7 @@ The result: one command brings up a coherent, wired, observable system — the s
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Forgetting `WithReference`
 
 Without `WithReference`, the consumer doesn't get the dependency's connection string/URL — service discovery has nothing to resolve, and the client integration ([05-Integrations.md](05-Integrations.md)) can't connect. The reference is what wires the graph.

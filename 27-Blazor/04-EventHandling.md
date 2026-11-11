@@ -1,6 +1,6 @@
 # Event Handling
 
-## Wiring DOM events to C#
+## What it is
 
 Blazor lets you attach C# methods to DOM events with `@on{event}` directives — `@onclick`, `@oninput`, `@onchange`, `@onkeydown`, `@onsubmit`, and so on. The handler runs C# (in the browser for WebAssembly, on the server over the circuit for Interactive Server — [02-RenderModes.md](02-RenderModes.md)), and **after the handler returns, the component automatically re-renders** — you usually don't call `StateHasChanged` yourself.
 
@@ -119,8 +119,7 @@ Note `InvokeAsync` — when updating state from a thread that isn't the renderer
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### `async void` handlers
 
 An `async void` handler can't be awaited — exceptions escape and Blazor can't track completion or re-render reliably. Use `async Task`.

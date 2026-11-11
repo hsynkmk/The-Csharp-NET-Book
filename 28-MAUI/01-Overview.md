@@ -1,6 +1,6 @@
 # .NET MAUI — Overview
 
-## One codebase, four platforms
+## What it is
 
 .NET MAUI (Multi-platform App UI) is the framework for building **native client apps for iOS, Android, macOS, and Windows from a single C# codebase**. It's the evolution of Xamarin.Forms, rebuilt on the modern .NET runtime and unified project system. You write your UI once (in XAML or C#), and MAUI maps your controls onto each platform's **native** controls — a MAUI `Button` becomes a `UIButton` on iOS, an `Android.Widget.Button` on Android, and so on. The result looks and feels native because it *is* native, not a web view or a custom-drawn imitation.
 
@@ -107,8 +107,7 @@ See [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#client-and-desktop).
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Expecting "write once, run identically everywhere"
 
 Platforms differ (navigation idioms, permissions, status bars, lifecycle). MAUI shares most code but you'll still handle platform specifics ([08-PlatformSpecific.md](08-PlatformSpecific.md)) and test on each target. It's "write once, *adapt* where needed," not pixel-identical everywhere.
