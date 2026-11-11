@@ -556,6 +556,115 @@ What changed:
 
 ---
 
+## C# 15
+
+## Problem 16: Replace a fake union with a C# 15 union
+
+```csharp
+// Before: object + type tests, no exhaustiveness
+object Parse(string input) => int.TryParse(input, out var n) ? n : new ParseError(input);
+string Describe(object r) => r switch { int n => $"number {n}", ParseError e => $"error: {e.Input}", _ => throw new UnreachableException() };
+```
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+public sealed record ParseError(string Input);
+public union ParseResult(int, ParseError);
+
+ParseResult Parse(string input) => int.TryParse(input, out var n) ? n : new ParseError(input);   // implicit conversions
+
+string Describe(ParseResult r) => r switch
+{
+    int n        => $"number {n}",
+    ParseError e => $"error: {e.Input}",
+    null         => "no result",          // default(ParseResult) holds null
+};
+```
+
+Adding a third case later (for example `Overflow`) makes this `switch` warn, so the compiler finds every place to update. Note that `int` is boxed inside the union. In a hot numeric path, measure first.
+</details>
+
+---
+
+## Problem 17: Make a state machine exhaustive with `closed`
+
+```csharp
+public abstract record DoorState;
+public sealed record Open : DoorState;
+public sealed record Closed : DoorState;
+public sealed record Locked(string By) : DoorState;
+
+string Label(DoorState s) => s switch { Open => "open", Closed => "closed", Locked l => $"locked by {l.By}", _ => throw new UnreachableException() };
+```
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+public closed record class DoorState;           // implicitly abstract; subclasses only in this assembly
+public sealed record Open : DoorState;
+public sealed record Closed : DoorState;
+public sealed record Locked(string By) : DoorState;
+
+string Label(DoorState s) => s switch
+{
+    Open        => "open",
+    Closed      => "closed",
+    Locked(var by) => $"locked by {by}",
+};                                              // exhaustive: no discard arm, compiler-checked
+```
+</details>
+
+---
+
+## Problem 18: Collection expressions with a comparer
+
+```csharp
+var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+foreach (var t in tags) seen.Add(t);
+var buffer = new List<byte>(4096);
+```
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+HashSet<string> seen = [with(StringComparer.OrdinalIgnoreCase), .. tags];
+List<byte> buffer = [with(capacity: 4096)];
+```
+</details>
+
+---
+
+## Problem 19: Leave nested loops cleanly
+
+```csharp
+bool found = false;
+for (int i = 0; i < rows && !found; i++)
+    for (int j = 0; j < cols; j++)
+        if (grid[i, j] == target) { (fi, fj) = (i, j); found = true; break; }
+```
+
+<details>
+<summary>Solution</summary>
+
+```csharp
+search: for (int i = 0; i < rows; i++)
+{
+    for (int j = 0; j < cols; j++)
+    {
+        if (grid[i, j] == target) { (fi, fj) = (i, j); break search; }   // C# 15 labeled break
+    }
+}
+```
+
+On C# 14 or earlier, extract the loops into a method and `return` instead of using a flag.
+</details>
+
+---
+
 These problems compress two decades of C# evolution. Once these refactors feel natural, you've internalized the modern idiom.
 
-→ Back to [Chapter 11 README](README.md). Next chapter: [Chapter 13 — Reflection](../13-Reflection/README.md).
+→ Back to [Chapter 11 README](README.md). Next chapter: [Chapter 12 — The Runtime](../12-Runtime/README.md).
