@@ -208,7 +208,7 @@ Every Java/JVM/Spring term you'll meet that doesn't exist (or means something di
 
 ## T
 
-**Testcontainers** — Library that runs real dependencies (Postgres, Kafka) in Docker for tests. C# analog: no single dominant one; conceptually like spinning up containers in integration tests. See [17-Testing](17-Testing.md).
+**Testcontainers** — Library that runs real dependencies (Postgres, Kafka) in Docker for tests. C# analog: **Testcontainers for .NET** (same project family, same idea). See [17-Testing](17-Testing.md) and [31-Testing/08-TestContainers.md](../31-Testing/08-TestContainers.md).
 
 **Text block** — Multi-line string literal (`"""..."""`). C# analog: **raw string literals** — but **no interpolation**. See [11-AdvancedLanguage](11-AdvancedLanguage.md).
 
