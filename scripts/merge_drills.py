@@ -17,7 +17,7 @@ import re
 import subprocess
 
 Q_RE = re.compile(r"^(#{2,3}) Q(\d+)\.\s*(.*)$")
-P_RE = re.compile(r"^(#{2,3}) Problem (\d+)\s*[:—–-]\s*(.*)$")
+P_RE = re.compile(r"^(#{2,3}) Problem (\d+)(?:\s*[:—–.-]\s*(.*))?\s*$")
 
 
 def split_items(text: str, rx: re.Pattern[str]):
@@ -74,9 +74,9 @@ def main() -> None:
             continue
         n += 1
         kept += 1
-        title = m.group(3)
+        title = (m.group(3) or "").strip()
         it = list(it)
-        it[0] = f"{level} Q{n}. {title}" if a.kind == "q" else f"{level} Problem {n}: {title}"
+        it[0] = f"{level} Q{n}. {title}" if a.kind == "q" else (f"{level} Problem {n}: {title}" if title else f"{level} Problem {n}")
         while it and it[-1].strip() in ("", "---"):
             it.pop()
         out.extend(it)

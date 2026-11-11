@@ -68,7 +68,9 @@ public Property Division_Inverts_Multiplication(int a, int b) =>
     (b != 0).Implies(() => (a * b) / b == a);   // only test when b != 0
 ```
 
-`Implies` filters out inputs where the property doesn't apply.
+`Implies` filters out inputs where the property doesn't apply. Note that **this property is still false**. With 32-bit `int`, `a * b` silently wraps on overflow (C# arithmetic is unchecked by default; see [01-Fundamentals/04-Operators.md](../01-Fundamentals/04-Operators.md)), so FsCheck soon finds a counterexample such as `a = 65536, b = 65536`. That's exactly the kind of hidden assumption property tests expose. A correct version widens the arithmetic (`(long)a * b / b == a`) or restricts the generator's range.
+
+Keep `Implies` conditions **loose**. If most generated inputs are discarded, FsCheck gives up ("Arguments exhausted after N tests") and you should write a generator that only produces valid inputs.
 
 ### Custom generators
 
@@ -78,7 +80,7 @@ When the default random data isn't right (e.g., only positive numbers, valid ema
 public static Arbitrary<int> PositiveInts() =>
     Arb.From<int>().Filter(x => x > 0);
 
-[Property(Arbitrary = [typeof(MyGenerators)])]
+[Property(Arbitrary = new[] { typeof(MyGenerators) })]
 public bool Sqrt_OfSquare(int n) => /* ... uses positive ints ... */;
 ```
 
@@ -95,6 +97,15 @@ Shrunk:   [0, -1]            ← minimal input that still breaks the property
 ```
 
 A 6-element failure shrunk to `[0, -1]` immediately points you at the bug (something about a zero followed by a negative). Shrinking turns "it failed on random garbage" into "it failed on this tiny obvious case."
+
+A classic real bug that example tests almost never catch:
+
+```csharp
+[Property]
+public bool Abs_is_non_negative(int n) => Math.Abs(n) >= 0;
+// FAILS: Math.Abs(int.MinValue) throws OverflowException, because +2147483648 doesn't fit in an int.
+// FsCheck generates boundary values (0, ±1, int.MinValue, int.MaxValue) on purpose and reports n = -2147483648.
+```
 
 ---
 
@@ -134,7 +145,7 @@ Customer one = faker.Generate();
 List<Customer> many = faker.Generate(100);
 ```
 
-Use a fixed seed (`Randomizer.Seed = new Random(12345);`) for reproducible test data. Bogus is for *plausible* data; FsCheck is for *adversarial* edge-case data — they complement each other.
+Use a fixed seed for reproducible test data: `faker.UseSeed(12345)` for one `Faker<T>`, or `Randomizer.Seed = new Random(12345)` for the global randomizer. Unseeded data changes every run, so a test that asserts on specific generated values will flake. Bogus is for *plausible* data; FsCheck is for *adversarial* edge-case data — they complement each other.
 
 ---
 
@@ -156,6 +167,14 @@ Most codebases use both: example tests for specific scenarios, property tests fo
 ---
 
 ## Common bugs / gotchas
+
+### Ignoring the shrunk counterexample
+
+The minimal failing input FsCheck reports *is* the diagnosis. Read it before debugging. It usually points straight at the edge case (`int.MinValue`, the empty string, a single-element list).
+
+### Using property tests for everything
+
+Thin CRUD and glue code has no interesting invariant, and a forced property there just restates the implementation. Use example tests for specific business rules and property tests where structure exists.
 
 ### Property that's trivially true
 

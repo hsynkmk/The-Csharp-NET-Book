@@ -139,6 +139,70 @@ NSubstitute uses the substitute object directly (no `.Object`), which reads more
 
 ---
 
+## FakeItEasy
+
+The third mainstream library, with a fluent `A.Fake<T>()` / `A.CallTo(...)` syntax:
+
+```csharp
+var repo = A.Fake<IOrderRepository>();
+A.CallTo(() => repo.GetAsync(1)).Returns(new Order { Id = 1 });
+
+var sut = new OrderService(repo);                  // the fake IS the instance (no .Object)
+await sut.GetAsync(1);
+
+A.CallTo(() => repo.SaveAsync(A<Order>._)).MustHaveHappenedOnceExactly();   // A<T>._ = any value
+A.CallTo(() => repo.Delete(A<int>.Ignored)).MustNotHaveHappened();
+```
+
+| | Moq | NSubstitute | FakeItEasy |
+|---|---|---|---|
+| Create | `new Mock<T>()` → `.Object` | `Substitute.For<T>()` | `A.Fake<T>()` |
+| Configure | `.Setup(x => x.M(1)).Returns(v)` | `x.M(1).Returns(v)` | `A.CallTo(() => x.M(1)).Returns(v)` |
+| Any argument | `It.IsAny<T>()` | `Arg.Any<T>()` | `A<T>._` / `A<T>.Ignored` |
+| Verify | `.Verify(x => x.M(1), Times.Once)` | `x.Received(1).M(1)` | `A.CallTo(...).MustHaveHappenedOnceExactly()` |
+
+All three are equally capable: they generate proxies with Castle DynamicProxy and only work on interfaces and virtual members. Pick one per codebase and use it consistently.
+
+> **Supply-chain note.** In August 2023, Moq 4.20.0 briefly shipped *SponsorLink*, which read developers' git e-mail addresses during builds. It was removed within days (4.20.69+), but some organizations moved to NSubstitute or FakeItEasy because of it. If your policy pins Moq, pin a version without SponsorLink.
+
+---
+
+## Mocking `HttpClient`
+
+`HttpClient` isn't an interface and its `Send*` methods aren't virtual, so you don't mock it directly. You have three options, from best to worst:
+
+1. **Abstract the call** behind your own interface or typed client ([21-NetworkingHttp/03-IHttpClientFactory.md](../21-NetworkingHttp/03-IHttpClientFactory.md)) and mock that interface.
+2. **Write a stub `HttpMessageHandler`.** `HttpClient` delegates every request to its handler, and `SendAsync` is a `protected` overridable method:
+
+```csharp
+sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+{
+    public List<HttpRequestMessage> Requests { get; } = [];
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+    {
+        Requests.Add(req);
+        return Task.FromResult(respond(req));
+    }
+}
+
+var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(new { id = 1 }) });
+var client = new HttpClient(handler) { BaseAddress = new Uri("https://api.test/") };
+```
+
+3. **Mock the handler with Moq's `Protected()` API.** It works, but the string-based member names are brittle:
+
+```csharp
+var handler = new Mock<HttpMessageHandler>();
+handler.Protected()
+    .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+    .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
+var client = new HttpClient(handler.Object);
+```
+
+For end-to-end HTTP behavior (retries, real serialization), consider an in-process fake server such as **WireMock.Net** instead of mocking anything ([05-IntegrationTesting.md](05-IntegrationTesting.md)).
+
+---
+
 ## When NOT to mock
 
 Mocking has a cost: it couples tests to implementation details and can give false confidence.
@@ -233,6 +297,14 @@ The mock silently uses the real (or default) behavior because non-virtual member
 
 Tests that assert "method X called method Y in order Z" break on every refactor. Test observable behavior/outputs where possible.
 
+### Using a mock where a fake is better
+
+A stateful dependency (a repository you write and then read) turns into a pile of `Setup`/`Returns` calls that mirror the implementation. A hand-written in-memory **fake** is clearer and survives refactors.
+
+### Mocking `DateTime.Now` or `HttpClient` directly
+
+You can't override statics or non-virtual members. Inject **`TimeProvider`**, and stub the **`HttpMessageHandler`** or a typed-client interface.
+
 ### Mock returning null by default
 
 An unconfigured mock method returns `default` (null for references, 0 for ints). A `NullReferenceException` in the test often means a missing `Setup`.
@@ -242,7 +314,8 @@ An unconfigured mock method returns `default` (null for references, 0 for ints).
 ## Summary
 
 - Test doubles isolate a unit: **stubs** provide inputs, **mocks** verify interactions, **fakes** are working simplifications.
-- **Moq** (`.Setup`/`.Verify`, `.Object`) and **NSubstitute** (`.Returns`/`.Received`, direct object) are the two main libraries.
+- **Moq** (`.Setup`/`.Verify`, `.Object`), **NSubstitute** (`.Returns`/`.Received`, direct object) and **FakeItEasy** (`A.Fake`/`A.CallTo`) are equivalent in capability. Pick one per codebase.
+- For `HttpClient`, abstract it behind your own interface, or stub `HttpMessageHandler`. Never try to mock `HttpClient` itself.
 - Mock **interfaces**/virtual members only — this is why DI makes code testable.
 - Don't mock: types you don't own (wrap them), DTOs/value objects, or over-verify incidental calls. Prefer in-memory **fakes** for stateful deps.
 - Make time/randomness testable via injection (`TimeProvider`/`FakeTimeProvider`), not mocking statics.

@@ -102,7 +102,21 @@ actual.Should().BeEquivalentTo(new Customer {
 
 It recurses through nested objects and collections, reports the exact path that differs, and ignores reference identity (structural equality). Configure to exclude volatile fields, match by member name, handle ordering, etc.
 
-> Licensing note: FluentAssertions v8+ changed to a commercial license for some uses. Many teams pin v7 (free) or use Shouldly/AwesomeAssertions (a free fork). Check current licensing for your context.
+### Assertion scopes and custom assertions
+
+By default the **first** failing assertion ends the test, which hides the others. An `AssertionScope` collects every failure in the block and reports them together:
+
+```csharp
+using (new AssertionScope())
+{
+    order.Total.Should().Be(100);
+    order.Status.Should().Be(Status.Paid);   // checked even if the line above fails
+}
+```
+
+You can also write **domain-specific assertions** as extension methods (`order.Should().BeShipped()`). They keep repeated checks readable and give them a single failure message.
+
+> **Licensing.** FluentAssertions **v8** (January 2025) moved to a commercial license from Xceed: it's free for non-commercial and open-source use, and paid for commercial use. v7.x stays Apache-2.0. Teams typically choose one of three options: (1) pin `FluentAssertions` `[7.*]`, (2) buy licenses, or (3) switch to **AwesomeAssertions**, a community fork of v7 that remains Apache-2.0 and is nearly API-compatible, or to **Shouldly**. Make the decision deliberately. An unpinned `dotnet add package FluentAssertions` pulls in v8.
 
 ---
 
@@ -193,6 +207,10 @@ Specific assertions produce specific failure messages. `Should().HaveCount(3)` b
 ### Comparing volatile fields
 
 `BeEquivalentTo` on objects with timestamps/Guids fails on those fields. Exclude them: `opts => opts.Excluding(x => x.CreatedAt)`.
+
+### Ignoring the licensing change
+
+Upgrading to FluentAssertions v8 in a commercial codebase without a license is a compliance issue. Pin the version or choose AwesomeAssertions/Shouldly.
 
 ### Float equality
 

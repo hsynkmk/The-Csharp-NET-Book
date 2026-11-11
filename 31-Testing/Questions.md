@@ -1,4 +1,4 @@
-# Chapter 16 — Testing — Q & A
+# Chapter 31 — Testing — Q & A
 
 ---
 
@@ -155,6 +155,76 @@ Debug builds disable optimizations (no inlining, extra checks), making timings m
 ### Q26. When is a benchmark difference NOT significant?
 
 When the Mean ± Error intervals of two benchmarks **overlap**, the difference isn't statistically significant — don't claim one is faster. Check Error/StdDev, not just the Mean. Also remember `[MemoryDiagnoser]`'s Allocated column is often the more important result.
+
+---
+
+## Integration, Blazor, strategy & reliability
+
+---
+
+### Q27. How do you mock `HttpClient` and `DateTime.Now`?
+
+`HttpClient` isn't an interface — mock the **`HttpMessageHandler`** it wraps, or abstract it behind a typed-client interface. `DateTime.Now` is static and unmockable — inject **`TimeProvider`** (or `IClock`) and control it in tests.
+
+---
+
+### Q28. How do you test `[Authorize]` endpoints?
+
+Register a **test authentication handler** (via `ConfigureTestServices`) that returns a known `ClaimsPrincipal` with the needed roles/claims, and set the client's auth header to that scheme. This tests authorization logic without a real identity provider.
+
+---
+
+### Q29. Why prefer Testcontainers over EF Core InMemory?
+
+The InMemory provider isn't relational — it doesn't run real SQL, enforce constraints, or apply migrations, so it hides query/constraint bugs. **Testcontainers** runs your *actual* database (PostgreSQL/SQL Server) in a throwaway Docker container — production fidelity (real SQL, constraints, transactions, migrations).
+
+---
+
+### Q30. What does Testcontainers manage, and how do you keep it fast?
+
+It starts/stops **real dependencies in Docker containers** (databases, Redis, RabbitMQ, Kafka, Azurite, any image) from test code, via `IAsyncLifetime`/fixtures. Keep it fast by **sharing** one container across tests (collection fixture) and **resetting data** between tests (Respawn/truncate) rather than a container per test. Requires Docker on CI.
+
+---
+
+### Q31. What is bUnit and what's it for?
+
+bUnit unit-tests Blazor components **in-memory** (no browser/server): render with `TestContext.RenderComponent<T>`, query markup, trigger events, inject fakes, assert with `MarkupMatches`. It tests component **logic**, not styling/real-browser behavior — pair with Playwright for E2E. (Depth in [Ch14 §12](../27-Blazor/12-Testing.md).)
+
+---
+
+### Q32. What should you enable and watch in BenchmarkDotNet?
+
+Enable **`[MemoryDiagnoser]`** (allocations often matter more than time — GC pressure). Use a `Baseline` for ratios and `[Params]` to see scaling. Watch **Mean/StdDev** (low StdDev = trustworthy), **Ratio**, and **Allocated/Gen0**. Always run **Release, not attached**; put setup in `[GlobalSetup]`; **return** results.
+
+---
+
+### Q33. What's the difference between the test pyramid and trophy?
+
+**Pyramid**: many unit, some integration, few E2E. **Trophy**: weights **integration** heaviest (most confidence per test — bugs live in the seams) with **static analysis** as the free base. Both agree: keep **E2E few**, leverage static analysis, balance fast-isolated vs realistic.
+
+---
+
+### Q34. "Test behavior, not implementation" — what does it mean?
+
+Couple tests to *what* code does (inputs → outputs/effects), not *how* (internal calls, over-mocking). Behavior-coupled tests survive refactors and document intent; implementation-coupled tests break on harmless changes and discourage refactoring.
+
+---
+
+### Q35. Is code coverage a good goal?
+
+No. Coverage shows which lines tests execute — useful for finding **gaps**, but a poor target: 100% coverage with weak assertions tests nothing, and chasing the number produces low-value tests. **Mutation testing** (Stryker.NET) is a stronger signal — it measures whether tests actually *catch* changes.
+
+---
+
+### Q36. Why are flaky tests so damaging?
+
+A flaky (nondeterministic) test makes the whole suite untrustworthy — people stop believing red builds and ignore failures, defeating the suite's purpose. Eliminate nondeterminism (time via `TimeProvider`, seeded randomness, no shared mutable state, reset DB data) — fix or quarantine flakiness immediately.
+
+---
+
+### Q37. What determinism practices keep tests reliable?
+
+Inject **`TimeProvider`** (not `DateTime.Now`), **seed** randomness/Bogus, avoid order-dependence and shared mutable state, and **reset** integration-test data between runs (transactions/Respawn). Deterministic tests are reproducible; nondeterminism causes flakiness.
 
 ---
 

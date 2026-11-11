@@ -134,21 +134,28 @@ Constructor = setup, `Dispose` = teardown. xUnit deliberately has **no `[SetUp]`
 
 ### Async lifecycle
 
-For async setup/teardown, implement `IAsyncLifetime`:
+For async setup/teardown, implement `IAsyncLifetime`. The signatures differ between major versions:
 
 ```csharp
+// xUnit v3: IAsyncLifetime : IAsyncDisposable, and both methods return ValueTask
 public class ApiTests : IAsyncLifetime {
     private HttpClient _client = null!;
 
-    public async Task InitializeAsync() {         // async setup before each test
+    public async ValueTask InitializeAsync() {    // async setup before each test
         _client = await CreateAuthenticatedClientAsync();
     }
-    public async Task DisposeAsync() {            // async teardown
+    public ValueTask DisposeAsync() {             // async teardown
         _client.Dispose();
-        await Task.CompletedTask;
+        return ValueTask.CompletedTask;
     }
 }
+
+// xUnit v2: the same interface, but both methods return Task
+//   public async Task InitializeAsync() { ... }
+//   public Task DisposeAsync() { ... }
 ```
+
+If a class implements both `IDisposable` and `IAsyncLifetime`/`IAsyncDisposable`, xUnit calls the async disposal.
 
 ---
 
@@ -214,8 +221,10 @@ Assert.IsType<Dog>(animal);                        // exact type
 Assert.IsAssignableFrom<Animal>(dog);              // type or subtype
 Assert.InRange(value, low, high);
 
-// Exceptions
+// Exceptions: Throws<T> demands the EXACT type; ThrowsAny<T> accepts T or any subtype
 var ex = Assert.Throws<ArgumentNullException>(() => Foo(null));
+Assert.Equal("input", ex.ParamName);               // assert on the returned exception
+Assert.ThrowsAny<ArgumentException>(() => Foo(null)); // ArgumentNullException derives from it: passes
 await Assert.ThrowsAsync<TimeoutException>(() => BarAsync());
 
 // Multiple — all evaluated, all failures reported
@@ -297,6 +306,37 @@ Use `ITestOutputHelper` (injected) for test diagnostics — `Console.WriteLine` 
 
 ---
 
+## xUnit v3 and Microsoft.Testing.Platform
+
+**xUnit v3** (stable since late 2024; packages `xunit.v3`, `xunit.v3.assert`) is the current major version, and new templates use it. The differences that matter:
+
+| | xUnit v2 | xUnit v3 |
+|---|---|---|
+| Test project | class library run by a runner | **standalone executable** (`<OutputType>Exe</OutputType>`), so you can run `dotnet run` or the `.exe` directly |
+| `IAsyncLifetime` | returns `Task` | returns `ValueTask`, inherits `IAsyncDisposable` |
+| Ambient context | none | `TestContext.Current` (the current test, output, and a `CancellationToken` that fires on timeout or abort) |
+| Dynamic skip | not built in | `Assert.Skip("reason")`, `Assert.SkipWhen(cond, ...)`, `Assert.SkipUnless(...)` |
+| Shared state across all classes | collection fixtures | also **assembly fixtures**: `[assembly: AssemblyFixture(typeof(T))]` |
+| Explicit tests | not built in | `[Fact(Explicit = true)]` runs only when you ask for it |
+| Runner protocol | VSTest | VSTest **and Microsoft.Testing.Platform (MTP)** |
+
+```csharp
+[Fact]
+public async Task Downloads_report()
+{
+    Assert.SkipUnless(OperatingSystem.IsLinux(), "Linux-only path handling");
+    var ct = TestContext.Current.CancellationToken;     // cancelled on timeout or abort
+    var report = await _client.GetStringAsync("/report", ct);
+    Assert.NotEmpty(report);
+}
+```
+
+**Microsoft.Testing.Platform (MTP)** is the modern, lightweight replacement for the VSTest host. The test project itself is the runner, which makes startup faster and behavior the same under `dotnet test`, IDEs and CI. Since .NET 10, `dotnet test` can run natively in MTP mode (opted in through `global.json`). .NET 11 adds run-level timeouts and failure limits to `dotnet test`. xUnit v3, MSTest (v3.x+) and NUnit (through its MTP runner) all support MTP. See [02-NUnitMSTest.md](02-NUnitMSTest.md) and [Chapter 30](../30-BuildTooling/01-DotnetCLI.md).
+
+Migrating from v2: change the package references, set `OutputType` to `Exe`, change `IAsyncLifetime` to `ValueTask`, and replace `ITestOutputHelper` constructor injection with `TestContext.Current.TestOutputHelper` where you prefer (constructor injection still works).
+
+---
+
 ## Common bugs / gotchas
 
 ### Shared mutable state across parallel tests
@@ -315,6 +355,18 @@ xUnit doesn't guarantee execution order (and randomizes/parallelizes). Each test
 
 Fixtures add complexity. Only share genuinely expensive resources; for cheap setup, the constructor (per-test) is simpler and safer.
 
+### Recreating expensive resources per test
+
+Spinning up a database or web host in every test's constructor makes the suite crawl. Share it through a class, collection or (v3) assembly fixture ([08-TestContainers.md](08-TestContainers.md), [05-IntegrationTesting.md](05-IntegrationTesting.md)).
+
+### Forcing complex objects into `[InlineData]`
+
+Attribute arguments must be compile-time constants. For objects, dates, decimals or computed cases use `[MemberData]`, `[ClassData]` or `TheoryData<...>`.
+
+### `Assert.Throws<T>` with a base exception type
+
+`Assert.Throws<ArgumentException>` **fails** when the code throws `ArgumentNullException`, because it matches the exact type. Use `Assert.ThrowsAny<T>` to accept subtypes.
+
 ### `Assert.Equal` on floating point
 
 `Assert.Equal(0.3, 0.1 + 0.2)` fails (binary float). Use the `precision` overload or a tolerance.
@@ -329,5 +381,6 @@ Fixtures add complexity. Only share genuinely expensive resources; for cheap set
 - Test async with `async Task` + `await`; never `async void` or `.Result`.
 - Collections run in parallel; isolate or serialize shared state.
 - Use traits for filtering, `ITestOutputHelper` for diagnostics; mind float comparisons and test independence.
+- **xUnit v3** is current: test projects are executables, `IAsyncLifetime` uses `ValueTask`, and it adds `TestContext.Current`, `Assert.Skip*`, assembly fixtures, and Microsoft.Testing.Platform support.
 
 → Next: [02-NUnitMSTest.md](02-NUnitMSTest.md)

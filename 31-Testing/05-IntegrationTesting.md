@@ -170,7 +170,37 @@ builder.ConfigureTestServices(services => {
 // TestAuthHandler returns a fixed authenticated ClaimsPrincipal
 ```
 
-Then `CreateClient()` requests are authenticated without real tokens — you test authorization logic without an identity provider.
+A minimal `TestAuthHandler` (ASP.NET Core 8+ signature):
+
+```csharp
+public sealed class TestAuthHandler(
+    IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
+    : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
+{
+    protected override Task<AuthenticateResult> HandleAuthenticateAsync()
+    {
+        var claims = new[] { new Claim(ClaimTypes.NameIdentifier, "test-user"), new Claim(ClaimTypes.Role, "Admin") };
+        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, "Test"));
+        return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(principal, "Test")));
+    }
+}
+
+// Make "Test" the default scheme so [Authorize] uses it:
+services.AddAuthentication(defaultScheme: "Test")
+        .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
+```
+
+Then `CreateClient()` requests are authenticated without real tokens. You test the **authorization** logic (policies, roles, resource checks; see [23-Security/06-Authorization.md](../23-Security/06-Authorization.md)) without an identity provider. To exercise different users, read the claims from a request header that the test sets.
+
+---
+
+## Isolation and parallelism
+
+Integration tests share a host and usually a database, so isolation has to be designed in ([01-xUnit.md](01-xUnit.md)):
+
+- **Share one factory per suite** through a class or collection fixture. Booting the host per test costs hundreds of milliseconds each time.
+- **Reset state between tests** with Respawn, transaction rollback, or unique data per test (see *Seeding and cleanup* above). Without it, tests pollute each other's data and become order-dependent.
+- **Serialize tests that touch shared state.** Put them in one `[Collection]`, because xUnit runs different classes in parallel. Alternatively, give each test class its own database (Testcontainers can host many databases in one container).
 
 ---
 
@@ -217,6 +247,10 @@ Parallel integration tests hitting the same database race. Use per-test isolatio
 ### Slow tests from per-test container startup
 
 Starting a Testcontainer per test is very slow. Start it once per collection (`ICollectionFixture` + `IAsyncLifetime`) and reset data between tests instead.
+
+### Mocking too much (defeating the point)
+
+If you replace the database, the auth handler and half the services, the "integration" test is back to being a unit test. Keep the pipeline real and substitute only external or nondeterministic dependencies (payment gateways, e-mail, third-party HTTP, the clock).
 
 ### Over-relying on in-memory EF provider
 
