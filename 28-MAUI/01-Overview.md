@@ -92,6 +92,21 @@ MAUI's sweet spot is sharing the **majority** of code (logic, view-models, servi
 
 ---
 
+## .NET 11: MAUI moves to CoreCLR
+
+Since its Xamarin days, .NET MAUI has run on the **Mono** runtime. In **.NET 11, CoreCLR is the default runtime on every MAUI platform**, the same runtime as server and desktop .NET. On Apple platforms, where JIT compilation isn't allowed, it runs precompiled code plus an interpreter. In practice this means one runtime and one set of diagnostics across the stack, and the JIT, GC and library improvements reach mobile directly.
+
+Also in .NET 11:
+- **XAML Hot Reload** improvements (preview, on by default in Debug),
+- implicit XAML namespaces,
+- `CollectionView2` as the default on Windows,
+- **Native AOT** opt-in (experimental on Android),
+- `Microsoft.Maui.Controls.Compatibility` (the Xamarin.Forms compatibility layer) **no longer ships**.
+
+See [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#client-and-desktop).
+
+---
+
 ## Common gotchas
 
 ### Expecting "write once, run identically everywhere"

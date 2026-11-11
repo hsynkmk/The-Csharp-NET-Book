@@ -86,6 +86,20 @@ This per-component flexibility ([02-RenderModes.md](02-RenderModes.md)) is the h
 
 ---
 
+## What's new for Blazor in .NET 11
+
+- **`CacheView`**: output-cache a component subtree (`VaryByQuery`, `ExpiresAfter`) for expensive, rarely changing UI.
+- **`[SupplyParameterFromTempData]` / `[SupplyParameterFromSession]`**: bind component parameters directly from TempData and session.
+- **Automatic circuit pause** (opt-in) for idle Blazor Server circuits, plus `Circuit.RequestCircuitPauseAsync`, which reduces server memory per idle user.
+- **`IHostedService` in WebAssembly**, `EnvironmentView`, `NavigationOptions.RelativeToCurrentUri`, and browser startup options (`WithBrowserOptions`).
+- **QuickGrid**: URL-based paging and sorting, `OnRowClick`, `Sortable="true"`.
+- **Breaking**: `Virtualize.OverscanCount` default 3 → 15. The WebAssembly dev server is replaced by `Microsoft.AspNetCore.Components.Gateway` (remove `inspectUri` from `launchSettings.json`).
+- **Experimental**: `Microsoft.AspNetCore.Components.AI` chat components.
+
+Release overview: [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#blazor).
+
+---
+
 ## Common gotchas
 
 ### Assuming Blazor is one thing

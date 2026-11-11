@@ -149,6 +149,15 @@ Request validation gives fast, user-friendly feedback; don't rely on it alone fo
 
 ---
 
+## Built-in Minimal API validation (.NET 10) and async validation (.NET 11)
+
+- **.NET 10** added **built-in validation for Minimal APIs**. Call `builder.Services.AddValidation();`, and DataAnnotations on parameters and DTOs are enforced automatically (a source generator discovers the types). Invalid requests get a **400 ProblemDetails** response without any filter or manual `Validator` call.
+- **.NET 11** extends this to **asynchronous rules** with `AsyncValidationAttribute` and `IAsyncValidatableObject`, for checks that need I/O such as "username must not already exist". This arrived during the .NET 11 previews, so check the ASP.NET Core 11 release notes for its final status before relying on it. Keep async validators **cheap and idempotent**: they run on every request, so cache lookups where you can.
+
+FluentValidation remains a good choice for complex rule sets. The built-in pipeline covers the common cases with zero dependencies.
+
+---
+
 ## Common gotchas
 
 ### Expecting automatic validation in Minimal APIs (pre-.NET 10)

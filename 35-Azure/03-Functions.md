@@ -90,6 +90,12 @@ Functions follow the same Azure patterns: use **managed identity + `DefaultAzure
 
 ---
 
+## Runtime versions: isolated worker only for .NET 10/11
+
+New .NET versions run on Azure Functions **only in the isolated worker model**. That includes **.NET 11**, whose Azure Functions support is GA for the isolated worker model. The in-process model is tied to older LTS versions and is being retired. New function apps should always use the isolated worker (`Microsoft.Azure.Functions.Worker`), which also gives you the normal Generic Host, DI and middleware model ([Chapter 17](../17-HostingDIConfig/README.md)).
+
+---
+
 ## Common gotchas
 
 ### Using the legacy in-process model for new apps

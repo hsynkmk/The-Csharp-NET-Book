@@ -455,6 +455,33 @@ Combine list patterns + `when` + property access.
 
 ---
 
+## Patterns over unions and closed hierarchies (C# 15)
+
+C# 15 gives the pattern-matching engine **closed sets of cases**, which changes how exhaustiveness is computed:
+
+- **Unions** (`union Result<T>(T, Error)`): type and declaration patterns test the union's **contents** (its `Value`), not the union struct. A `switch` is exhaustive when every **case type** is covered. A nullable case type, or the possibility of a `default` union, also requires a `null` arm.
+- **Closed hierarchies** (`closed class Expr`): a `switch` is exhaustive when every **direct** subclass is covered. Because `closed` isn't transitive, an open intermediate class must be matched as a whole (`Binary b => ...`), or be marked `closed` itself so its own subclasses count.
+- **Subsumption still applies**: an arm for the closed base (`Expr e =>`) or an overlapping union case listed **before** more specific arms makes them unreachable, which is a compile error.
+- **Generic parameters**: a type parameter constrained to a closed class (`where T : Expr`) gets the same exhaustiveness analysis.
+
+```csharp
+public closed record class Expr;
+public record class Num(double Value) : Expr;
+public record class Add(Expr L, Expr R) : Expr;
+public record class Mul(Expr L, Expr R) : Expr;
+
+static double Eval(Expr e) => e switch
+{
+    Num(var v)      => v,
+    Add(var l, var r) => Eval(l) + Eval(r),
+    Mul(var l, var r) => Eval(l) * Eval(r),
+};                                   // add `Neg` later → CS8509 here, at compile time
+```
+
+That's the classic "AST interpreter" shape from functional languages, now with compiler support. See [Chapter 11 §09](../11-ModernFeatures/09-CSharp15.md) for the full rules.
+
+---
+
 ## Common bugs
 
 ### Wrong order of arms

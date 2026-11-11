@@ -217,6 +217,18 @@ NuGet Audit (default on in modern SDKs) flags vulnerable dependencies during res
 
 ---
 
+## Supply-chain hardening: minimum package age (.NET 11 SDK)
+
+Malicious or compromised package versions are usually detected and unlisted within hours or days. The .NET 11 SDK's NuGet adds a **minimum package publication age** setting: restore refuses package versions that haven't been public for at least the configured time, which gives the ecosystem time to catch a bad release before it reaches your build. Combine it with the existing defenses:
+- **lock files** (`RestorePackagesWithLockFile` + `--locked-mode` in CI),
+- **package source mapping** (each package ID may come only from an allowed feed, which defeats dependency confusion),
+- **`NuGetAudit`** vulnerability warnings,
+- **signed-package verification**.
+
+Check the NuGet docs for the exact property and configuration name in your SDK version.
+
+---
+
 ## Common bugs / gotchas
 
 ### Diamond dependency / version conflict

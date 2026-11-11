@@ -111,6 +111,21 @@ Each version gets its own document so clients target a stable contract.
 
 ---
 
+## OpenAPI versions: 3.1 (.NET 10) → 3.2 (.NET 11, breaking)
+
+`Microsoft.AspNetCore.OpenApi` generates **OpenAPI 3.1** by default in .NET 10 and **OpenAPI 3.2** by default in **.NET 11** (built on `Microsoft.OpenApi` 3.x). Client generators, gateways and contract tests that only understand older versions can break when you upgrade. Pin the version explicitly:
+
+```csharp
+builder.Services.AddOpenApi(options =>
+{
+    options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;   // or OpenApi3_0 for legacy tooling
+});
+```
+
+.NET 11 also describes **C# union types** in request and response bodies as `anyOf` schemas ([Chapter 11 §09](../11-ModernFeatures/09-CSharp15.md#union-types)).
+
+---
+
 ## Common gotchas
 
 ### Built-in package doesn't include a UI

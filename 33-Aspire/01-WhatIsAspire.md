@@ -80,6 +80,12 @@ You can also **adopt incrementally** — add an AppHost and ServiceDefaults to a
 
 ---
 
+## `dotnet watch` with the AppHost (.NET 11 SDK)
+
+The .NET 11 SDK integrates **`dotnet watch` with Aspire app hosts**: run the AppHost under watch, and edits to the participating projects are applied (with hot reload where possible) without restarting the whole distributed app by hand. This tightens the inner loop for multi-service development. See [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#sdk-and-tooling).
+
+---
+
 ## Common gotchas
 
 ### Thinking Aspire is a runtime or replaces Kubernetes

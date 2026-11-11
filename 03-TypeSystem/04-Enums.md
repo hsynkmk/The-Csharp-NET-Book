@@ -372,6 +372,20 @@ Console.WriteLine((E)8);   // "8"   (no match)
 
 ---
 
+## Enums vs closed hierarchies vs unions (C# 15)
+
+Enums are great for **named states without data**, but they're open by design: any `int` can be cast to an enum (`(Status)42`), so a `switch` over an enum is never truly exhaustive. When each state **carries different data**, or you want the compiler to prove every case is handled, C# 15 offers better tools:
+
+| Need | Use |
+|---|---|
+| a small set of named values, flags, persistence as a number | `enum` |
+| a family of variants **you own**, sharing members, each with its own data | **closed hierarchy**: `closed record class State;` + subclasses |
+| "one of these **existing** types" (results, messages, payloads) | **union**: `union Result(Success, Error);` |
+
+See [Chapter 11 §09](../11-ModernFeatures/09-CSharp15.md#unions-vs-closed-hierarchies-vs-enums).
+
+---
+
 ## When to use enums
 
 ✓ A small, closed set of named integer-like constants.

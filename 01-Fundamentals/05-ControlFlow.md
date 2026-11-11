@@ -441,6 +441,30 @@ using var stream = File.OpenRead("data.txt");
 
 ---
 
+## Breaking out of nested loops: labeled `break` and `continue` (C# 15)
+
+Plain `break`/`continue` only affect the **innermost** loop. Before C# 15, leaving two loops at once meant a flag variable, a `goto`, or moving the loops into a method and using `return`. C# 15 lets you **label a loop** (or `switch`) and target it directly:
+
+```csharp
+outer: foreach (var row in grid.Rows)
+{
+    foreach (var cell in row.Cells)
+    {
+        if (cell.IsBlocked) continue outer;   // skip the rest of this row
+        if (cell.IsGoal)    break outer;      // leave both loops
+        Visit(cell);
+    }
+}
+```
+
+- The label goes **directly on the loop or `switch` statement**.
+- `break label;` works for loops and `switch`. `continue label;` works for loops only.
+- Unlabeled `break`/`continue` behave exactly as before.
+
+On older language versions, the clean alternative is still **extracting a method and using `return`**, which also gives the logic a name. See [Chapter 11 §09](../11-ModernFeatures/09-CSharp15.md#labeled-break-and-continue).
+
+---
+
 ## Common bugs
 
 - **Forgetting `break`** in a switch statement — compiler error (C# enforces it).

@@ -412,6 +412,24 @@ Lambdas can be `async`. The selector's return type becomes Task<T>.
 
 ---
 
+## The future of the state machine: runtime async (.NET 11, preview)
+
+Everything above describes the **compiler-generated state machine**, which is how `async` has worked since C# 5. **.NET 11** previews **runtime async**: the **runtime and JIT** implement suspension and resumption natively, and the compiler stops emitting state-machine classes. In .NET 11 the core libraries are already compiled this way.
+
+```xml
+<PropertyGroup>
+  <Features>runtime-async=on</Features>   <!-- preview opt-in for your own code (net11.0) -->
+</PropertyGroup>
+```
+
+- **Semantics don't change.** `await`, `ConfigureAwait`, exceptions, `ExecutionContext` flow and `SynchronizationContext` behave as described in this chapter. Your code needs no changes.
+- **Debugging gets nicer.** Live stack traces drop the `MoveNext`/`AsyncMethodBuilder` frames.
+- **Performance** comes from JIT-level optimizations, such as cached continuations, tail-merged suspension points, and skipping `ExecutionContext` capture when there's nothing to restore.
+
+Because it's a preview, keep production code on the default and try runtime async in a branch with benchmarks. The mental model in this chapter stays valid either way. Details: [Chapter 11 §10 — .NET 11](../11-ModernFeatures/10-DotNet11.md#runtime-async-preview).
+
+---
+
 ## Common bugs (preview)
 
 - **`async void`** anywhere except event handlers — exceptions vanish.

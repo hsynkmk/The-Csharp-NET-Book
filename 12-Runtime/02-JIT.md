@@ -135,6 +135,29 @@ export DOTNET_TC_QuickJitForLoops=0
 
 ---
 
+## Recent JIT work (.NET 10 and .NET 11)
+
+- **.NET 10**:
+  - **escape analysis** that stack-allocates small non-escaping arrays, delegates and objects held in non-escaping structs,
+  - **array-interface devirtualization** and enumeration de-abstraction,
+  - better struct-argument codegen and loop inversion,
+  - **3-opt basic-block layout** (block ordering modelled as a Travelling Salesman Problem),
+  - inlining improvements and **AVX10.2**.
+
+  See [Chapter 11 §08](../11-ModernFeatures/08-DotNet10Runtime.md).
+- **.NET 11**:
+  - more bounds-check elimination,
+  - **devirtualization of generic virtual methods**,
+  - constant folding of `string.Equals`/`SequenceEqual`,
+  - hardware FP16 for `Half`,
+  - ReadyToRun pre-specialization of `Comparer<T>.Default`/`EqualityComparer<T>.Default`,
+  - the x64 baseline raised to **x86-64-v2** (R2R code targets x86-64-v3 on Windows/Linux),
+  - **runtime async** (preview): the JIT compiles `async` methods with native suspension support instead of running compiler-generated state machines.
+
+  See [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md).
+
+---
+
 ## Common gotchas
 
 ### Benchmarking cold (Tier 0) code

@@ -570,6 +570,38 @@ Enumerable.Range / .Repeat / .Empty
 
 ---
 
+## Outer joins: `LeftJoin`, `RightJoin` (.NET 10) and `FullJoin` (.NET 11)
+
+Before .NET 10, a left outer join in method syntax was the awkward `GroupJoin` + `SelectMany` + `DefaultIfEmpty` combination. Modern .NET has dedicated operators:
+
+```csharp
+// LEFT JOIN (.NET 10): every customer, with or without orders; `o` is null when there's no match
+var rows = customers.LeftJoin(orders,
+    c => c.Id, o => o.CustomerId,
+    (c, o) => new { c.Name, OrderId = o?.Id });
+
+// RIGHT JOIN (.NET 10): every order, even if the customer is missing
+var orphans = customers.RightJoin(orders,
+    c => c.Id, o => o.CustomerId,
+    (c, o) => new { Customer = c?.Name ?? "(unknown)", o.Id });
+
+// FULL OUTER JOIN (.NET 11): everything from both sides
+var all = customers.FullJoin(orders,
+    c => c.Id, o => o.CustomerId,
+    (c, o) => new { Customer = c?.Name, OrderId = o?.Id });
+```
+
+The "missing" side is passed as `null` (or `default` for value types), so the result selector must handle it. EF Core translates these operators to SQL `LEFT JOIN`/`RIGHT JOIN` (EF Core 10) and `FULL JOIN` (EF Core 11) ([Chapter 19 §02](../19-EFCore/02-Querying.md)). On older targets, keep the classic pattern:
+
+```csharp
+var rowsOld = from c in customers
+              join o in orders on c.Id equals o.CustomerId into g
+              from o in g.DefaultIfEmpty()
+              select new { c.Name, OrderId = o?.Id };
+```
+
+---
+
 ## When to use what — selected guidance
 
 | Goal | Operator |

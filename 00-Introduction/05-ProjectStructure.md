@@ -89,10 +89,10 @@ Controls **Nullable Reference Types** (NRT) — see [Chapter 10 §01](../10-Adva
 ### `LangVersion`
 Forces a specific C# language version:
 ```xml
-<LangVersion>14.0</LangVersion>
+<LangVersion>15.0</LangVersion>
 ```
 
-Default: the latest version that matches your target framework. .NET 10 = C# 14 by default.
+Default: the latest version that matches your target framework — `net11.0` = C# 15, `net10.0` = C# 14, `net9.0` = C# 13. Setting a newer `LangVersion` on an older target framework compiles most syntax, but features that need runtime or library support (generic math, `Lock`, default interface members, …) fail or need polyfills, so prefer upgrading the target framework.
 
 ### Other useful properties
 

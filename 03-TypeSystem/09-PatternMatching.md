@@ -464,6 +464,38 @@ return order switch {
 
 ---
 
+## Exhaustive matching with unions and closed hierarchies (C# 15)
+
+Up to C# 14, a `switch` over a class hierarchy could never be exhaustive, because any assembly could add another subclass. So you wrote `_ => throw new UnreachableException()`, and the compiler couldn't tell you when a new case was added. C# 15 lets you declare the **complete set of cases**, and then a `switch` that handles all of them needs no default arm:
+
+```csharp
+// Closed hierarchy: subclasses only in this assembly
+public closed record class Shape;
+public record class Circle(double Radius) : Shape;
+public record class Rect(double W, double H) : Shape;
+
+static double Area(Shape s) => s switch
+{
+    Circle(var r)    => Math.PI * r * r,
+    Rect(var w, var h) => w * h,
+    // exhaustive: no `_` arm, no warning
+};
+
+// Union: combine existing, unrelated types
+public union Payment(CardPayment, BankTransfer, Voucher);
+
+static string Describe(Payment p) => p switch
+{
+    CardPayment c  => $"card ****{c.Last4}",
+    BankTransfer b => $"IBAN {b.Iban}",
+    Voucher v      => $"voucher {v.Code}",
+};
+```
+
+Add `GiftCard` to the union or a `Triangle` to the hierarchy, and every `switch` that doesn't handle it gets warning **CS8509**. That's the main benefit, so don't hide it with a `_ =>` arm. Two runtime caveats: a **`default` union holds `null`** (handle `null` where defaults can appear), and a nullable input needs a `null` arm. Full details: [Chapter 11 §09 — C# 15](../11-ModernFeatures/09-CSharp15.md).
+
+---
+
 ## Common bugs
 
 - **Order matters** — switch arms are evaluated top to bottom. Put more specific patterns first. `{ Age: > 0 }` before `{ }`.

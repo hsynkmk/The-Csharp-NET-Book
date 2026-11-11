@@ -235,6 +235,23 @@ dotnet publish src/Shop.Api -c Release -o ./out --no-build
 
 ---
 
+## What changed in the CLI recently (.NET 10 → .NET 11)
+
+- **.NET 10**: **file-based apps** (`dotnet run app.cs`, with `#:package`/`#:sdk`/`#:property`), **`dotnet tool exec`** / **`dnx`** to run a tool without installing it, native shell tab completion, and `dotnet test` on **Microsoft.Testing.Platform** (opt in through `global.json`).
+- **.NET 11**:
+  - the `dotnet` **CLI host is Native-AOT compiled** (faster command startup),
+  - the **MSBuild server stays warm** by default,
+  - `#:include` for multi-file file-based apps,
+  - **`dotnet test` run-level timeouts and failure limits**,
+  - solution filters editable from the CLI,
+  - `dotnet watch` integration with Aspire,
+  - a bundled `dotnet new mcpserver` template,
+  - **`dotnetup`** (toolchain manager, preview).
+
+See [Chapter 11 §08](../11-ModernFeatures/08-DotNet10Runtime.md#sdk-and-tooling) and [§10](../11-ModernFeatures/10-DotNet11.md#sdk-and-tooling).
+
+---
+
 ## Common bugs / gotchas
 
 ### Wrong SDK version

@@ -265,6 +265,17 @@ STJ is the default choice. Use Newtonsoft only for legacy code or features STJ l
 
 ---
 
+## New in .NET 11: unions, JSON Lines, closed-type polymorphism
+
+- **C# union types** ([Chapter 11 §09](../11-ModernFeatures/09-CSharp15.md#union-types)) serialize as their current case value. On deserialization, STJ classifies the JSON against the case types, so give cases **distinguishable shapes** (or a discriminator property) to avoid ambiguity. ASP.NET Core 11 uses this for union-typed request and response bodies. F# unions are supported through reflection only.
+- **JSON Lines** (NDJSON): `JsonSerializer.SerializeAsyncEnumerable(stream, items, topLevelValues: true)` writes one JSON value per line instead of a single array. That's ideal for exports, logs and streaming endpoints, and `DeserializeAsyncEnumerable(..., topLevelValues: true)` reads them back.
+- **`InferClosedTypePolymorphism`**: for a `closed` class hierarchy, STJ can infer the derived types for polymorphic serialization instead of requiring a `[JsonDerivedType]` attribute per subtype.
+- **`GetTypeInfo<T>()` / `TryGetTypeInfo<T>()`** on `JsonSerializerOptions` give strongly typed metadata access (useful with source generation).
+
+See [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#systemtextjson) for the release overview.
+
+---
+
 ## Common bugs
 
 ### New options per call

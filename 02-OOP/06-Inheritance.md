@@ -416,6 +416,26 @@ Probably a mistake. Compose, decorate, or use a custom interface. Inheriting fro
 
 ---
 
+## Controlling who can inherit: `sealed`, `closed` (C# 15), and open classes
+
+| Modifier | Who can derive? | Instantiable? | Typical use |
+|---|---|---|---|
+| *(none)* | anyone, anywhere | yes (unless `abstract`) | extensible base classes |
+| `abstract` | anyone, anywhere | no | template bases, plug-in points |
+| `sealed` | **nobody** | yes | leaf types; enables devirtualization |
+| **`closed`** (C# 15) | **only types in the same assembly** | no (implicitly `abstract`) | a fixed family of variants: states, commands, AST nodes |
+
+```csharp
+public closed class PaymentMethod { public abstract decimal Fee(decimal amount); }
+public sealed class Card : PaymentMethod { public override decimal Fee(decimal a) => a * 0.029m; }
+public sealed class BankTransfer : PaymentMethod { public override decimal Fee(decimal a) => 0.25m; }
+// In another assembly:  class Crypto : PaymentMethod { }   // ❌ compile error
+```
+
+`closed` keeps everything inheritance gives you (shared members, virtual dispatch, a common base type) **and** makes `switch` over the subclasses exhaustive. The restriction is **not transitive**: a subclass of a closed class is open again unless you mark it `closed` (or `sealed`). Adding `closed` to a published class, or adding a new subclass to a closed one, is a breaking change for consumers. See [Chapter 11 §09](../11-ModernFeatures/09-CSharp15.md#closed-hierarchies).
+
+---
+
 ## Common bugs
 
 - **Calling virtual methods in the constructor** — derived override runs against a partially-constructed object.

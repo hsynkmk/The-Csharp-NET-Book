@@ -2,7 +2,7 @@
 
 ## What it is
 
-C# (pronounced "see sharp") is a general-purpose, statically-typed, object-oriented, multi-paradigm programming language designed by Anders Hejlsberg at Microsoft. The first version shipped in **2002** alongside the .NET Framework. The latest stable version, **C# 14**, ships with **.NET 10** (November 2025, LTS).
+C# (pronounced "see sharp") is a general-purpose, statically-typed, object-oriented, multi-paradigm programming language designed by Anders Hejlsberg at Microsoft. The first version shipped in **2002** alongside the .NET Framework. The latest version, **C# 15**, ships with **.NET 11** (November 2026, STS); **C# 14** with **.NET 10** (November 2025) is the current long-term-support pairing.
 
 C# combines:
 - **Static typing** with strong **type inference** — the compiler checks your types, but you rarely have to type them out.
@@ -46,7 +46,7 @@ C# is comfortable in almost every domain:
 
 It's NOT the typical choice for:
 - Systems programming where you need to control every byte (use Rust or C++).
-- Quick scripting (Python or PowerShell are faster to spin up — though C# 14 file-based apps narrow this gap).
+- Quick scripting (Python or PowerShell are faster to spin up — though file-based apps, `dotnet run app.cs` since .NET 10, narrow this gap).
 - Browser-side rendering (Blazor WebAssembly works, but JavaScript/TypeScript still dominate).
 
 ---
@@ -80,7 +80,7 @@ The C# language design team — led by Mads Torgersen, with contributions from a
 4. **Empower performance-conscious code without forcing it.** `Span<T>`, `ref struct`, source generators are available when you need them.
 5. **Listen to the community.** Proposals are public, discussed, and frequently rejected with detailed reasoning.
 
-C# 14 is the latest expression of this philosophy: features like the `field` keyword, extension members, and `params ReadOnlySpan<T>` smooth common patterns without breaking anything.
+C# 14 and C# 15 are the latest expressions of this philosophy: the `field` keyword and extension members (C# 14) smooth common patterns, and union types and closed hierarchies (C# 15) add compiler-checked "one of these" modelling — all without breaking existing code.
 
 ---
 
@@ -142,7 +142,8 @@ If parts of that feel mysterious — `record`, `switch` expressions, raw strings
 | 2022 | C# 11.0 | .NET 7 | Required members, raw strings, generic math, list patterns, UTF-8 literals |
 | 2023 | C# 12.0 | .NET 8 (LTS) | Primary constructors, collection expressions, alias any type |
 | 2024 | C# 13.0 | .NET 9 | `params` collections, partial properties, `lock` type, `\e` |
-| **2025** | **C# 14.0** | **.NET 10 (LTS)** | **Extension members, `field` keyword, `?.=`, partial ctors/events, file-based apps** |
+| 2025 | C# 14.0 | .NET 10 (LTS) | Extension members, `field` keyword, `?.=`, implicit span conversions, partial ctors/events, file-based app directives |
+| **2026** | **C# 15.0** | **.NET 11** | **Union types, closed hierarchies, collection expression arguments `with(...)`, extension indexers, labeled `break`/`continue`** |
 
 We're going to cover every feature in detail. Chapter 11 has a version-by-version reference if you want the chronological view.
 

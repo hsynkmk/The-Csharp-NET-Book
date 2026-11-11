@@ -7,7 +7,7 @@
 ## ⚡ TL;DR
 
 1. **Records, sealed types, and pattern-matching `switch` all exist** (Java 16/17/21) and are close cousins of their C# counterparts — but the syntax and rules differ.
-2. **Sealed is a *hierarchy* restriction** (`sealed ... permits`), like C# 9+'s closed hierarchies — not the C# 1.0 meaning of "can't inherit" (that's `final` in Java).
+2. **Sealed is a *hierarchy* restriction** (`sealed ... permits`), like C# 15's `closed` classes — not the C# meaning of `sealed` ("can't inherit", which is `final` in Java).
 3. **Pattern matching is strong:** `instanceof` patterns, switch patterns, **record deconstruction patterns**, and guards (`when`). Exhaustive switches over sealed types need no `default`.
 4. **Text blocks** (`"""..."""`) ≈ C# raw string literals — but **no string interpolation** anywhere.
 5. **No operator overloading, no user-defined implicit/explicit conversions, no `unsafe`/pointers, no extension methods.**
@@ -22,7 +22,8 @@
 | `record struct` | *(none)* — no value types |
 | `with` expression | *(none)* — write a copy method / builder |
 | `sealed class` (no inherit) | `final class` |
-| C# 9 closed hierarchy (`abstract` + internal) | `sealed interface/class ... permits A, B` |
+| C# 15 `closed class` (subtypes only in the same assembly) | `sealed interface/class ... permits A, B` (subtypes listed explicitly) |
+| C# 15 `union U(A, B)` (combine existing types) | *(none)* — model with a `sealed interface` that `A` and `B` implement, which requires owning `A` and `B` |
 | `is T t` (type pattern) | `instanceof T t` |
 | `switch` expr with patterns | `switch` with `case T t ->` (Java 21) |
 | property/positional patterns | **record deconstruction patterns** `case Point(int x, int y)` |
@@ -180,7 +181,7 @@ enum Planet {
 
 ## 🎯 Idiom shift
 
-- Reach for **`record` + `sealed interface` + pattern `switch`** to model closed data + behavior (Java's take on discriminated unions).
+- Reach for **`record` + `sealed interface` + pattern `switch`** to model closed data + behavior (Java's take on discriminated unions — the counterpart of C# 15's `closed record class` hierarchies and `union` types).
 - Use **`EnumSet`/`EnumMap`** instead of `[Flags]` bit math.
 - Use **text blocks** for multi-line literals, and `formatted()` instead of interpolation.
 - Accept that helpers are **static methods**, money math is **method calls on `BigDecimal`**, and copies are **explicit**.

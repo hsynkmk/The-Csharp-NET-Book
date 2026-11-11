@@ -171,6 +171,23 @@ For deep paging, prefer **keyset pagination** (`WHERE id > lastSeen`) over `Skip
 
 ---
 
+## Outer joins and newer operators (EF Core 10/11)
+
+- **EF Core 10** translates LINQ's **`LeftJoin`** and **`RightJoin`** (.NET 10) directly to SQL `LEFT JOIN`/`RIGHT JOIN`, which replaces the `GroupJoin`/`SelectMany`/`DefaultIfEmpty` idiom.
+- **EF Core 11** adds **`FullJoin`** → `FULL JOIN`, and **`MaxByAsync`/`MinByAsync`**.
+- EF Core 11 also adds `EF.Functions.JsonPathExists`, `JsonContains` (SQL Server compatibility level 170) and `DateTrunc`, plus SQL Server full-text query functions (`FreeTextTable`, `ContainsTable`).
+
+```csharp
+var report = await db.Customers
+    .LeftJoin(db.Orders, c => c.Id, o => o.CustomerId,
+              (c, o) => new { c.Name, Total = (decimal?)o!.Total })
+    .ToListAsync(ct);
+```
+
+See [Chapter 06 §05](../06-LINQ/05-StandardOperators.md) and [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#ef-core-11).
+
+---
+
 ## Common gotchas
 
 ### N+1 from lazy loading / loops

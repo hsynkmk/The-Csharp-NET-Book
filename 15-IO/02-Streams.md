@@ -243,6 +243,31 @@ Use memory-mapped files for huge read-mostly files (search indexes, databases, l
 
 ---
 
+## New streams in .NET 11: Zstandard and stream adapters
+
+**Zstandard compression** joins gzip, Deflate and Brotli in `System.IO.Compression`:
+
+```csharp
+await using var output = File.Create("data.zst");
+await using var zstd = new ZstandardStream(output, CompressionMode.Compress);
+await input.CopyToAsync(zstd);
+```
+
+Zstd usually compresses **faster than gzip at a similar or better ratio**, and decompresses very fast. That makes it a good default for logs, backups and internal service traffic where both ends are under your control. `ZstandardEncoder` provides span-based one-shot APIs, and `ZstandardCompressedContent` integrates with `HttpClient`.
+
+**Stream adapters** wrap existing data as a `Stream` **without copying** it into a `MemoryStream`:
+
+| Adapter | Wraps |
+|---|---|
+| `ReadOnlyMemoryStream` | a `ReadOnlyMemory<byte>` (read-only) |
+| `WritableMemoryStream` | a `Memory<byte>` you supply (fixed buffer) |
+| `ReadOnlySequenceStream` | a `ReadOnlySequence<byte>` (for example from a `PipeReader`) |
+| `StringStream` | a `string`, exposed as encoded bytes |
+
+Use them when an API demands a `Stream` but you already hold the bytes. See [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#compression-and-streams).
+
+---
+
 ## Common bugs
 
 ### Not looping on Read

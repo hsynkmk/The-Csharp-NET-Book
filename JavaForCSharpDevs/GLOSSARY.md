@@ -188,7 +188,7 @@ Every Java/JVM/Spring term you'll meet that doesn't exist (or means something di
 
 **Scoped value** — Immutable, dynamically-scoped context value (Java 25). C# analog: **`AsyncLocal<T>`** (but immutable). See [12-ModernJava](12-ModernJava.md).
 
-**Sealed type** — `sealed interface ... permits A, B` — a restricted (closed) hierarchy. C# analog: **C# 9+ closed hierarchies** (not C#'s `sealed` = "no inherit", which is Java's `final`). See [11-AdvancedLanguage](11-AdvancedLanguage.md).
+**Sealed type** — `sealed interface ... permits A, B` — a restricted (closed) hierarchy. C# analog: **C# 15 `closed` classes** (and `union` types) (not C#'s `sealed` = "no inherit", which is Java's `final`). See [11-AdvancedLanguage](11-AdvancedLanguage.md).
 
 **`Serializable`** — Marker interface for Java's built-in binary serialization (legacy, avoid). C# analog: **`[Serializable]` + `BinaryFormatter`** (also discouraged). See [14-IO-Serialization](14-IO-Serialization.md).
 

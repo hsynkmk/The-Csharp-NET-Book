@@ -173,6 +173,18 @@ For maximum protection (rare), keep secrets off the GC heap entirely. For most a
 
 ---
 
+## Post-quantum and new protocol APIs (.NET 10 → .NET 11)
+
+- **.NET 10** ships the NIST post-quantum algorithms **ML-KEM** (key encapsulation), **ML-DSA** and **SLH-DSA** (signatures). They're available where the platform crypto library supports them, so check `IsSupported` before use.
+- **.NET 11** adds **experimental** APIs, which must be explicitly acknowledged with the listed `SYSLIB` diagnostic IDs:
+  - `CompositeMLKem` (`SYSLIB5006`), hybrid classical + post-quantum key encapsulation,
+  - `Hpke` (`SYSLIB5009`), Hybrid Public Key Encryption (RFC 9180),
+  - `TlsContext`/`TlsSession` (`SYSLIB5007`), lower-level TLS building blocks.
+
+Post-quantum migration matters mostly for **data that must stay confidential for many years** ("harvest now, decrypt later"). For everyday app security, the rules above (AEAD, slow KDFs, `RandomNumberGenerator`, high-level tools first) don't change. Don't build production protocols on experimental APIs.
+
+---
+
 ## Common gotchas
 
 ### Using `Random` for secrets

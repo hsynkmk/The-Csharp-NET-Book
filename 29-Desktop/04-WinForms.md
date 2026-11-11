@@ -70,6 +70,12 @@ Although WinForms is event-centric, you *can* improve testability by pushing log
 
 ---
 
+## .NET 11: modern visual styles for WinForms
+
+WinForms keeps receiving investment. .NET 11 adds an **opt-in modern visual styles mode**, so controls pick up a contemporary Windows look. It also reacts to **system visual and accessibility settings**, supports **deferred form reveal** (show the form once it's fully laid out, with no flicker), and can **suspend painting during bulk updates**. Existing apps are unaffected unless they opt in. See [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#client-and-desktop).
+
+---
+
 ## Common gotchas
 
 ### Blocking the UI thread

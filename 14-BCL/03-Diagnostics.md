@@ -172,6 +172,25 @@ Trace.TraceError("something failed");
 
 ---
 
+## Running processes: the .NET 11 `Process` APIs
+
+The classic `Process` API makes "run a command and read its output" surprisingly hard to get right. You have to redirect stdout and stderr and read both concurrently, or the child process deadlocks once a pipe buffer fills:
+
+```csharp
+// Classic pattern (works on every version): start, read BOTH streams concurrently, wait
+var psi = new ProcessStartInfo("git", "status --porcelain")
+{ RedirectStandardOutput = true, RedirectStandardError = true };
+using var p = Process.Start(psi)!;
+Task<string> stdout = p.StandardOutput.ReadToEndAsync();
+Task<string> stderr = p.StandardError.ReadToEndAsync();
+await p.WaitForExitAsync();
+Console.WriteLine($"{p.ExitCode}: {await stdout}{await stderr}");
+```
+
+**.NET 11** adds high-level members that encapsulate this correctly: `Process.RunAndCaptureTextAsync` (run and capture output), `Process.ReadAllLinesAsync` (stream output lines), `Process.StartAndForget`, `Process.WaitForExitStatusAsync`, and `Process.Signal(PosixSignal)` for sending Unix signals. `ProcessStartInfo` gains `StartSuspended` (resume later with `SafeProcessHandle.Resume()`) and `InheritedHandles` (control exactly which handles the child inherits). Check the API reference for exact overloads. On .NET 11+, prefer these to hand-rolled redirection. See [Chapter 11 §10](../11-ModernFeatures/10-DotNet11.md#process-a-modern-api-at-last).
+
+---
+
 ## Common gotchas
 
 ### Forgetting `StartActivity` returns null

@@ -137,6 +137,12 @@ Use **SignalR** for browser/app real-time features (chat, notifications, live UI
 
 ---
 
+## Authentication refresh on long-lived connections (.NET 11)
+
+A SignalR connection can outlive the access token it was opened with. Before .NET 11 the usual workaround was to drop and reconnect when the token expired. ASP.NET Core 11 adds **authentication refresh**: the server can require it (`EnableAuthenticationRefresh`), and the client supplies a fresh token on the **live** connection (`WithAuthenticationRefresh` / `RefreshAuthenticationAsync()`), so long-running hubs stay authorized without reconnect churn. Check the ASP.NET Core 11 docs for the exact configuration in your client (JavaScript or .NET).
+
+---
+
 ## Common gotchas
 
 ### No backplane when scaled out
