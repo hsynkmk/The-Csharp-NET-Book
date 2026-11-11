@@ -1,8 +1,12 @@
 # Multi-Tenancy
 
-## Serving many customers from one system
+## What it is
 
 A **multi-tenant** application serves multiple customers (**tenants**) from shared infrastructure, while keeping each tenant's data **isolated**. It's the foundation of SaaS. The central design decision is the **isolation model** — how strongly tenants' data is separated, which trades off **isolation, cost, and operational complexity**: **tenant-per-row** (shared everything, a discriminator column), **tenant-per-schema** (shared database, separate schemas), or **tenant-per-database** (separate databases). Alongside that sits **tenant resolution** (how a request determines which tenant it's for) and the ever-present risk of **data leakage** between tenants — the cardinal sin of multi-tenancy.
+
+## Why it exists
+
+SaaS products serve many customers from one codebase and usually one deployment, because running a separate stack per customer doesn't scale operationally. The challenge is **isolation**: one tenant must never see another's data, noisy tenants shouldn't starve quiet ones, and some customers demand stronger separation (their own database or region) for compliance. Multi-tenancy design balances cost, isolation and operational complexity.
 
 ---
 
@@ -89,8 +93,58 @@ Treat tenant isolation as a **security boundary**, not just a data-modeling deta
 
 ---
 
-## Common gotchas
+## Row-level isolation with EF Core query filters
 
+```csharp
+public interface ITenantContext { string TenantId { get; } }          // scoped; set once per request
+
+public sealed class ShopDbContext(DbContextOptions<ShopDbContext> o, ITenantContext tenant) : DbContext(o)
+{
+    public DbSet<Order> Orders => Set<Order>();
+    protected override void OnModelCreating(ModelBuilder b)
+    {
+        // EF Core 10: NAMED filters (several per entity, can be disabled individually)
+        b.Entity<Order>()
+         .HasQueryFilter("Tenant", o => o.TenantId == tenant.TenantId)
+         .HasQueryFilter("SoftDelete", o => !o.IsDeleted);
+    }
+    public override Task<int> SaveChangesAsync(CancellationToken ct = default)
+    {
+        foreach (var e in ChangeTracker.Entries<ITenantOwned>().Where(e => e.State == EntityState.Added))
+            e.Entity.TenantId = tenant.TenantId;                       // stamp new rows automatically
+        return base.SaveChangesAsync(ct);
+    }
+}
+
+// Admin/report code can drop ONE filter deliberately:
+var deletedToo = await db.Orders.IgnoreQueryFilters(["SoftDelete"]).ToListAsync(ct);
+```
+
+The filter references the **scoped** `ITenantContext` through the context instance, so EF Core evaluates it per query. Before EF Core 10, an entity could have only one filter: combine the conditions, and `IgnoreQueryFilters()` removes all of them ([19-EFCore/13-GlobalQueryFilters.md](../19-EFCore/13-GlobalQueryFilters.md)).
+
+## Database-per-tenant with a context factory
+
+```csharp
+builder.Services.AddDbContext<ShopDbContext>((sp, o) =>
+{
+    var tenant = sp.GetRequiredService<ITenantContext>();
+    var catalog = sp.GetRequiredService<ITenantCatalog>();            // tenantId → connection string (cached)
+    o.UseSqlServer(catalog.GetConnectionString(tenant.TenantId));
+});
+```
+
+Migrations must run against **every** tenant database (a migration job that iterates the catalog), and connection pools multiply per database. Budget for that operationally.
+
+## Defense in depth against data leaks
+
+- Resolve the tenant **once** in middleware (host, header, or a JWT claim), from a **trusted** source. Never take it from a request body field the client controls.
+- Add **database-level** protection as a second layer, for example SQL Server **Row-Level Security** with `SESSION_CONTEXT`, so a forgotten filter in a raw SQL query still can't leak data.
+- **Test for leakage**: integration tests that create two tenants and assert that tenant A's queries never return tenant B's rows, including raw SQL, Dapper and caching paths.
+- **Include the tenant in cache keys**, blob paths, message headers and log scopes ([26-Observability](../26-Observability/README.md)).
+
+---
+
+## Common bugs
 ### A forgotten tenant filter (per-row leakage)
 
 One query missing the `TenantId` filter leaks data across tenants. Use **automatic global query filters** ([Ch19 §13](../19-EFCore/13-GlobalQueryFilters.md)) rather than hand-filtering each query.
@@ -110,6 +164,17 @@ Background jobs/message handlers don't have the request's ambient tenant context
 ### Choosing the wrong isolation model
 
 Per-row for highly-regulated tenants (insufficient isolation) or per-database for thousands of tiny tenants (unmanageable cost/ops). Match the model to tenant count/size and compliance needs (and consider mixing).
+
+---
+
+## Performance notes
+
+Shared tables need the tenant column **leading** in indexes (`(TenantId, CreatedAt)`), or every tenant's query scans everyone's rows. Watch for noisy neighbours: apply per-tenant rate limits ([18-AspNetCore/14-RateLimiting.md](../18-AspNetCore/14-RateLimiting.md)) and consider moving very large tenants to dedicated databases.
+
+## When to use / when to avoid
+
+- **Use** a shared database with row-level filters for many small tenants, schema- or database-per-tenant for fewer, larger or regulated tenants, and hybrids (shared by default, dedicated for premium) as the product matures.
+- **Avoid** database-per-tenant when you'll have thousands of tenants and a small operations team. The migration and monitoring burden grows linearly.
 
 ---
 

@@ -1,8 +1,12 @@
 # Versioning
 
-## Evolving APIs and libraries without breaking consumers
+## What it is
 
 Software changes, but **consumers depend on its current shape** — other services calling your API, other projects referencing your library. **Versioning** is how you evolve while managing that dependency: signaling what changed, letting consumers opt into new versions, and not breaking them unexpectedly. Two distinct cases: **API versioning** (HTTP APIs — multiple versions served simultaneously so clients migrate on their own schedule) and **semantic versioning** (libraries/NuGet packages — communicating the *nature* of a change so consumers know if it's safe to upgrade). The unifying principle: **a breaking change is a contract violation** — version it explicitly rather than silently breaking callers.
+
+## Why it exists
+
+Software that others depend on, whether HTTP clients or library consumers, can't change arbitrarily. Removing a field or a method breaks them, often silently and in production. Versioning is the **contract about change**: it tells consumers what's safe to upgrade, gives you a path to evolve, and lets old and new behavior coexist during migration.
 
 ---
 
@@ -76,8 +80,53 @@ The discipline is treating the public surface (API or library) as a **contract**
 
 ---
 
-## Common gotchas
+## HTTP API versioning with Asp.Versioning (Minimal APIs)
 
+```csharp
+// packages: Asp.Versioning.Http (+ Asp.Versioning.Mvc.ApiExplorer for OpenAPI)
+builder.Services.AddApiVersioning(o =>
+{
+    o.DefaultApiVersion = new ApiVersion(1);
+    o.AssumeDefaultVersionWhenUnspecified = true;
+    o.ReportApiVersions = true;                                   // api-supported-versions / api-deprecated-versions headers
+    o.ApiVersionReader = new UrlSegmentApiVersionReader();        // or HeaderApiVersionReader("api-version"), QueryStringApiVersionReader
+});
+
+var versions = app.NewApiVersionSet()
+    .HasApiVersion(new ApiVersion(1))
+    .HasDeprecatedApiVersion(new ApiVersion(1))                   // advertise deprecation
+    .HasApiVersion(new ApiVersion(2))
+    .Build();
+
+var orders = app.MapGroup("/v{version:apiVersion}/orders").WithApiVersionSet(versions);
+orders.MapGet("/{id}", GetOrderV1).MapToApiVersion(1);
+orders.MapGet("/{id}", GetOrderV2).MapToApiVersion(2);
+```
+
+| Strategy | Example | Trade-off |
+|---|---|---|
+| URL segment | `/v2/orders` | most visible and cache-friendly; changes URLs |
+| Query string | `/orders?api-version=2` | easy; somewhat hidden |
+| Header | `api-version: 2` | clean URLs; harder to test in a browser |
+| Media type | `Accept: application/vnd.shop.v2+json` | RESTful; most complex |
+
+Publish a **deprecation policy** (for example "versions are supported for 12 months after their successor ships"), and signal it with `Deprecation`/`Sunset` headers and in the OpenAPI document.
+
+## Library versioning: let the tooling catch breaking changes
+
+```xml
+<PropertyGroup>
+  <Version>2.3.0</Version>
+  <EnablePackageValidation>true</EnablePackageValidation>
+  <PackageValidationBaselineVersion>2.2.0</PackageValidationBaselineVersion>   <!-- compare against the last release -->
+</PropertyGroup>
+```
+
+**Package validation** fails the pack when the public API breaks compatibility with the baseline version (a removed member, a changed signature) without a major-version bump. Public API analyzers (`PublicAPI.Shipped.txt`) make every API change visible in code review. Remember that **binary** compatibility (existing compiled callers) and **source** compatibility (callers recompiling) are different: adding an optional parameter keeps source compatibility but breaks binary compatibility.
+
+---
+
+## Common bugs
 ### Breaking change in a minor/patch bump
 
 Removing/changing public behavior in a MINOR/PATCH release violates SemVer and breaks consumers' builds silently. Breaking changes require a **MAJOR** bump (or a new API version).
@@ -97,6 +146,17 @@ Over-versioning (a new version for every tiny change) explodes the surface to ma
 ### Forgetting OpenAPI/docs per version
 
 Multiple API versions without per-version docs confuse consumers. Wire API versioning into OpenAPI ([Ch18 §10](../18-AspNetCore/10-OpenAPI.md)) so each version is discoverable.
+
+---
+
+## Performance notes
+
+Running several API versions side by side costs maintenance, not runtime. Keep old versions as thin adapters over the current implementation (map v1 DTOs to v2 logic) rather than forking whole code paths.
+
+## When to use / when to avoid
+
+- **Use** explicit API versions for any HTTP API with external or many internal consumers, and SemVer plus package validation for every published library.
+- **Avoid** versioning internal endpoints that are consumed only by a single frontend deployed together with them. Evolve those additively instead.
 
 ---
 

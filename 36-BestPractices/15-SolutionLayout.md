@@ -1,6 +1,6 @@
 # Solution Layout
 
-## Structure that scales with the system
+## What it is
 
 How you organize a solution — its projects, folders, and boundaries — shapes how the codebase grows, how teams work in parallel, and how easily you can evolve or split it later. There's no single "correct" layout; the right structure depends on the system's **shape**: a single deployable **monolith**, a **modular monolith** (one deployable, strong internal boundaries), or **microservices** (many deployables). The recurring principles across all of them: a clear **`src/`–`tests/`** split, **dependencies point inward** (toward the domain, not outward to infrastructure), and **boundaries match the architecture** you intend.
 
@@ -18,6 +18,10 @@ MyApp/
 ├── Directory.Build.props       ← shared MSBuild settings
 └── MyApp.sln
 ```
+
+## Why it exists
+
+A solution's shape decides how easily it changes. Folder and project boundaries become **dependency boundaries**: they determine what can reference what, what compiles independently, and where a new developer looks for things. A deliberate layout (and the build files that enforce shared settings) keeps a codebase navigable as it grows from one project to dozens, and makes later moves, such as extracting a module into a service, mechanical rather than heroic.
 
 ---
 
@@ -80,8 +84,66 @@ Enforcing these boundaries keeps the monolith from degrading into a "big ball of
 
 ---
 
-## Common gotchas
+## A concrete repository layout
 
+```
+repo/
+├── global.json                    ← pins the SDK version (30-BuildTooling)
+├── Directory.Build.props          ← shared MSBuild: TargetFramework, Nullable, LangVersion, TreatWarningsAsErrors, analyzers
+├── Directory.Packages.props       ← Central Package Management: ONE place for every NuGet version
+├── .editorconfig                  ← style + analyzer severities
+├── MyShop.slnx                    ← solution (the newer XML .slnx format, or classic .sln)
+├── src/
+│   ├── MyShop.Api/                ← host: endpoints, DI composition root, config
+│   ├── MyShop.Application/        ← use cases / handlers (no ASP.NET, no EF types)
+│   ├── MyShop.Domain/             ← entities, value objects, domain rules (no dependencies)
+│   └── MyShop.Infrastructure/     ← EF Core, messaging, external APIs
+├── tests/
+│   ├── MyShop.Domain.Tests/
+│   ├── MyShop.Application.Tests/
+│   ├── MyShop.Api.IntegrationTests/   ← WebApplicationFactory + Testcontainers
+│   └── MyShop.ArchitectureTests/      ← enforce the dependency rule
+└── deploy/ (or infra/)            ← Dockerfiles, Helm charts, Bicep, Aspire AppHost
+```
+
+```xml
+<!-- Directory.Build.props: inherited by every project below this folder -->
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>
+```
+
+See [30-BuildTooling/02-Csproj.md](../30-BuildTooling/02-Csproj.md) and [30-BuildTooling/03-NuGet.md](../30-BuildTooling/03-NuGet.md).
+
+## Enforcing the dependency rule with architecture tests
+
+Project references stop **some** violations (`Domain` simply can't reference `Infrastructure` if there's no reference). Architecture tests catch the rest, such as namespaces within a project, or forbidden framework types in the domain:
+
+```csharp
+// package: NetArchTest.Rules (ArchUnitNET is an alternative)
+[Fact]
+public void Domain_does_not_depend_on_infrastructure_or_frameworks()
+{
+    var result = Types.InAssembly(typeof(Order).Assembly)
+        .ShouldNot().HaveDependencyOnAny("MyShop.Infrastructure", "Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore")
+        .GetResult();
+    Assert.True(result.IsSuccessful, string.Join(", ", result.FailingTypeNames ?? []));
+}
+```
+
+## Don't over-split
+
+Four projects per feature, or a `Contracts`, `Abstractions`, `Shared` and `Common` project before any second consumer exists, adds build time and ceremony without decoupling anything. Start with **fewer projects and clear folders**, and split when a boundary has proven itself (a separate deployment, a separate team, or a dependency you must prevent).
+
+---
+
+## Common bugs
 ### Microservices too early
 
 Adopting microservices before you need them imposes distributed-systems complexity (network failures, consistency, deployment, observability) with little benefit. **Start with a monolith** (modular if it's growing); split only when justified.
@@ -101,6 +163,17 @@ Over-layering a tiny app (four projects for a CRUD utility) adds ceremony; under
 ### Scattering infra/build config
 
 Duplicated build settings across csproj files drift. Centralize with **`Directory.Build.props`** and central package management ([Ch34 §07](../34-Deployment/07-CICD.md)).
+
+---
+
+## Performance notes
+
+Every project adds build-graph and restore overhead. Hundreds of tiny projects slow down builds and IDE loading noticeably. Use incremental builds, `Directory.Build.props`, and solution filters (`.slnf`) to load only the part of a large repo you work on.
+
+## When to use / when to avoid
+
+- **Use** Clean/Onion layering for long-lived domains with real business rules, vertical slices for feature-heavy CRUD-ish apps, and a modular monolith as the default for new systems that may need to split later.
+- **Avoid** microservices "by default". Split out a service only when you need independent deployment, scaling or ownership ([24-ArchitectureAntiPatterns.md](24-ArchitectureAntiPatterns.md)).
 
 ---
 

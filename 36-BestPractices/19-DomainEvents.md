@@ -1,6 +1,6 @@
 # Domain Events
 
-## Decoupling "what happened" from "what reacts"
+## What it is
 
 A **domain event** records that **something meaningful happened in the domain** — "an order was placed," "a payment failed," "a user registered." Instead of an aggregate ([16-DomainPersistence.md](16-DomainPersistence.md)) directly calling all the things that should react (send an email, update inventory, notify shipping), it **raises an event**, and separate **handlers** react. This decouples the core business action from its side effects: the `Order` aggregate doesn't need to know about email or inventory — it just declares "I was placed," and interested handlers respond. The result is cohesive aggregates, single-responsibility handlers, and an extensible system (add a reaction without touching the aggregate).
 
@@ -17,6 +17,10 @@ public class Order {
 }
 public record OrderPlaced(int OrderId, int CustomerId, decimal Total) : IDomainEvent;
 ```
+
+## Why it exists
+
+When an order is placed, many things should happen: reserve stock, send a confirmation, update loyalty points, notify the warehouse. Calling all of them from the `PlaceOrder` method couples the core use case to every reaction and makes it fragile. **Domain events** record "this happened" inside the domain, and **handlers** react separately. That gives you open/closed extension of behavior, clearer aggregates, and a natural bridge to integration messages for other services.
 
 ---
 
@@ -83,8 +87,63 @@ This guarantees that an event is published **if and only if** the business chang
 
 ---
 
-## Common gotchas
+## Collecting events in entities and dispatching them on save
 
+```csharp
+public abstract class Entity
+{
+    private readonly List<IDomainEvent> _events = [];
+    public IReadOnlyList<IDomainEvent> DomainEvents => _events;
+    protected void Raise(IDomainEvent e) => _events.Add(e);
+    public void ClearDomainEvents() => _events.Clear();
+}
+
+public sealed record OrderSubmitted(OrderId OrderId, CustomerId Customer) : IDomainEvent;
+// inside Order.Submit():  Raise(new OrderSubmitted(Id, CustomerId));
+
+// Dispatch from an EF Core interceptor so EVERY SaveChanges publishes the events
+public sealed class DomainEventsInterceptor(IServiceProvider sp) : SaveChangesInterceptor
+{
+    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+        DbContextEventData data, InterceptionResult<int> result, CancellationToken ct = default)
+    {
+        var entities = data.Context!.ChangeTracker.Entries<Entity>().Select(e => e.Entity)
+                           .Where(e => e.DomainEvents.Count > 0).ToList();
+        var events = entities.SelectMany(e => e.DomainEvents).ToList();
+        entities.ForEach(e => e.ClearDomainEvents());
+
+        foreach (var ev in events)                         // handlers run BEFORE commit, in the same transaction
+        {
+            var handlerType = typeof(IDomainEventHandler<>).MakeGenericType(ev.GetType());
+            foreach (dynamic h in sp.GetServices(handlerType))
+                await h.HandleAsync((dynamic)ev, ct);
+        }
+        return await base.SavingChangesAsync(data, result, ct);
+    }
+}
+```
+
+**Before or after commit?**
+- **Before commit**: handlers' changes join the same transaction, so everything succeeds or fails together. This suits in-process consistency (for example updating another aggregate's counter).
+- **After commit**: suits side effects outside the database (emails, HTTP calls, messages). But if the process crashes between the commit and the handler, the side effect is **lost**, which is why you need the **outbox**.
+
+The `dynamic` dispatch keeps the sample short. Real code uses a small generic wrapper or a source-generated dispatcher to avoid `dynamic` (and to stay AOT-friendly).
+
+## The outbox, concretely
+
+```csharp
+// In the same transaction as the business change: store the integration message as a row
+db.OutboxMessages.Add(new OutboxMessage(Guid.NewGuid(), "OrderSubmitted",
+    JsonSerializer.Serialize(new OrderSubmittedV1(order.Id.Value)), DateTime.UtcNow));
+await db.SaveChangesAsync(ct);
+// A BackgroundService polls unsent rows, publishes them to the broker, then marks them sent.
+```
+
+The message is published **at least once**, so consumers must be idempotent. MassTransit, NServiceBus and Wolverine ship transactional outboxes so you don't have to hand-roll one ([24-Messaging/07-Patterns.md](../24-Messaging/07-Patterns.md)).
+
+---
+
+## Common bugs
 ### Aggregate dispatching its own events (re-coupling)
 
 If the aggregate calls handlers directly, it's coupled to them again — defeating the point. The aggregate **records** events; infrastructure **dispatches** them (after save).
@@ -104,6 +163,17 @@ In-process domain events ≠ cross-service integration events (different scope/d
 ### Non-idempotent integration handlers
 
 Outbox/broker delivery is at-least-once — consumers can see an event more than once. Make integration-event handlers **idempotent** ([Ch24 §07](../24-Messaging/07-Patterns.md)).
+
+---
+
+## Performance notes
+
+In-transaction handlers lengthen the transaction, so keep them quick and database-local. Push slow work (I/O, external calls) to after-commit processing through the outbox, which also takes it off the request's latency path.
+
+## When to use / when to avoid
+
+- **Use** domain events when one business occurrence triggers several independent reactions, or when other services must learn about it (through integration events and an outbox).
+- **Avoid** them as a hidden control-flow mechanism for logic that must run synchronously and in order. An explicit method call is clearer there.
 
 ---
 

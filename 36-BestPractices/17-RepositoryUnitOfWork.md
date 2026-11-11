@@ -1,6 +1,6 @@
 # Repository and Unit of Work
 
-## The pattern — and the EF Core nuance
+## What it is
 
 The **Repository** pattern abstracts data access behind a collection-like interface (`IOrderRepository` with `Add`/`GetById`/`Remove`), and the **Unit of Work** pattern coordinates saving multiple changes as one atomic transaction. They're classic, valuable patterns — but with EF Core there's a crucial twist: **`DbContext` is already a Unit of Work, and `DbSet<T>` is already a repository** ([Ch19 §01](../19-EFCore/01-DbContext.md)). So the central question isn't "how do I implement these patterns?" but "do I need *another* abstraction on top of EF Core's, and if so, why?" Adding repositories reflexively over EF Core is one of the most common over-engineering mistakes.
 
@@ -14,6 +14,10 @@ order.Ship();
 customer.Promote();
 await db.SaveChangesAsync();   // ← Unit of Work: one transaction for all tracked changes
 ```
+
+## Why it exists
+
+Repository and Unit of Work were invented to separate domain logic from data access and to group changes into one transaction. With EF Core, `DbSet<T>` already **is** a repository and `DbContext` already **is** a unit of work, so wrapping them again is often pure ceremony. Knowing *when* an extra abstraction pays off (aggregate-focused repositories, multiple stores, testability seams) and when it just hides EF Core's power is a key senior judgment call.
 
 ---
 
@@ -68,8 +72,48 @@ For many apps — especially CRUD-style ([18-CQRS.md](18-CQRS.md)) — using `Db
 
 ---
 
-## Common gotchas
+## An aggregate repository that earns its keep
 
+```csharp
+public interface IOrderRepository                       // in Domain/Application: expressed in domain terms
+{
+    Task<Order?> GetAsync(OrderId id, CancellationToken ct);
+    void Add(Order order);
+}
+
+internal sealed class OrderRepository(ShopDbContext db) : IOrderRepository   // in Infrastructure
+{
+    public Task<Order?> GetAsync(OrderId id, CancellationToken ct) =>
+        db.Orders.Include(o => o.Lines).SingleOrDefaultAsync(o => o.Id == id, ct);   // always loads the WHOLE aggregate
+    public void Add(Order order) => db.Orders.Add(order);
+}
+```
+
+It's narrow (no `IQueryable` leaking out, no generic `GetAll`), it loads complete aggregates, and the unit of work stays the `DbContext` (`SaveChangesAsync` called once per use case, usually by the handler or a pipeline behavior).
+
+## Transactions that span more than one `SaveChanges`
+
+```csharp
+var strategy = db.Database.CreateExecutionStrategy();           // required when retry-on-failure is enabled
+await strategy.ExecuteAsync(async () =>
+{
+    await using var tx = await db.Database.BeginTransactionAsync(ct);
+    // ... several SaveChangesAsync calls, raw SQL, or ExecuteUpdateAsync ...
+    await db.SaveChangesAsync(ct);
+    await db.Orders.Where(o => o.Expired).ExecuteDeleteAsync(ct);
+    await tx.CommitAsync(ct);
+});
+```
+
+When SQL Server's `EnableRetryOnFailure` (or another retrying strategy) is on, user-initiated transactions must run **inside the execution strategy**. Otherwise EF Core throws, because it can't safely retry half a transaction ([19-EFCore/08-Transactions.md](../19-EFCore/08-Transactions.md)).
+
+## Testing without a repository layer
+
+The usual argument for a repository is testability, but EF Core is testable directly. Use **SQLite in-memory** or **Testcontainers** for realistic tests, and unit-test the domain model without any data access at all ([19-EFCore/14-Testing.md](../19-EFCore/14-Testing.md)). Mocking a generic repository mostly tests your mocks.
+
+---
+
+## Common bugs
 ### Generic `Repository<T>` over EF Core by default
 
 It usually duplicates `DbSet<T>`, leaks `IQueryable` (no real abstraction), or hides EF Core's power (Include/projections/AsNoTracking). Add a repository only for a **specific, domain-oriented** reason — not reflexively.
@@ -89,6 +133,17 @@ A repository that only exposes `GetAll`/`GetById` forces loading whole entities,
 ### Over-abstracting a CRUD app
 
 For simple CRUD, direct `DbContext`/`DbSet` (or CQRS handlers using EF Core) is simpler and better than a repository layer. Match the abstraction to the need.
+
+---
+
+## Performance notes
+
+A generic repository returning `IEnumerable<T>` (instead of letting queries compose) silently pulls whole tables into memory. If you abstract, keep query composition in the database, or expose purpose-built query methods. Use `AsNoTracking` and projections for reads.
+
+## When to use / when to avoid
+
+- **Use** narrow, aggregate-oriented repositories in DDD-style codebases, or when the persistence technology really varies (EF Core plus a document store).
+- **Avoid** generic `IRepository<T>` wrappers over EF Core and "UnitOfWork" classes that just forward to `SaveChanges`.
 
 ---
 

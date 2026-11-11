@@ -1,8 +1,12 @@
 # Domain and Persistence
 
-## Separating *what the business does* from *how it's stored*
+## What it is
 
 A recurring design tension: your **domain** (the business rules, entities, and behavior) and your **persistence** (how data is stored — EF Core, a database, tables) are *different concerns*, yet they're easy to entangle. When persistence concerns leak into the domain — entities shaped by table columns, business logic scattered across services that manipulate property bags — you get an **anemic domain model** that's hard to reason about and protect. Keeping the domain focused on **behavior and invariants**, and persistence as a separable detail ([15-SolutionLayout.md](15-SolutionLayout.md)), produces code that's testable, expresses the business clearly, and resists corruption.
+
+## Why it exists
+
+Business rules are the most valuable and most long-lived code in a system, but they're often scattered across controllers, services and SQL. Putting the rules **inside the domain model**, and keeping persistence details out of it, makes them testable without a database, readable in one place, and protected: invalid states become impossible to construct rather than merely discouraged.
 
 ---
 
@@ -77,8 +81,71 @@ Aggregates define **transactional consistency boundaries**: changes within one a
 
 ---
 
-## Common gotchas
+## A rich aggregate in C#
 
+```csharp
+public readonly record struct OrderId(Guid Value);                 // strongly-typed ID
+public readonly record struct Money(decimal Amount, string Currency)
+{
+    public static Money operator +(Money a, Money b) =>
+        a.Currency == b.Currency ? new(a.Amount + b.Amount, a.Currency)
+                                 : throw new InvalidOperationException("Currency mismatch");
+}
+
+public sealed class Order                                           // aggregate root
+{
+    private readonly List<OrderLine> _lines = [];
+    private Order() { }                                             // for EF Core
+    public Order(OrderId id, CustomerId customer) { Id = id; CustomerId = customer; Status = OrderStatus.Draft; }
+
+    public OrderId Id { get; private set; }
+    public CustomerId CustomerId { get; private set; }
+    public OrderStatus Status { get; private set; }
+    public IReadOnlyList<OrderLine> Lines => _lines;
+    public Money Total => _lines.Aggregate(new Money(0, "EUR"), (sum, l) => sum + l.Subtotal);
+
+    public void AddLine(ProductId product, int quantity, Money unitPrice)
+    {
+        if (Status != OrderStatus.Draft) throw new InvalidOperationException("Order is not editable.");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        _lines.Add(new OrderLine(product, quantity, unitPrice));
+    }
+
+    public void Submit()
+    {
+        if (_lines.Count == 0) throw new InvalidOperationException("Cannot submit an empty order.");
+        Status = OrderStatus.Submitted;
+    }
+}
+```
+
+Invariants live in **methods**, not in callers. Setters are private, collections are exposed read-only, and value objects (records) carry their own rules.
+
+## Mapping it with EF Core, without polluting the domain
+
+```csharp
+public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>        // lives in Infrastructure
+{
+    public void Configure(EntityTypeBuilder<Order> b)
+    {
+        b.HasKey(o => o.Id);
+        b.Property(o => o.Id).HasConversion(id => id.Value, v => new OrderId(v));  // strongly-typed ID
+        b.Property(o => o.Status).HasConversion<string>();
+        b.OwnsMany(o => o.Lines, l =>                                            // lines live and die with the order
+        {
+            l.Property(x => x.UnitPrice).HasConversion(m => m.Amount, a => new Money(a, "EUR"));
+        });
+        b.Navigation(o => o.Lines).UsePropertyAccessMode(PropertyAccessMode.Field); // use the _lines backing field
+        b.Ignore(o => o.Total);                                                  // computed, not stored
+    }
+}
+```
+
+EF Core can map private setters, backing fields, private constructors, owned types, **complex types** (value objects without identity, `ComplexProperty`) and value converters. Most rich models persist without a separate "persistence model" ([19-EFCore/12-OwnedTypes.md](../19-EFCore/12-OwnedTypes.md)). Keep `DbContext` and configuration classes in Infrastructure, so the Domain project has **no EF Core reference**.
+
+---
+
+## Common bugs
 ### Anemic model with scattered logic
 
 Data-bag entities + logic in external services scatter rules and leave invariants unprotected. For complex domains, use **rich** models that own behavior and protect invariants ([24-ArchitectureAntiPatterns.md](24-ArchitectureAntiPatterns.md)).
@@ -98,6 +165,17 @@ A rich domain model and aggregates add ceremony that a simple data-in/data-out a
 ### Referencing other aggregates by object instead of id
 
 Direct references across aggregate boundaries blur consistency boundaries and bloat transactions. Reference other aggregates **by id**; keep each aggregate's transaction self-contained.
+
+---
+
+## Performance notes
+
+Load aggregates whole: they're the consistency unit, so keep them small (an order and its lines, not an order and its customer and all their orders). For read-heavy screens, skip the domain model and **project** straight to DTOs with `Select` or Dapper ([18-CQRS.md](18-CQRS.md)). Rich models are for writes.
+
+## When to use / when to avoid
+
+- **Use** rich models and aggregates where business rules are real and change often: pricing, ordering, approvals, scheduling.
+- **Avoid** them for thin CRUD over data with few rules. A record plus validation is simpler, and an "anemic" model is fine when there's no behavior to put in it.
 
 ---
 

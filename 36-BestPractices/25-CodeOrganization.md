@@ -1,8 +1,12 @@
 # Code Organization
 
-## Structure within a project
+## What it is
 
 [15-SolutionLayout.md](15-SolutionLayout.md) covered *projects*; this is the level **below** — how you organize files, folders, namespaces, and visibility **within** a project. Good intra-project organization makes a codebase **navigable** (you can find things), **boundaried** (the public surface is clear and small), and **resistant to erosion** (conventions keep it consistent as it grows). The recurring principles: **organize by feature where it aids change-locality**, **keep the public surface small** (`internal` by default), **name consistently**, and **make conventions enforceable** (analyzers/EditorConfig) rather than relying on memory.
+
+## Why it exists
+
+Inside a project, organization decides how quickly someone can find and safely change code. Folder conventions, namespaces and visibility (`internal` vs `public`) are cheap tools that encode intent: what belongs together, and what other code may depend on. Getting them right makes the compiler enforce boundaries instead of relying on reviewers' memory.
 
 ---
 
@@ -78,8 +82,34 @@ The principle: **automate the conventions** (analyzers + EditorConfig + build se
 
 ---
 
-## Common gotchas
+## Visibility tools, from narrowest to widest
 
+| Tool | Scope | Use for |
+|---|---|---|
+| `private` / `private protected` | the type (and derived types in the same assembly) | implementation details |
+| **`file`** (C# 11) | the single source file | helper types for one file, source-generator output |
+| `internal` | the assembly | everything not meant for other projects (the default for app code) |
+| `InternalsVisibleTo` | specific friend assemblies (test projects) | testing internals without making them public |
+| `public` | everyone | deliberate APIs, ideally few |
+
+```xml
+<!-- In the .csproj: let the test project see internals without making them public -->
+<ItemGroup>
+  <InternalsVisibleTo Include="MyShop.Application.Tests" />
+</ItemGroup>
+```
+
+Make types **`sealed`** by default in application code. It communicates intent, enables JIT devirtualization, and you can unseal later without breaking anyone.
+
+## Enforcing conventions automatically
+
+- **`.editorconfig`** with analyzer severities: namespace-matches-folder (`IDE0130`), file-scoped namespaces (`IDE0161`), naming rules. Set `EnforceCodeStyleInBuild` so they fail the build, not just show squiggles ([30-BuildTooling/06-EditorConfig.md](../30-BuildTooling/06-EditorConfig.md)).
+- **Architecture tests** (NetArchTest/ArchUnitNET) for rules analyzers can't express, for example "types in `Features.Orders` don't reference `Features.Billing`" ([15-SolutionLayout.md](15-SolutionLayout.md)).
+- **`dotnet format`** in CI keeps formatting consistent without review comments.
+
+---
+
+## Common bugs
 ### Everything `public`
 
 A large public surface makes every refactor a potential breaking change and obscures what's actually a contract. Default to **`internal`**; expose only what other projects truly need; use `[InternalsVisibleTo]` for tests.
@@ -99,6 +129,17 @@ A style guide nobody enforces drifts immediately. Encode rules in **`.editorconf
 ### Over-deep namespaces / folders
 
 Mirroring every folder level into deep namespaces (`MyApp.Features.Orders.Commands.PlaceOrder.Handlers`) adds friction. Keep structure meaningful, not maximal.
+
+---
+
+## Performance notes
+
+Organization has no runtime cost, but `sealed` and `internal` can enable small JIT optimizations (devirtualization), and they help trimming by limiting what's reachable from outside the assembly.
+
+## When to use / when to avoid
+
+- **Use** feature folders, `internal` and `sealed` by default, namespaces that match folders, and automated enforcement.
+- **Avoid** "by type" folders (`Services/`, `Models/`, `Helpers/`) in large projects, and avoid making things `public` "just in case".
 
 ---
 

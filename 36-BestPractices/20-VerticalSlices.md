@@ -1,6 +1,6 @@
 # Vertical Slice Architecture
 
-## Organizing by feature, not by layer
+## What it is
 
 Traditional **layered** architecture ([15-SolutionLayout.md](15-SolutionLayout.md)) groups code by *technical concern* — all controllers together, all services together, all repositories together. **Vertical slice architecture** organizes by *feature* instead: each use case (e.g., "Place Order," "Get Order Summary") is a **self-contained slice** containing everything it needs — the endpoint, the command/query, its handler, validation, and data access — in one place. The argument: you change software **by feature**, not by layer, so code that **changes together should live together**. A slice cuts vertically through the layers rather than spreading one feature's logic across many horizontal folders.
 
@@ -18,6 +18,10 @@ Features/
 └── CancelOrder/
     └── ...
 ```
+
+## Why it exists
+
+Layered architectures spread one feature across many folders (controller, service, repository, DTO, validator), so every change touches five places, and "shared" layers accumulate coupling between unrelated features. **Vertical slice architecture** organizes code around **features** (use cases): everything a request needs lives together, so features change independently and new developers find code by asking "which feature?" rather than "which layer?".
 
 ---
 
@@ -80,8 +84,48 @@ Slices are about organizing **feature/application logic** by feature; the **doma
 
 ---
 
-## Common gotchas
+## A slice, end to end, in one file
 
+```csharp
+// Features/Orders/CancelOrder.cs
+public static class CancelOrder
+{
+    public sealed record Request(Guid OrderId, string Reason);
+
+    public sealed class Validator : AbstractValidator<Request>
+    {
+        public Validator() { RuleFor(r => r.Reason).NotEmpty().MaximumLength(200); }
+    }
+
+    public static void Map(IEndpointRouteBuilder app) =>
+        app.MapPost("/orders/{orderId:guid}/cancel", Handle).WithTags("Orders");
+
+    private static async Task<Results<NoContent, NotFound, Conflict<string>>> Handle(
+        Guid orderId, Request req, ShopDbContext db, CancellationToken ct)
+    {
+        var order = await db.Orders.FindAsync([new OrderId(orderId)], ct);
+        if (order is null) return TypedResults.NotFound();
+        if (!order.TryCancel(req.Reason, out var error)) return TypedResults.Conflict(error);
+        await db.SaveChangesAsync(ct);
+        return TypedResults.NoContent();
+    }
+}
+
+// Program.cs: register every slice (or discover IEndpoint implementations by reflection/source generator)
+CancelOrder.Map(app);
+```
+
+Each slice picks the **simplest tool it needs**. One uses the rich domain model and EF Core. A reporting slice uses a Dapper query. A webhook slice calls an external API directly. Nothing forces every feature through the same layers.
+
+## Keeping slices healthy
+
+- **Share real abstractions, not layers.** The domain model, infrastructure (the `DbContext`, clients) and cross-cutting behaviors (validation, logging, auth) are shared. Feature logic isn't.
+- **Duplicate small things deliberately** (two similar DTOs), and extract only when the duplication is *the same concept*, not merely the same shape.
+- **Test per slice**: an integration test per endpoint via `WebApplicationFactory` gives high confidence with little mocking ([31-Testing/05-IntegrationTesting.md](../31-Testing/05-IntegrationTesting.md)).
+
+---
+
+## Common bugs
 ### Forcing a shared abstraction to avoid trivial duplication
 
 Creating a fat shared service to DRY up two slices re-introduces the coupling slices avoid. Prefer a little duplication over a premature shared abstraction; extract only **truly** shared, stable logic.
@@ -101,6 +145,17 @@ Vertical slices and layers aren't mutually exclusive or universally "best." Use 
 ### No cross-cutting consistency
 
 Without shared pipeline behaviors/conventions, each slice reinvents validation/logging/error handling inconsistently. Use shared **cross-cutting** infrastructure (e.g., pipeline behaviors — [18-CQRS.md](18-CQRS.md)) even with independent slices.
+
+---
+
+## Performance notes
+
+Slices make it easy to optimize one hot feature in isolation (a hand-tuned query, a cache, a different data store) without touching shared layers or risking other features.
+
+## When to use / when to avoid
+
+- **Use** vertical slices for feature-rich applications and APIs with many independent use cases, especially with Minimal APIs.
+- **Avoid** them as an excuse to abandon a domain model where complex shared invariants exist. Combine them: slices for the use cases, a rich domain model inside.
 
 ---
 

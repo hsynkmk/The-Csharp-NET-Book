@@ -1,8 +1,12 @@
 # Anti-Patterns to Retire
 
-## Recognizing and replacing recurring mistakes
+## What it is
 
 An **anti-pattern** is a common "solution" that looks reasonable but causes more problems than it solves. This file catalogs the .NET/architecture anti-patterns you'll encounter most — what they are, **why** they're harmful, and what to do **instead** — so you can recognize and retire them in code review and your own work. They recur because each *feels* convenient in the moment; the cost shows up later in coupling, untestability, bugs, and outages. (Language-level anti-patterns are in [Ch36](README.md); this is the platform/architecture set.)
+
+## Why it exists
+
+Anti-patterns are solutions that look reasonable locally but hurt globally. They usually arrive with good intentions, such as "flexibility", "reuse" or "scalability", and their cost only shows up months later as slow delivery, outages or impossible refactors. Recognizing them early, and knowing the standard replacement, is a large part of architectural judgment.
 
 ---
 
@@ -84,8 +88,27 @@ Most anti-patterns share roots: **hidden dependencies/coupling** (service locato
 
 ---
 
-## Common gotchas
+## Distributed-system anti-patterns
 
+| Anti-pattern | Symptom | Replacement |
+|---|---|---|
+| **Distributed monolith** | services that must be deployed together; a change ripples through five repos | a modular monolith, or real autonomy (own data, async contracts) |
+| **Shared database between services** | schema changes need coordinated releases; hidden coupling through tables | database per service; integrate through APIs or events |
+| **Chatty synchronous calls** | one user request fans out into 20 HTTP calls; latency and failures compound | coarser APIs, data replication through events, the BFF pattern, caching |
+| **No timeouts or circuit breakers** | one slow dependency exhausts threads and connections everywhere | resilience pipelines ([22-Resilience](../22-Resilience/README.md)) |
+| **Dual writes** | DB updated, message publish fails (or the reverse) → inconsistency | the transactional outbox ([19-DomainEvents.md](19-DomainEvents.md)) |
+| **Microservices by default** | small team, many services, high ops cost, little benefit | start with a modular monolith; split when boundaries are proven |
+
+## Code-level smells at scale
+
+- **Generic repository over EF Core**: hides `IQueryable`, encourages loading too much ([17-RepositoryUnitOfWork.md](17-RepositoryUnitOfWork.md)).
+- **"Common"/"Shared"/"Utils" dumping-ground projects**: everything depends on them, and they couple unrelated features. Move code to the feature or a well-named library.
+- **Configuration explosion**: dozens of flags and options nobody understands. Prefer sensible defaults, validate options at startup ([17-HostingDIConfig/12-OptionsValidation.md](../17-HostingDIConfig/12-OptionsValidation.md)), and remove dead settings.
+- **Logging as monitoring**: grepping logs to find outages. Use metrics, traces and alerts ([26-Observability](../26-Observability/README.md)).
+
+---
+
+## Common bugs
 ### Treating these as absolute rules
 
 Most have legitimate exceptions (service location at a composition boundary; anemic models for true CRUD; `async void` for event handlers). They're *defaults to avoid*, applied with judgment — not dogma.
@@ -101,6 +124,17 @@ Captive dependencies, sync-over-async, and N+1 are *invisible* until load/scale 
 ### Cargo-culting the replacement
 
 Constructor injection, value objects, and CQRS are good *when they fit* — applying them everywhere mechanically is its own anti-pattern. Understand *why* the replacement is better and apply it where the problem actually exists.
+
+---
+
+## Performance notes
+
+Several of these anti-patterns are primarily performance failures: chatty calls (latency multiplication), the N+1 pattern, sync-over-async (thread-pool starvation), and missing caching. They show up in traces as long waterfalls and in counters as high queue lengths ([32-Performance/10-CommonWins.md](../32-Performance/10-CommonWins.md)).
+
+## When to use / when to avoid
+
+- **Use** this list in design reviews and post-incident reviews to name problems precisely and agree on the standard fix.
+- **Avoid** treating every pattern as forbidden. A service locator in a composition root or a shared database during a migration can be deliberate, temporary trade-offs. Document them as such.
 
 ---
 

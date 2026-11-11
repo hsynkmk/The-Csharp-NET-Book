@@ -1,6 +1,6 @@
 # CQRS
 
-## Separating reads from writes
+## What it is
 
 **CQRS** (Command Query Responsibility Segregation) is the principle that **commands** (operations that *change* state) and **queries** (operations that *read* state) are different responsibilities and can be modeled, optimized, and even stored separately. Instead of one model/service doing both, you have **command handlers** (perform an action, enforce business rules — [16-DomainPersistence.md](16-DomainPersistence.md)) and **query handlers** (return data shaped for a view, often bypassing the domain model). It ranges from a lightweight code organization (separate handlers, same database) to a full architecture (separate read/write *stores*). The art is applying the **right amount** — CQRS is frequently **overkill**.
 
@@ -25,6 +25,10 @@ public class GetOrderSummaryHandler(AppDbContext db) : IRequestHandler<GetOrderS
                  .FirstAsync(ct);
 }
 ```
+
+## Why it exists
+
+Reads and writes have different needs. Writes enforce invariants on rich aggregates inside transactions. Reads want fast, denormalized shapes for screens and APIs, often across aggregates. Forcing both through the same model makes reads slow (loading aggregates to show a list) and writes cluttered (models bent around UI needs). **CQRS** separates them so each side can be optimized for its job, from simply having separate handler classes all the way to separate read stores.
 
 ---
 
@@ -88,8 +92,53 @@ If none of those apply, skip it. "CQRS everywhere" produces a maze of handlers f
 
 ---
 
-## Common gotchas
+## CQRS without a library
 
+You don't need MediatR (now commercially licensed) to get the pattern. A few interfaces and DI are enough:
+
+```csharp
+public interface ICommandHandler<in TCommand> { Task HandleAsync(TCommand command, CancellationToken ct); }
+public interface IQueryHandler<in TQuery, TResult> { Task<TResult> HandleAsync(TQuery query, CancellationToken ct); }
+
+public sealed record PlaceOrder(CustomerId Customer, IReadOnlyList<LineDto> Lines);
+
+internal sealed class PlaceOrderHandler(IOrderRepository orders, ShopDbContext db) : ICommandHandler<PlaceOrder>
+{
+    public async Task HandleAsync(PlaceOrder cmd, CancellationToken ct)
+    {
+        var order = new Order(new OrderId(Guid.NewGuid()), cmd.Customer);
+        foreach (var l in cmd.Lines) order.AddLine(l.Product, l.Quantity, l.UnitPrice);
+        order.Submit();
+        orders.Add(order);
+        await db.SaveChangesAsync(ct);
+    }
+}
+
+// Read side: no aggregate, no tracking — project straight to the DTO the screen needs
+public sealed record OrderSummary(Guid Id, string Customer, decimal Total, string Status);
+internal sealed class GetOrdersHandler(ShopDbContext db) : IQueryHandler<GetOrders, IReadOnlyList<OrderSummary>>
+{
+    public async Task<IReadOnlyList<OrderSummary>> HandleAsync(GetOrders q, CancellationToken ct) =>
+        await db.Orders.AsNoTracking()
+            .Where(o => o.CustomerId == q.Customer)
+            .Select(o => new OrderSummary(o.Id.Value, o.Customer.Name, o.Lines.Sum(l => l.UnitPrice.Amount * l.Quantity), o.Status.ToString()))
+            .ToListAsync(ct);
+}
+
+// Registration (Scrutor or a reflection scan can automate this)
+builder.Services.AddScoped<ICommandHandler<PlaceOrder>, PlaceOrderHandler>();
+app.MapPost("/orders", (PlaceOrder cmd, ICommandHandler<PlaceOrder> h, CancellationToken ct) => h.HandleAsync(cmd, ct));
+```
+
+**Pipeline behaviors** (logging, validation, transactions) become **decorators** around the handler interfaces ([17-HostingDIConfig/06-Decorate.md](../17-HostingDIConfig/06-Decorate.md)). Alternatives to MediatR include source-generated mediators (for example the `Mediator` package), Wolverine, or plain handlers called directly from endpoints.
+
+## Eventual consistency on the read side
+
+With a **separate read store** (a denormalized table, a document database, a search index), the read model is updated **after** the write commits, usually from domain or integration events and an outbox ([19-DomainEvents.md](19-DomainEvents.md)). Users may briefly see stale data. Design the UI for it: return the new ID or state from the command, or show "processing…" states.
+
+---
+
+## Common bugs
 ### Full CQRS + event sourcing by default
 
 Separate stores and event sourcing bring eventual consistency, projections, and replay complexity that most apps don't need. Start **lightweight** (handlers + one database); escalate only for concrete scaling/audit needs.
@@ -109,6 +158,17 @@ The value is the **pattern** (request→handler, pipeline behaviors), not Mediat
 ### Pipeline behaviors hiding too much
 
 Cross-cutting behaviors (validation, transactions) are powerful but can obscure control flow if overused. Keep them focused and few.
+
+---
+
+## Performance notes
+
+The read side gets most of the wins: projections, `AsNoTracking`, Dapper for hot queries, caching and read replicas. The write side stays transactional and correct. A separate read store scales reads independently, at the cost of a sync pipeline and eventual consistency.
+
+## When to use / when to avoid
+
+- **Use** command/query handler separation freely: it's cheap and clarifies code. Use separate read models or stores when read and write loads or shapes diverge strongly.
+- **Avoid** full CQRS with event sourcing and separate databases for simple CRUD. The operational cost is large and the benefit is negligible.
 
 ---
 
