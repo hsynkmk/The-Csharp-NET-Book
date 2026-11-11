@@ -1,6 +1,6 @@
 # Azure SDK and Identity
 
-## The modern Azure SDK pattern
+## What it is
 
 The modern Azure SDKs for .NET (the `Azure.*` packages — `Azure.Storage.Blobs`, `Azure.Messaging.ServiceBus`, `Azure.Security.KeyVault.Secrets`, etc.) share a **consistent design**: each service has a strongly-typed **client** you construct with an **endpoint URI + a credential**, register in DI, and call with async methods returning `Response<T>`. The single most important concept across all of them is **how you authenticate** — and the answer, almost always, is **`DefaultAzureCredential`** with **managed identity**: keyless authentication where Azure itself proves your app's identity, so there are **no secrets to store or leak** ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
 
@@ -10,6 +10,10 @@ builder.Services.AddSingleton(new BlobServiceClient(
     new Uri("https://myaccount.blob.core.windows.net"),
     new DefaultAzureCredential()));            // keyless — no connection string/secret
 ```
+
+## Why it exists
+
+Every Azure service needs **authentication**, and the classic approach (connection strings and account keys in configuration) is the source of countless leaks and rotation headaches. The modern Azure SDK (`Azure.*` packages) standardizes clients, retries, logging and pipelines across services. Combined with **Microsoft Entra ID** tokens and **managed identities**, apps authenticate with no secrets at all.
 
 ---
 
@@ -80,8 +84,39 @@ All `Azure.*` clients follow shared conventions, so once you learn one you know 
 
 ---
 
-## Common gotchas
+## How `DefaultAzureCredential` decides who you are
 
+`DefaultAzureCredential` tries a **chain** of credentials in order and uses the first that works. The order is roughly:
+1. **Environment** variables (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_CLIENT_SECRET` or a certificate): service principals, often in CI.
+2. **Workload Identity**: AKS pods federated with an Entra identity.
+3. **Managed Identity**: App Service, Functions, Container Apps, VMs.
+4. **Developer credentials**: Visual Studio, Azure CLI (`az login`), Azure PowerShell, Azure Developer CLI (`azd auth login`).
+
+The same code therefore runs **locally with your developer login** and **in Azure with the managed identity**. Two production cautions:
+- **Be explicit in production.** Probing the chain adds latency on the first call, and a misconfiguration can silently fall through to an unexpected credential. Many teams use `ManagedIdentityCredential` (or `WorkloadIdentityCredential`) directly in production, or exclude the developer credentials in `DefaultAzureCredentialOptions`.
+- **User-assigned identities** need their **client ID** (`new ManagedIdentityCredential(clientId)` or `AZURE_CLIENT_ID`), or the system-assigned identity is used.
+
+## Workload identity on AKS
+
+On Kubernetes, **Microsoft Entra Workload ID** federates a Kubernetes service account with an Entra identity. The pod gets a projected token, which `WorkloadIdentityCredential` (part of the default chain) exchanges for Entra tokens. There are no secrets in the cluster ([34-Deployment/04-Kubernetes.md](../34-Deployment/04-Kubernetes.md)).
+
+## RBAC: least privilege per resource
+
+Grant **data-plane** roles to the identity, scoped as narrowly as possible:
+
+| Service | Typical role |
+|---|---|
+| Blob Storage | Storage Blob Data Reader / Contributor |
+| Service Bus | Azure Service Bus Data Sender / Receiver |
+| Key Vault (RBAC mode) | Key Vault Secrets User |
+| Cosmos DB | Cosmos DB Built-in Data Contributor (Cosmos's own data-plane RBAC) |
+| App Configuration | App Configuration Data Reader |
+
+Role assignments can take **minutes to propagate**, so a `403` right after deployment often fixes itself. Prefer data-plane roles over management roles like *Contributor*: a management role lets the app reconfigure the resource, not just use it.
+
+---
+
+## Common bugs
 ### Using connection strings/account keys instead of managed identity
 
 Keys in config are a leak risk and require rotation. Prefer **`DefaultAzureCredential` + managed identity + RBAC** — keyless, auditable, nothing to leak ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)).
@@ -101,6 +136,17 @@ The chain probes multiple sources; if several are configured it can be slow or p
 ### Forgetting local login
 
 Locally, `DefaultAzureCredential` falls back to your `az login`/Visual Studio account — if you're not logged in (or lack the role), it fails. Run `az login` and ensure your account has access.
+
+---
+
+## Performance notes
+
+Token acquisition is cached by the credential and refreshed before expiry, so create **one credential instance** and share it across clients (register clients as singletons via `AddAzureClients`). The SDK clients are thread-safe and designed to be long-lived. Creating them per request wastes connections and token lookups.
+
+## When to use / when to avoid
+
+- **Use** managed identity or workload identity plus RBAC for every Azure service that supports Entra auth (most do), and `DefaultAzureCredential` for code that runs both locally and in Azure.
+- **Avoid** connection strings with keys and SAS tokens in configuration, except for services or tools that genuinely don't support Entra auth. Then keep them in Key Vault ([07-KeyVault.md](07-KeyVault.md)).
 
 ---
 

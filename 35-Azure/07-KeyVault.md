@@ -1,6 +1,6 @@
 # Azure Key Vault
 
-## Centralized secrets, keys, and certificates
+## What it is
 
 **Azure Key Vault** is Azure's managed service for safeguarding **secrets** (connection strings, API keys, passwords), **keys** (cryptographic keys for encryption/signing), and **certificates** (TLS certs, with lifecycle management). It's the production answer to "where do secrets live?" ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)): not in the repo, not in config files, not in environment variables — in a hardened, access-controlled, audited vault, accessed via **managed identity** ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)) so there's **no secret needed to get the secrets**. Key Vault integrates as a **configuration provider** so vault secrets become ordinary `IConfiguration` keys.
 
@@ -12,6 +12,10 @@ builder.Configuration.AddAzureKeyVault(
 
 var dbConn = builder.Configuration.GetConnectionString("Db");   // value came from Key Vault
 ```
+
+## Why it exists
+
+Secrets in configuration files leak through source control, build logs and screenshots, and nobody rotates them because rotation means a redeploy. Key Vault centralizes **secrets, keys and certificates** behind Entra authentication, RBAC, audit logs and HSM-backed protection. Apps read them through managed identity, so the only credential left is the app's identity itself.
 
 ---
 
@@ -66,8 +70,42 @@ Certificates similarly support **auto-renewal/rotation** via the vault's lifecyc
 
 ---
 
-## Common gotchas
+## Wiring Key Vault into configuration (and naming)
 
+```csharp
+builder.Configuration.AddAzureKeyVault(
+    new Uri($"https://{vaultName}.vault.azure.net/"),
+    new DefaultAzureCredential(),
+    new AzureKeyVaultConfigurationOptions
+    {
+        ReloadInterval = TimeSpan.FromMinutes(5),   // pick up rotated secrets without a restart
+    });
+```
+
+Key Vault secret names can't contain `:`. By convention, **`--` maps to `:`**, so a secret named `ConnectionStrings--Orders` becomes the configuration key `ConnectionStrings:Orders`, and the Options pattern binds it like any other value ([17-HostingDIConfig/13-Secrets.md](../17-HostingDIConfig/13-Secrets.md)). Use a custom `KeyVaultSecretManager` to load only a prefix (`orders-api--*`) when several apps share a vault. Better still, use **one vault per app per environment**.
+
+## Direct SDK use: secrets, keys, certificates
+
+```csharp
+var secrets = new SecretClient(vaultUri, new DefaultAzureCredential());
+KeyVaultSecret s = await secrets.GetSecretAsync("PaymentApiKey");
+
+// Keys never leave the vault: sign/encrypt server-side
+var crypto = new CryptographyClient(new Uri(keyId), new DefaultAzureCredential());
+SignResult sig = await crypto.SignDataAsync(SignatureAlgorithm.RS256, payload);
+```
+
+**Keys** (RSA/EC, optionally HSM-backed) are used **inside** the vault, so your app never sees the private key. **Certificates** are managed objects with auto-renewal from integrated CAs, and with an exportable secret part when your app needs the PFX.
+
+## Safety settings
+
+- **Soft delete** (always on) and **purge protection**: deleted vaults and secrets can be recovered for a retention period. Purge protection stops even administrators from purging them early.
+- **RBAC authorization** (recommended) instead of the legacy *access policies*, so permissions are managed like every other Azure resource.
+- **Private endpoints** and the firewall keep the vault off the public internet. Diagnostic logs record every access.
+
+---
+
+## Common bugs
 ### Storing a secret to access Key Vault
 
 If you authenticate to the vault with a client secret stored in config, you've just moved the problem. Use **managed identity** (`DefaultAzureCredential`) so there's **no secret** to store ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)).
@@ -87,6 +125,17 @@ Secret names can't contain `:`; the provider maps `--` to `:`. Name secrets like
 ### Extracting keys instead of using vault crypto
 
 For cryptographic keys, do **encrypt/sign in the vault** (`CryptographyClient`) so the key never leaves it — don't download the key into your app (defeats the protection).
+
+---
+
+## Performance notes
+
+Key Vault enforces **service limits (throttling)** per vault. Reading secrets on every request will hit them. Load secrets into configuration at startup (with a reload interval), or cache them in memory with expiry. Never call `GetSecretAsync` in a hot path.
+
+## When to use / when to avoid
+
+- **Use** Key Vault for every production secret, encryption key and certificate, accessed through managed identity.
+- **Avoid** it for non-secret configuration (use App Configuration, [09-AppConfig.md](09-AppConfig.md)) and for high-frequency reads without caching.
 
 ---
 

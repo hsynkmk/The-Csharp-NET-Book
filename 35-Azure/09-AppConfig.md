@@ -1,6 +1,6 @@
 # Azure App Configuration
 
-## Centralized configuration and feature flags
+## What it is
 
 **Azure App Configuration** is a managed service for **centralizing configuration** across multiple apps/services and managing **feature flags**. Instead of each service carrying its own `appsettings.json` (with duplicated/drifting values), shared settings live in one place, are updated without redeploying, and flow into apps via a **configuration provider** ([Ch17 §08](../17-HostingDIConfig/08-ConfigProviders.md)). It complements Key Vault ([07-KeyVault.md](07-KeyVault.md)) (which handles *secrets*) — App Config holds *non-secret* settings and feature flags, and can reference Key Vault for the secret bits. It's especially valuable for **multi-service** systems where consistent, dynamic configuration matters.
 
@@ -12,6 +12,10 @@ builder.Configuration.AddAzureAppConfiguration(options => {
            .UseFeatureFlags();                                                                 // feature flags
 });
 ```
+
+## Why it exists
+
+With many services and environments, configuration spread across `appsettings.json` files and App Service settings drifts and is hard to audit, and changing a value means a redeploy. **Azure App Configuration** is a central store for settings and **feature flags**, with labels per environment, history, point-in-time snapshots, and **dynamic refresh** so running apps pick up changes without restarting.
 
 ---
 
@@ -84,8 +88,55 @@ This decouples **deployment** from **release** — ship code with a feature off,
 
 ---
 
-## Common gotchas
+## Connecting with refresh and feature flags
 
+```csharp
+builder.Configuration.AddAzureAppConfiguration(options =>
+{
+    options.Connect(new Uri(appConfigEndpoint), new DefaultAzureCredential())
+           // unlabeled (shared) keys first, then environment-specific keys override them
+           .Select(KeyFilter.Any, LabelFilter.Null)
+           .Select(KeyFilter.Any, builder.Environment.EnvironmentName)
+           // refresh everything when the sentinel key changes (checked at most every 30 s)
+           .ConfigureRefresh(r => r.Register("Settings:Sentinel", refreshAll: true)
+                                   .SetRefreshInterval(TimeSpan.FromSeconds(30)))
+           // resolve Key Vault references stored in App Configuration
+           .ConfigureKeyVault(kv => kv.SetCredential(new DefaultAzureCredential()))
+           .UseFeatureFlags();
+});
+builder.Services.AddAzureAppConfiguration();
+builder.Services.AddFeatureManagement();
+
+var app = builder.Build();
+app.UseAzureAppConfiguration();      // middleware that triggers refresh checks on requests
+```
+
+**The sentinel key pattern**: change all the settings you want, then bump `Settings:Sentinel`. Apps reload **everything at once**, so they never see a half-updated mix. Consumers read values through `IOptionsMonitor<T>`/`IOptionsSnapshot<T>` to see refreshed values ([17-HostingDIConfig/10-ConfigReload.md](../17-HostingDIConfig/10-ConfigReload.md)).
+
+## Feature flags with filters
+
+```csharp
+public class CheckoutController(IFeatureManager features) : ControllerBase
+{
+    public async Task<IActionResult> Pay()
+        => await features.IsEnabledAsync("NewCheckout") ? NewFlow() : OldFlow();
+}
+```
+
+Built-in **feature filters** turn flags on conditionally:
+- **Percentage**: gradual rollout,
+- **TimeWindow**: on between two dates,
+- **Targeting**: specific users or groups, plus a default rollout percentage.
+
+**Variants** let one flag return different configurations, for A/B tests. See [36-BestPractices/22-FeatureFlags.md](../36-BestPractices/22-FeatureFlags.md).
+
+## Snapshots and safety
+
+**Snapshots** freeze a set of key-values at a point in time. Deploy an app pinned to a snapshot for reproducible releases and instant rollback. Store **secrets as Key Vault references**, never as plain values: App Configuration is for configuration, Key Vault for secrets.
+
+---
+
+## Common bugs
 ### Putting secrets in App Configuration
 
 App Config is for **non-secret** settings; secrets belong in **Key Vault** ([07-KeyVault.md](07-KeyVault.md)). Store secrets in Key Vault and use **Key Vault references** from App Config (resolved via managed identity) — don't put raw secrets in App Config.
@@ -105,6 +156,17 @@ Feature flags let you **release** independently of **deploy** — but only if yo
 ### Connection strings over managed identity
 
 Connect to App Config with **`DefaultAzureCredential` + RBAC**, not an access-key connection string ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)) — keyless, no secret to leak.
+
+---
+
+## Performance notes
+
+Refresh doesn't poll on every request. The provider checks the sentinel at most once per refresh interval, and only when requests arrive (`UseAzureAppConfiguration`) or a refresher is triggered. Keep the interval reasonable (30 s or more), because App Configuration has request quotas per store tier.
+
+## When to use / when to avoid
+
+- **Use** App Configuration for shared settings across services and environments, for dynamic configuration, and for feature flags with gradual rollout.
+- **Avoid** storing secrets in it (use Key Vault references), and avoid it for a single small app where `appsettings.json` plus App Service settings are enough.
 
 ---
 

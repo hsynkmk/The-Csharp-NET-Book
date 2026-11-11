@@ -1,6 +1,6 @@
 # Azure Cosmos DB
 
-## Globally-distributed NoSQL
+## What it is
 
 **Azure Cosmos DB** is Azure's globally-distributed, multi-model NoSQL database, built for **low-latency, elastic scale, and global replication**. Unlike a relational database ([Ch19 EF Core](../19-EFCore/README.md)), Cosmos stores **schema-flexible documents** (JSON), scales horizontally by **partitioning**, and offers single-digit-millisecond reads/writes with tunable consistency and multi-region writes. The .NET client is `Microsoft.Azure.Cosmos`, following the standard SDK pattern ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)). The single most important design decision in Cosmos is the **partition key** — get it wrong and you sacrifice scale and pay more; get it right and it scales nearly limitlessly.
 
@@ -11,6 +11,10 @@ var container = cosmos.GetContainer("ShopDb", "orders");
 await container.CreateItemAsync(order, new PartitionKey(order.CustomerId));   // write
 var read = await container.ReadItemAsync<Order>(order.Id, new PartitionKey(order.CustomerId));  // point read
 ```
+
+## Why it exists
+
+Some workloads need **single-digit-millisecond reads and writes at any scale, in multiple regions**, with a flexible schema: user profiles, carts, IoT telemetry, game state, product catalogs. Scaling a relational database for that is hard. Cosmos DB is Azure's globally distributed, multi-model NoSQL database. It scales horizontally by **partitioning** and offers tunable consistency and multi-region writes, in exchange for designing your data around access patterns.
 
 ---
 
@@ -94,8 +98,57 @@ The change feed is the event-sourcing/CDC primitive of Cosmos — process change
 
 ---
 
-## Common gotchas
+## Request Units (RUs) and capacity modes
 
+Every operation costs **Request Units**. A point read of a 1 KB item costs about **1 RU**. Writes, queries and larger items cost more, and every response reports the RU charge (`response.RequestCharge`).
+
+| Mode | Billing | Fits |
+|---|---|---|
+| **Provisioned** | fixed RU/s per container or database | steady, predictable traffic |
+| **Autoscale** | scales between 10% and 100% of a max RU/s | spiky traffic with a known ceiling |
+| **Serverless** | pay per RU consumed | dev/test, low or intermittent traffic |
+
+If you exceed your RU/s, Cosmos returns **429 (TooManyRequests)** with a retry-after. The SDK retries automatically, but sustained 429s mean you need more RUs or a better partition key.
+
+## Using the .NET SDK correctly
+
+```csharp
+// ONE CosmosClient per app (it's thread-safe and manages connections), registered as a singleton
+builder.Services.AddSingleton(_ => new CosmosClient(endpoint, new DefaultAzureCredential(),
+    new CosmosClientOptions
+    {
+        ApplicationName = "orders-api",
+        SerializerOptions = new() { PropertyNamingPolicy = CosmosPropertyNamingPolicy.CamelCase },
+        AllowBulkExecution = false,            // enable only for bulk ingestion jobs
+    }));
+
+Container orders = client.GetContainer("shop", "orders");
+
+// Point read: the cheapest operation (id + partition key)
+ItemResponse<Order> r = await orders.ReadItemAsync<Order>(id, new PartitionKey(customerId));
+
+// Optimistic concurrency with the item's _etag
+await orders.ReplaceItemAsync(updated, updated.Id, new PartitionKey(customerId),
+    new ItemRequestOptions { IfMatchEtag = r.ETag });   // 412 if someone else changed it
+
+// LINQ query scoped to ONE partition (avoid cross-partition fan-out)
+using FeedIterator<Order> it = orders.GetItemLinqQueryable<Order>(
+        requestOptions: new QueryRequestOptions { PartitionKey = new PartitionKey(customerId) })
+    .Where(o => o.Status == "Open").ToFeedIterator();
+while (it.HasMoreResults) foreach (var o in await it.ReadNextAsync()) { /* ... */ }
+```
+
+## Modelling tips
+
+- **Embed** data that's read together and bounded in size (order + order lines). **Reference** data that grows without bound or changes independently.
+- **Denormalize** for reads, and keep copies in sync with the **change feed**.
+- **Hierarchical partition keys** (for example `/tenantId` → `/userId`) avoid the 20 GB-per-logical-partition limit for large tenants while keeping tenant-scoped queries efficient.
+- Use **TTL** to expire data such as sessions and telemetry automatically.
+- **EF Core** has a Cosmos provider ([19-EFCore](../19-EFCore/README.md)), but the native SDK gives you more control over RU cost and partitioning. EF Core 11 switched the Cosmos provider to System.Text.Json and transactional batches by default.
+
+---
+
+## Common bugs
 ### Poor partition key → hot partition
 
 A low-cardinality/skewed key concentrates load on one partition, capping throughput and causing 429s. Choose a **high-cardinality, evenly-distributed** key aligned with queries — and you can't change it later.
@@ -115,6 +168,17 @@ Every operation costs RUs; exceeding provisioned RU/s yields **429 (rate-limited
 ### Over-using Strong consistency
 
 Strong consistency adds latency and constrains multi-region writes. Use **Session** (default) unless you genuinely need stronger guarantees.
+
+---
+
+## Performance notes
+
+Cost and latency are driven by **partition key choice** and **query shape**. Point reads are cheapest. Single-partition queries are fine. Cross-partition queries fan out to every physical partition and cost more as data grows. Use **direct mode** (the default in the .NET SDK), co-locate the app in the same region, and enable **bulk** only for ingestion jobs.
+
+## When to use / when to avoid
+
+- **Use** Cosmos DB for globally distributed, high-scale, low-latency workloads with known access patterns and flexible schemas.
+- **Avoid** it for relational, ad-hoc-query-heavy or strongly join-oriented data (Azure SQL / PostgreSQL), and for small apps where a relational database is simpler and cheaper.
 
 ---
 

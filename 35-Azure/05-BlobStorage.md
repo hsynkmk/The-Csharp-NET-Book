@@ -1,6 +1,6 @@
 # Azure Blob Storage
 
-## Object storage for files and unstructured data
+## What it is
 
 **Azure Blob Storage** is Azure's massively-scalable object store — for files, images, backups, logs, video, and any unstructured data. It's organized as **storage account → container → blob**, and accessed via `Azure.Storage.Blobs` following the standard SDK pattern ([01-OverviewAndIdentity.md](01-OverviewAndIdentity.md)). Blobs are the go-to for "store a file in the cloud": user uploads, document storage, static assets, data lakes. Key concerns are **uploading/downloading efficiently** (streaming, not buffering), **access control** (managed identity + RBAC, or SAS tokens for delegated access), and **cost tiers**.
 
@@ -15,6 +15,10 @@ await container.CreateIfNotExistsAsync();
 var blob = container.GetBlobClient("report.pdf");
 await blob.UploadAsync(stream, overwrite: true);
 ```
+
+## Why it exists
+
+Applications need somewhere to put **files and large unstructured data** (uploads, images, exports, backups, logs, ML artifacts) that a relational database handles badly and expensively. Blob Storage is Azure's massively scalable, cheap object store, with tiers for hot and archival data, built-in redundancy, and HTTP access that scales without your servers in the path.
 
 ---
 
@@ -95,8 +99,55 @@ Blob storage has **access tiers** trading storage cost vs access cost/latency �
 
 ---
 
-## Common gotchas
+## Large transfers: parallelism and resumability
 
+```csharp
+var blob = container.GetBlobClient($"exports/{exportId}.csv");
+await blob.UploadAsync(stream, new BlobUploadOptions
+{
+    HttpHeaders = new BlobHttpHeaders { ContentType = "text/csv" },
+    TransferOptions = new StorageTransferOptions
+    {
+        MaximumConcurrency = 8,                    // parallel block uploads
+        MaximumTransferSize = 8 * 1024 * 1024,     // 8 MB blocks
+    },
+    Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All },   // fail if it already exists
+}, ct);
+```
+
+The SDK splits large uploads into **blocks** and commits them at the end, so a failed upload doesn't leave a half-written blob. Use **ETag conditions** (`IfMatch`, `IfNoneMatch`) for optimistic concurrency when several writers may touch the same blob.
+
+## Letting clients upload and download directly
+
+Don't proxy multi-GB files through your API. Give the client a short-lived, narrowly scoped **SAS URL** and let the browser talk to Blob Storage directly. Prefer a **user delegation SAS**, which is signed with an Entra-issued key rather than the account key:
+
+```csharp
+var service = new BlobServiceClient(new Uri(accountUrl), new DefaultAzureCredential());
+UserDelegationKey key = await service.GetUserDelegationKeyAsync(DateTimeOffset.UtcNow, DateTimeOffset.UtcNow.AddMinutes(15));
+
+var sas = new BlobSasBuilder
+{
+    BlobContainerName = "uploads", BlobName = $"{userId}/{Guid.NewGuid()}.jpg",
+    Resource = "b", ExpiresOn = DateTimeOffset.UtcNow.AddMinutes(10),
+};
+sas.SetPermissions(BlobSasPermissions.Create | BlobSasPermissions.Write);
+var uploadUri = new BlobUriBuilder(new Uri($"{accountUrl}/uploads/{sas.BlobName}"))
+{ Sas = sas.ToSasQueryParameters(key, service.AccountName) }.ToUri();
+```
+
+Configure **CORS** on the storage account for browser uploads. React to finished uploads with **Event Grid** (`BlobCreated` events) instead of polling ([08-EventGrid-EventHubs.md](08-EventGrid-EventHubs.md)).
+
+## Data protection features
+
+- **Soft delete** (blobs and containers) and **versioning** recover from accidental deletes and overwrites.
+- **Immutable storage** (time-based retention or legal hold) gives WORM compliance.
+- **Lifecycle management policies** move blobs automatically between **Hot → Cool → Cold → Archive**, or delete them by age, with no code needed.
+- **Redundancy**: LRS (one datacenter), ZRS (zones), GRS/GZRS (paired region). Choose based on your durability requirements and budget.
+- A **hierarchical namespace** (Data Lake Storage Gen2) adds real directories and atomic renames, for analytics workloads.
+
+---
+
+## Common bugs
 ### Buffering large blobs in memory
 
 Loading a multi-GB blob fully into memory (`byte[]`/`BinaryData`) causes memory spikes/OOM. **Stream** uploads/downloads ([Ch15 §01](../15-IO/01-FileSystem.md)).
@@ -116,6 +167,17 @@ Archive-tier blobs can't be read directly — you must rehydrate (hours). Don't 
 ### Treating blob "folders" as real
 
 Blob storage is flat; paths are virtual (part of the name). List by **prefix** to enumerate a "folder" — there's no real directory object.
+
+---
+
+## Performance notes
+
+Throughput scales with parallelism. Use the SDK's concurrent block transfers, and spread hot blobs across names (many clients hammering one blob are limited per blob). Serve public static content through a **CDN / Front Door** in front of the storage account, rather than straight from storage, for global latency and egress cost.
+
+## When to use / when to avoid
+
+- **Use** Blob Storage for files, media, exports, backups and large objects, with metadata (owner, status, blob name) kept in your database.
+- **Avoid** it for data you query by content or update in place at high frequency (use a database), and avoid proxying large blobs through your app servers (use SAS and direct access).
 
 ---
 

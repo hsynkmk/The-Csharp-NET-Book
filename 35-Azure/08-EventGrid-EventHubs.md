@@ -1,6 +1,6 @@
 # Event Grid and Event Hubs
 
-## Two event services — and Service Bus — for different jobs
+## What it is
 
 Azure has **three** messaging/eventing services that are easy to confuse: **Service Bus** ([04-ServiceBus.md](04-ServiceBus.md)), **Event Grid**, and **Event Hubs**. They look similar ("things that move messages") but solve **different problems**, and picking the right one matters. The simplest framing:
 
@@ -11,6 +11,10 @@ Azure has **three** messaging/eventing services that are easy to confuse: **Serv
 | **Event Hubs** | **event streaming** (telemetry/big data) | massive ingest of events/telemetry streams | **millions/sec**, streaming |
 
 The distinction: **Service Bus** = discrete messages you *process* (each matters, often a command/work item); **Event Grid** = lightweight *notifications* routed to subscribers ("react to this"); **Event Hubs** = high-volume *streams* you *ingest and analyze* (telemetry, logs, IoT, clickstreams).
+
+## Why it exists
+
+Distributed systems communicate through events, but "events" means different things: **discrete notifications** ("a blob was created", "an order shipped") that should trigger reactions, versus **continuous streams** (telemetry, clickstreams, logs) processed in bulk and replayed. Azure has purpose-built services for each. Picking the wrong one leads to lost events, runaway cost, or reinventing a stream processor on top of a queue.
 
 ---
 
@@ -76,8 +80,47 @@ These map onto the general messaging concepts in [Ch24](../24-Messaging/README.m
 
 ---
 
-## Common gotchas
+## Event Grid in practice
 
+- **Schema**: use **CloudEvents v1.0** (an open standard) for new systems. Event Grid also supports its own schema.
+- **Delivery**: push to webhooks, Azure Functions, Service Bus, Event Hubs or Storage queues, with **retries** (exponential backoff for up to 24 hours by default) and **dead-lettering** to a storage container for events that can't be delivered.
+- **Webhook validation**: an endpoint must prove ownership by answering the subscription validation handshake. The Event Grid SDK and Functions trigger handle it for you.
+- **Filtering**: subscribe by event type, subject prefix/suffix, or advanced filters on data fields, so consumers only receive what they need.
+- **Namespaces** (the newer Event Grid tier) add **pull delivery** (consumers fetch events, like a queue) and an **MQTT** broker for IoT scenarios.
+
+```csharp
+// Publish a CloudEvent
+var publisher = new EventGridPublisherClient(new Uri(topicEndpoint), new DefaultAzureCredential());
+await publisher.SendEventAsync(new CloudEvent("/orders", "Order.Shipped", new { OrderId = id }));
+```
+
+## Event Hubs in practice
+
+```csharp
+// Consume with checkpointing: the EventProcessorClient balances partitions across instances
+var checkpoints = new BlobContainerClient(new Uri(checkpointContainerUrl), new DefaultAzureCredential());
+var processor = new EventProcessorClient(checkpoints, consumerGroup: "analytics",
+    fullyQualifiedNamespace: "myhub.servicebus.windows.net", eventHubName: "telemetry",
+    credential: new DefaultAzureCredential());
+
+processor.ProcessEventAsync += async args =>
+{
+    Handle(args.Data.EventBody);
+    await args.UpdateCheckpointAsync();      // checkpoint periodically, not necessarily per event
+};
+processor.ProcessErrorAsync += args => { Log(args.Exception); return Task.CompletedTask; };
+await processor.StartProcessingAsync();
+```
+
+- **Partitions** fix the parallelism and the ordering scope: events with the same partition key stay in order, within one partition.
+- **Consumer groups** give each downstream application its own independent read position.
+- **Checkpointing** (here in Blob Storage) records progress, so a restarted processor resumes where it left off. That means **at-least-once** delivery: make handlers idempotent ([24-Messaging/07-Patterns.md](../24-Messaging/07-Patterns.md)).
+- **Retention and replay**: events stay for the retention period (days, longer on higher tiers), and you can re-read from any offset. **Capture** archives the stream automatically to Blob/Data Lake.
+- **Kafka endpoint**: Kafka clients can talk to Event Hubs without code changes ([24-Messaging/06-Kafka.md](../24-Messaging/06-Kafka.md)).
+
+---
+
+## Common bugs
 ### Confusing the three services
 
 They're not interchangeable: **Service Bus** (discrete reliable messages/commands), **Event Grid** (event notifications/routing), **Event Hubs** (high-volume streaming). Match by semantics and scale, not surface similarity.
@@ -97,6 +140,17 @@ Event Hubs **retains** events (read by offset, replayable, consumer groups); Ser
 ### Non-idempotent handlers
 
 All three deliver at-least-once (or with redelivery); handlers must be **idempotent** ([Ch24 §07](../24-Messaging/07-Patterns.md)) regardless of which service.
+
+---
+
+## Performance notes
+
+Event Hubs throughput is bought in **throughput units / processing units** and bounded by the **partition count**, which you can't easily reduce later, so size it for peak parallelism. Batch sends (`EventDataBatch`) and batched processing improve throughput dramatically. Event Grid is serverless and pay-per-operation, so filter at the subscription to avoid paying for events you discard.
+
+## When to use / when to avoid
+
+- **Use** Event Grid for reactive, discrete notifications and fan-out (resource events, domain events between services). Use Event Hubs for high-volume streams, analytics and replayable ingestion. Use **Service Bus** for commands and business messages that need queues, sessions, transactions and dead-lettering ([04-ServiceBus.md](04-ServiceBus.md)).
+- **Avoid** Event Hubs as a work queue (there's no per-message completion or dead-lettering), and avoid Event Grid for large payloads or ordered processing.
 
 ---
 

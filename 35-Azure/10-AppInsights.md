@@ -1,6 +1,6 @@
 # Application Insights
 
-## Azure's APM, via OpenTelemetry
+## What it is
 
 **Application Insights** is Azure's Application Performance Monitoring (APM) service — the place your app's **logs, metrics, and distributed traces** ([Ch26 Observability](../26-Observability/README.md)) land for querying, dashboards, alerting, and diagnostics in production. The **modern, recommended path** is to instrument your app with **OpenTelemetry** ([Ch26 §07](../26-Observability/07-OpenTelemetry.md)) and export to Application Insights — rather than the legacy Application Insights SDK. This keeps your instrumentation **vendor-neutral** (standard OTel APIs and the `Activity`/`Meter`/`ILogger` primitives — [Ch26](../26-Observability/README.md)) while sending the data to Azure's managed backend.
 
@@ -10,6 +10,10 @@ builder.Services.AddOpenTelemetry().UseAzureMonitor();   // Azure.Monitor.OpenTe
 
 // Or wire the OTLP/Azure Monitor exporter onto your existing OTel setup ([Ch12 §07])
 ```
+
+## Why it exists
+
+Running services need **observability**: request rates and latencies, failures with stack traces, dependency calls, distributed traces across services, logs, and alerts, in one place. Application Insights (part of Azure Monitor) is Azure's managed APM backend. With the **Azure Monitor OpenTelemetry distro**, your app emits standard OpenTelemetry signals (`ILogger`, `Activity`, `Meter`), so the instrumentation isn't locked to Azure.
 
 ---
 
@@ -73,8 +77,45 @@ Connect using **managed identity** where possible ([01-OverviewAndIdentity.md](0
 
 ---
 
-## Common gotchas
+## Setup: the Azure Monitor OpenTelemetry distro
 
+```csharp
+// package: Azure.Monitor.OpenTelemetry.AspNetCore
+builder.Services.AddOpenTelemetry()
+    .UseAzureMonitor(o =>
+    {
+        o.ConnectionString = builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"];
+        o.Credential = new DefaultAzureCredential();   // Entra ID (local auth can then be disabled)
+        o.SamplingRatio = 0.25f;                       // keep 25% of traces (fixed-rate sampling)
+    })
+    .WithTracing(t => t.AddSource("MyCompany.Orders"))   // your ActivitySource
+    .WithMetrics(m => m.AddMeter("MyCompany.Orders"));   // your Meter
+```
+
+This one call wires up ASP.NET Core and `HttpClient` instrumentation, SQL client tracing, `ILogger` export, **Live Metrics** and resource detection. The **connection string** isn't a secret on its own (it identifies the resource), but disable *local authentication* and use Entra ID so nobody else can send telemetry to your resource.
+
+## Getting value from the data
+
+- **Application Map**: services and dependencies with failure rates and latency on each edge.
+- **Transaction search / end-to-end transaction view**: one request followed across services, thanks to W3C trace context.
+- **Failures** and **Performance** blades: top exceptions and slowest operations, with drill-down to sample traces.
+- **Alerts**: metric alerts (p95 latency, failure rate) and log alerts (KQL queries), routed through action groups.
+- **Workbooks / dashboards**: shared KQL-based views per service.
+
+## Controlling cost
+
+Telemetry volume drives the bill:
+- **sample** traces (`SamplingRatio`, or rate-limited sampling),
+- set a **daily cap** on the Log Analytics workspace,
+- log at `Information` or above in production, using `Debug` only temporarily,
+- avoid high-cardinality custom dimensions,
+- configure **retention** per table.
+
+Sampling keeps whole traces together (the decision is made per trace), so sampled requests are still complete end to end.
+
+---
+
+## Common bugs
 ### Using the legacy SDK for new apps
 
 The modern path is **OpenTelemetry + Azure Monitor exporter** (`Azure.Monitor.OpenTelemetry.AspNetCore`), not the classic Application Insights SDK. OTel keeps instrumentation vendor-neutral and future-proof ([Ch26 §07](../26-Observability/07-OpenTelemetry.md)).
@@ -94,6 +135,17 @@ Telemetry can capture request bodies/headers/PII. Scrub/redact sensitive data be
 ### Treating it as the only signal
 
 App Insights is the production APM; locally the **Aspire dashboard** ([Ch33 §06](../33-Aspire/06-Dashboard.md)) shows the same telemetry. Use the right surface per environment — same instrumentation, different backend.
+
+---
+
+## Performance notes
+
+The OpenTelemetry SDK batches and exports asynchronously, so the overhead on request latency is small. CPU and memory scale with telemetry volume, which is another reason to sample. Avoid synchronous logging sinks and huge log payloads on hot paths ([26-Observability](../26-Observability/README.md)).
+
+## When to use / when to avoid
+
+- **Use** Application Insights through the OpenTelemetry distro for apps hosted in Azure, or wherever an Azure-native APM is the team standard.
+- **Avoid** the legacy classic SDK in new code, and avoid vendor-specific APIs in business logic. Instrument with `ILogger`/`Activity`/`Meter` so the backend can change later.
 
 ---
 
