@@ -1,6 +1,6 @@
-# Chapter 33 — .NET Aspire
+# Chapter 33 — Aspire (formerly .NET Aspire)
 
-> The cloud-native stack for .NET: an opinionated orchestration model for building, running, and observing multi-service applications. The AppHost wires your services and their backing resources (databases, caches, queues) into one runnable, observable system — locally and in the cloud.
+> The cloud-native stack for .NET (Aspire 13.x, renamed from ".NET Aspire" in November 2025): an opinionated orchestration model for building, running, and observing multi-service applications. The AppHost wires your services and their backing resources (databases, caches, queues) into one runnable, observable system — locally and in the cloud.
 
 **Prerequisites**: Chapter 17 (Hosting & DI), Chapter 21 (Networking & HTTP), Chapter 26 (Observability). Familiarity with containers helps.
 
@@ -25,7 +25,7 @@ Modern .NET apps are rarely a single process — they're an API, a worker, a dat
 | [05-Integrations.md](05-Integrations.md) | Aspire integrations (formerly "components") for Postgres, Redis, RabbitMQ, Azure Service Bus, Cosmos, etc. — client wiring + health + telemetry in one call. |
 | [06-Dashboard.md](06-Dashboard.md) | The developer dashboard: live logs, distributed traces, metrics, resource state, and environment variables — observability out of the box. |
 | [07-ConfigAndSecrets.md](07-ConfigAndSecrets.md) | Configuration flow from AppHost to services, parameters, connection strings, secrets, and per-environment values. |
-| [08-Deployment.md](08-Deployment.md) | From local run to production: the deployment manifest, `azd` (Azure Developer CLI), Aspire-to-Kubernetes, and how the app model maps to real infrastructure. |
+| [08-Deployment.md](08-Deployment.md) | From local run to production: compute environments, `aspire publish`/`aspire deploy` (Docker Compose, Helm/Kubernetes, Azure Container Apps), the deprecated manifest/`azd` path, and how the app model maps to real infrastructure. |
 | [09-TestingAspire.md](09-TestingAspire.md) | `Aspire.Hosting.Testing` — spinning up the whole app graph in integration tests; relationship to `WebApplicationFactory` (Chapter 31). |
 | [Questions.md](Questions.md) | ~25 drilling questions. |
 | [Coding.md](Coding.md) | Build an AppHost wiring an API + worker + Postgres + Redis; add an integration; read traces in the dashboard; write an Aspire integration test. |

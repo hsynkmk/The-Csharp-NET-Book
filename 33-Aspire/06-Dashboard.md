@@ -76,7 +76,15 @@ It turns "it works on my machine, somewhere in these five services" into a concr
 
 ## Standalone and production note
 
-The dashboard can also run **standalone** (a container) to receive OTLP telemetry from any app — not just Aspire-orchestrated ones — useful as a lightweight local telemetry viewer. In **production**, you don't use the dev dashboard as your monitoring tool; you export the same OpenTelemetry to a real backend (Application Insights, Grafana/Tempo/Prometheus, Datadog — [Ch26 §07](../26-Observability/07-OpenTelemetry.md)). The dashboard is the *development* observability surface; production uses durable, scalable APM fed by the identical instrumentation.
+The dashboard can also run **standalone** to receive OTLP telemetry from *any* app, not just Aspire-orchestrated ones, which makes it a lightweight local telemetry viewer:
+
+```bash
+aspire dashboard run                                         # via the Aspire CLI
+docker run --rm -p 18888:18888 -p 4317:18889 -p 4318:18890 mcr.microsoft.com/aspire/dashboard:latest
+# UI: http://localhost:18888 (token login by default) · OTLP gRPC: 4317 · OTLP HTTP: 4318
+```
+
+Point any OpenTelemetry exporter at `http://localhost:4317` (gRPC) or `:4318` (HTTP). Recent versions can persist runs (SQLite) and expose logs and traces to AI coding assistants through an **MCP server** (`aspire agent mcp`). The older image name `mcr.microsoft.com/dotnet/aspire-dashboard` still receives servicing. In **production**, you don't use the dev dashboard as your monitoring tool; you export the same OpenTelemetry to a real backend (Application Insights, Grafana/Tempo/Prometheus, Datadog — [Ch26 §07](../26-Observability/07-OpenTelemetry.md)). The dashboard is the *development* observability surface; production uses durable, scalable APM fed by the identical instrumentation.
 
 ---
 

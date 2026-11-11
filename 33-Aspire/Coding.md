@@ -319,16 +319,22 @@ The local Postgres/Redis **containers are replaced by managed Azure resources** 
 
 ---
 
-### Problem 15 — Generate the deployment manifest
+### Problem 15 — Publish deployment artifacts
 
-Produce the platform-neutral manifest from the AppHost.
+Make the AppHost publishable to Docker Compose and generate the artifacts.
 
 <details>
 <summary>Solution</summary>
 
-```bash
-dotnet run --project AppHost -- --publisher manifest --output-path manifest.json
+```csharp
+// AppHost
+var compose = builder.AddDockerComposeEnvironment("env");
 ```
 
-This emits a JSON description of the app model (resources, endpoints, connection strings, parameters, references). Deployment tools/publishers consume it to target Azure (`azd`), Kubernetes (e.g., Aspir8), or other platforms — the app model stays the same; only the target differs ([08-Deployment.md](08-Deployment.md)).
+```bash
+aspire publish        # → aspire-output/docker-compose.yaml, .env (parameters), Dockerfiles
+aspire deploy         # publish + build images + docker compose up -d
+```
+
+Swap the environment (`AddAzureContainerAppEnvironment`, Kubernetes) to target another platform with the same app model. The legacy `--publisher manifest` JSON output is deprecated ([08-Deployment.md](08-Deployment.md)).
 </details>

@@ -100,7 +100,7 @@ The chart lives in your repo alongside the app (or in a chart repository); the p
 ## Alternatives and notes
 
 - **Kustomize** is a template-free alternative (overlay-based patching of base manifests) built into `kubectl` — some teams prefer it for its simplicity (no templating language). Helm vs Kustomize is a style choice; both solve per-environment variation.
-- **Aspir8** ([Ch33 §08](../33-Aspire/08-Deployment.md)) can generate Kubernetes manifests/Helm from a .NET Aspire app model — so Aspire users may get charts generated rather than hand-writing them.
+- **Aspire** ([Ch33 §08](../33-Aspire/08-Deployment.md)) can generate **Helm charts** from its app model (`aspire publish` with a Kubernetes environment; the community Aspir8 tool did this for older versions) — so Aspire users may get charts generated rather than hand-writing them.
 - Keep **secrets out of values files** committed to git ([Ch17 §13](../17-HostingDIConfig/13-Secrets.md)) — use sealed secrets, an external secret store (Key Vault CSI), or inject at deploy time, not plaintext in `values.prod.yaml`.
 
 ---

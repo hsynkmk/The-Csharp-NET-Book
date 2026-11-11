@@ -1,6 +1,6 @@
 # Testing Aspire Apps
 
-## Integration tests over the whole app graph
+## What it is
 
 Unit tests cover logic, and `WebApplicationFactory` tests a single ASP.NET Core app in-memory ([Ch31 §05](../31-Testing/05-IntegrationTesting.md)). But an Aspire app is a *graph* — multiple services plus real backing resources (Postgres, Redis, a broker) wired together. **`Aspire.Hosting.Testing`** lets you spin up the **entire app model** (the AppHost graph, with its real containerized dependencies) in a test, then exercise it through real HTTP clients with service discovery and connection strings wired exactly as in development. It's the highest-fidelity integration test for a distributed .NET app: the same composition that runs locally, driven by a test.
 
@@ -9,7 +9,7 @@ public class OrderFlowTests {
     [Fact]
     public async Task Placing_an_order_persists_and_notifies() {
         var appHost = await DistributedApplicationTestingBuilder
-            .CreateAsync<Projects.AppHost>();          // the real AppHost
+            .CreateAsync<Projects.AppHost>();          // the real AppHost (ports randomized by default)
         await using var app = await appHost.BuildAsync();
         await app.StartAsync();                         // brings up the whole graph (services + containers)
 
@@ -20,6 +20,10 @@ public class OrderFlowTests {
     }
 }
 ```
+
+## Why it exists
+
+The bugs that hurt distributed systems live **between** services: a renamed endpoint, a serialization mismatch, a missing connection string, a broker queue nobody listens to. Unit tests and single-service `WebApplicationFactory` tests can't see them. Starting the **real app graph**, with real containers and real service discovery, catches these seams before deployment, using the same model the team runs every day.
 
 ---
 
@@ -67,8 +71,35 @@ Because Aspire starts the actual backing resources (a real Postgres/Redis contai
 
 ---
 
-## Common gotchas
+## Configuring the test host
 
+```csharp
+var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.AppHost>(
+    args: [],
+    configureBuilder: (appOptions, hostSettings) =>
+    {
+        appOptions.DisableDashboard = false;     // the dashboard is OFF by default in tests; enable for debugging
+    });
+
+// Tweak the model before building, e.g. resilience for slow CI machines
+appHost.Services.ConfigureHttpClientDefaults(c => c.AddStandardResilienceHandler());
+
+await using var app = await appHost.BuildAsync();
+await app.StartAsync();
+
+// Wait until a resource is healthy before calling it (avoids flaky "connection refused")
+await app.ResourceNotifications.WaitForResourceHealthyAsync("orderapi").WaitAsync(TimeSpan.FromSeconds(60));
+```
+
+Key behaviors:
+- **Ports are randomized** by default, so test runs can execute concurrently. Pass `"DcpPublisher:RandomizePorts=false"` as an argument only if you need fixed ports.
+- The AppHost runs in a **separate process**, so you **can't** replace services through DI as you can with `WebApplicationFactory`. Configure behavior through the app model, parameters and environment instead.
+- Containers make tests **slow and Docker-dependent**. Share one started app across a test class or collection with an xUnit fixture (`IAsyncLifetime`), and run these tests in a separate CI stage ([31-Testing/01-xUnit.md](../31-Testing/01-xUnit.md)).
+- Recent Aspire versions can also expose the dashboard from tests (and report its URL) for debugging failing runs.
+
+---
+
+## Common bugs
 ### Starting the full graph per test
 
 Bringing up multiple services + containers for every test is very slow. Share the started application across a class/collection and **reset state** between tests.
@@ -88,6 +119,17 @@ A shared Postgres/Redis accumulates data across tests, causing order-dependence.
 ### Treating it as a unit test in the pyramid
 
 It's a slow, high-fidelity integration test — keep these focused and few, with the fast unit/single-service layer broad ([Ch31 §07](../31-Testing/07-TestStrategy.md)).
+
+---
+
+## Performance notes
+
+Starting containers dominates test time (seconds per resource), so start the graph once per collection, not per test. Reuse container images in CI (warm caches) and keep these suites small and scenario-focused.
+
+## When to use / when to avoid
+
+- **Use** Aspire tests for a handful of end-to-end scenarios across services and real backing resources.
+- **Avoid** them for exhaustive endpoint testing (use `WebApplicationFactory`), for logic (use unit tests), and when you need to mock dependencies through DI.
 
 ---
 

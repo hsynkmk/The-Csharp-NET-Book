@@ -1,103 +1,124 @@
-# Deployment
+# Deploying an Aspire App
 
-## From local app model to real infrastructure
+## What it is
 
-The AppHost ([02-AppHost.md](02-AppHost.md)) runs your app locally, but the *same app model* also drives **deployment**: Aspire can emit a **manifest** describing every resource (services, databases, caches, connection strings, parameters) and their relationships, which deployment tools turn into real cloud infrastructure. The headline path is **Azure** via the **Azure Developer CLI (`azd`)**, but the model also targets **Kubernetes** and other platforms. Crucially, Aspire **generates deployment artifacts** — it does *not* run your production cluster ([01-WhatIsAspire.md](01-WhatIsAspire.md)); your services run on a real platform, with Aspire bridging the app model to it.
+The AppHost ([02-AppHost.md](02-AppHost.md)) runs your distributed app locally, but the **same app model also drives deployment**. In current Aspire (13.x), deployment is a **pipeline**:
 
----
+- **`aspire publish`** turns the app model into **artifacts** for a target: Docker Compose files, Helm charts, or Bicep for Azure.
+- **`aspire deploy`** runs publish *and* the steps that apply those artifacts: building and pushing images, provisioning cloud resources, and rolling out.
 
-## The deployment manifest
+Where it runs is decided in the AppHost by declaring a **compute environment**:
 
-Aspire produces a **manifest** (a JSON description) of the app model: each resource, its type (project/container/database/parameter), its endpoints, its connection strings/bindings, and its references. This manifest is the **interchange format** between the app model and deployment tooling — tools read it to know what to provision and how to wire it:
+```csharp
+var builder = DistributedApplication.CreateBuilder(args);
 
-```bash
-dotnet run --project AppHost -- --publisher manifest --output-path manifest.json
+// Choose where compute resources are deployed (one or more environments)
+var compose = builder.AddDockerComposeEnvironment("env");            // Docker Compose
+// var aca  = builder.AddAzureContainerAppEnvironment("aca-env");    // Azure Container Apps
+
+var cache = builder.AddRedis("cache");
+var db    = builder.AddPostgres("pg").AddDatabase("orders");
+
+builder.AddProject<Projects.Orders_Api>("api")
+       .WithReference(db).WithReference(cache);
+
+builder.Build().Run();
 ```
 
-The manifest captures *intent* ("an API that references a Postgres database and a Redis cache, with these endpoints and parameters"). Different **publishers** consume it to target different platforms — so the same described app can deploy to Azure, Kubernetes, etc., without rewriting the AppHost.
-
----
-
-## Azure with `azd` (the primary path)
-
-The Azure Developer CLI understands Aspire natively. From the AppHost, `azd` provisions Azure resources and deploys your services in one workflow:
-
 ```bash
-azd init      # detects the Aspire AppHost
-azd up        # provisions Azure infra + builds/containerizes services + deploys
+aspire publish                 # write artifacts (e.g. ./aspire-output/docker-compose.yaml, .env, Dockerfiles)
+aspire deploy                  # publish + build images + apply (e.g. docker compose up -d)
+aspire deploy --environment Staging
+aspire destroy                 # tear the deployed environment down again
 ```
 
-`azd up` typically:
-1. Reads the Aspire app model/manifest.
-2. **Provisions** the backing resources as **managed Azure services** — your `AddPostgres` becomes Azure Database for PostgreSQL, `AddRedis` becomes Azure Cache for Redis, `AddAzureServiceBus` becomes a real Service Bus, etc. ([05-Integrations.md](05-Integrations.md)).
-3. **Builds and containerizes** your project resources and deploys them to **Azure Container Apps** (the default target).
-4. Wires **connection strings, service discovery, and secrets** (mapping secret parameters to Container Apps secrets / Key Vault — [07-ConfigAndSecrets.md](07-ConfigAndSecrets.md)).
+`publish` and `deploy` default to the **Production** environment, while `run` and `start` default to **Development**. Override with `--environment`.
 
-The big idea: the local container that backed `AddRedis` in development is replaced by a **real managed Azure Cache** in production — the *same app model* expresses both, and `azd` handles the translation. This is the smoothest Aspire deployment experience.
+## Why it exists
+
+Multi-service apps usually drift: local docker-compose files, Kubernetes YAML, Bicep templates and CI scripts all describe *the same system* separately, and they disagree. Aspire's idea is a **single source of truth**, the C# app model, from which both the local environment and the deployment artifacts are generated. Adding a Redis reference to a service then updates local orchestration, connection-string injection, *and* the deployment output in one place.
 
 ---
 
-## Kubernetes and other targets
+## Targets
 
-Aspire isn't Azure-only. The manifest can be consumed by tools that target **Kubernetes** — e.g., **Aspir8 (`aspirate`)**, a community tool that generates Kubernetes manifests (Deployments, Services, etc.) from the Aspire app model — and the publisher model is extensible for other platforms. So you can:
-
-- Deploy to **any Kubernetes cluster** via generated manifests/Helm.
-- Target other clouds/platforms as publishers mature.
-
-The app model stays the same; only the publisher/target changes. This keeps you from being locked to one platform at the *description* level, even though Azure has the most polished tooling today.
-
----
-
-## What maps to what
-
-| App model (AppHost) | Local (dev) | Production (e.g., Azure via `azd`) |
+| Target | `publish` produces | `deploy` does |
 |---|---|---|
-| `AddProject<T>` | launched .NET process | container in Azure Container Apps |
-| `AddPostgres` / `AddRedis` | Docker container | managed Azure DB / Azure Cache |
-| `AddAzureServiceBus` | emulator/container | real Azure Service Bus |
-| connection strings | injected from local containers | injected from managed-resource endpoints |
-| `AddParameter(secret)` | user secrets | Container Apps secret / Key Vault |
-| service discovery | local ports | platform addressing / env injection |
+| **Docker Compose** (`AddDockerComposeEnvironment`) | `docker-compose.yaml`, a `.env` file with parameters, Dockerfiles, in an `aspire-output` directory | builds images and runs `docker compose up -d --remove-orphans` |
+| **Kubernetes** | **Helm charts** | runs `helm install` against the current `kubectl` context (requires Helm v4.2+) |
+| **Azure Container Apps** (`AddAzureContainerAppEnvironment`) | **Bicep** for the environment and resources | provisions the Container Apps environment, a container registry and managed identity, then deploys the services |
 
-The columns differ in *backing*, not in *code* — your services are written once against logical names and injected config ([04-ServiceDiscovery.md](04-ServiceDiscovery.md)), and the deployment supplies the production bindings.
+Azure integrations map to **managed services** in production. `AddAzurePostgresFlexibleServer`, `AddAzureServiceBus`, `AddAzureStorage` and the like can still **run as local containers or emulators** in development (`RunAsContainer()` / `RunAsEmulator()`), while the deployment provisions the real service ([05-Integrations.md](05-Integrations.md)).
+
+### What maps to what
+
+| App model | Local (`aspire run`) | Deployed (e.g. Azure Container Apps) |
+|---|---|---|
+| `AddProject<T>` | a launched .NET process | a container image in the compute environment |
+| `AddRedis` / `AddPostgres` | Docker containers | containers, or managed services with the Azure variants |
+| `WithReference(...)` | connection strings and URLs injected as env vars | the same env vars, pointing at deployed endpoints |
+| `AddParameter(name, secret: true)` | user secrets / AppHost config | a `.env` value, Container Apps secret, or Key Vault reference ([07-ConfigAndSecrets.md](07-ConfigAndSecrets.md)) |
+| service discovery | local ports | platform DNS / ingress names ([04-ServiceDiscovery.md](04-ServiceDiscovery.md)) |
 
 ---
 
-## Relationship to general .NET deployment
+## The manifest and `azd`: the older path
 
-Aspire deployment composes the per-service deployment concerns from [Ch34 Deployment](../34-Deployment/README.md): each project is still **containerized** (often via the .NET SDK's built-in container publish), still benefits from **trimming/R2R/AOT** considerations, and still needs health probes (which ServiceDefaults' `/health` and `/alive` provide — [03-ServiceDefaults.md](03-ServiceDefaults.md), consumed by Container Apps/Kubernetes). Aspire adds the **composition and wiring** on top — provisioning the backing resources and connecting everything — but the underlying service packaging is standard .NET deployment.
+Earlier Aspire versions (.NET Aspire 8/9) deployed by emitting a JSON **deployment manifest** (`--publisher manifest`), which the **Azure Developer CLI** (`azd init` / `azd up`) or community tools such as **Aspir8** consumed. **The manifest is now deprecated** in favor of the `publish`/`deploy` pipeline. Teams with existing `azd` workflows are still supported, so you'll meet `azd up` in many codebases, but new projects should use `aspire deploy` with a compute environment.
 
 ---
 
-## Common gotchas
+## CI/CD with Aspire
 
-### Thinking Aspire runs production
+A typical pipeline ([34-Deployment/07-CICD.md](../34-Deployment/07-CICD.md)):
+1. `dotnet test`, including Aspire integration tests ([09-TestingAspire.md](09-TestingAspire.md)).
+2. `aspire publish --environment Production`. **Commit or archive the generated artifacts** (Compose, Helm, Bicep) so reviewers can see exactly what changes.
+3. `aspire deploy`, or apply the artifacts with your existing tooling (Helm, `az deployment`, GitOps such as Argo CD/Flux).
 
-Aspire **generates** deployment artifacts and (via `azd`) drives provisioning/deploy, but your services run on **real platforms** (Container Apps, Kubernetes). It's not the production runtime/orchestrator.
+Generating artifacts and deploying them with established tools is a common split. Aspire stays the source of truth while the platform team keeps its own rollout mechanisms.
 
-### Assuming Azure-only
+---
 
-Azure (`azd` → Container Apps) is the most polished path, but the **manifest** is platform-neutral; Kubernetes (e.g., Aspir8) and other targets are supported. The app model isn't Azure-locked.
+## Common bugs
 
-### Local container specifics leaking into prod
+### Treating the dev setup as production-ready
 
-In production, `AddPostgres` becomes a *managed* database, not your local container — don't depend on local-container behavior/config. Use injected connection strings and the integration's abstraction.
+`AddPostgres()` as a container is great locally, but in production you usually want a managed, backed-up database. Use the Azure (or other managed) integrations, or point at existing resources with `AddConnectionString` / `AsExisting(...)`.
 
-### Secrets not marked as secrets
+### Secrets as plain parameters
 
-Secret parameters must be `secret: true` so deployment maps them to a **secret store** (Key Vault / Container Apps secrets) rather than emitting them as plain config ([07-ConfigAndSecrets.md](07-ConfigAndSecrets.md)).
+A sensitive value without `secret: true` can be shown in the dashboard and written into generated artifacts. Mark secrets, and map them to the platform's secret store.
 
-### Skipping health probes
+### Expecting Aspire to replace your platform
 
-Container Apps/Kubernetes use `/health` and `/alive` to manage routing/restarts. ServiceDefaults provides them via `MapDefaultEndpoints()` — ensure services map them so the platform can manage them correctly ([Ch26 §10](../26-Observability/10-HealthChecks.md)).
+Aspire generates artifacts and drives provisioning, but your services run on real platforms (Container Apps, Kubernetes, Compose hosts) with their own operational concerns: scaling, networking, certificates, backups.
+
+### Assuming the generated artifacts never change
+
+Upgrading Aspire can change the generated output. Review the diffs of published artifacts on upgrades, as you would any infrastructure change.
+
+### Hard-coding environment differences in services
+
+Keep environment-specific values in AppHost parameters per environment, not in `if (env == "Production")` branches inside services.
+
+---
+
+## Performance notes
+
+Deployed services pay no runtime cost for Aspire beyond what the service defaults add (OpenTelemetry, health checks, resilience; [03-ServiceDefaults.md](03-ServiceDefaults.md)). The AppHost **doesn't run in production**: it's a build- and deploy-time orchestrator.
+
+## When to use / when to avoid
+
+- **Use** `aspire deploy` for teams that want the app model to drive Compose, Helm or Azure Container Apps deployments, especially greenfield services.
+- **Avoid** forcing it where a mature platform pipeline already exists. Use `aspire publish` to generate artifacts and feed them into that pipeline, or keep Aspire for local development only.
 
 ---
 
 ## Summary
 
-- The **same app model** that runs locally drives **deployment**: Aspire emits a platform-neutral **manifest** (resources, endpoints, connection strings, parameters) that deployment tools consume — Aspire **generates artifacts**, it doesn't run production.
-- The primary path is **Azure via `azd`** (`azd up`): it **provisions** managed Azure services (your `AddPostgres`/`AddRedis` → Azure DB/Cache), **containerizes and deploys** projects to **Azure Container Apps**, and wires connection strings, discovery, and **secrets** (→ Container Apps secrets / Key Vault).
-- It's **not Azure-only** — the manifest targets **Kubernetes** (e.g., Aspir8) and other platforms via publishers; the app model is unchanged, only the target differs.
-- Production differs from local in **backing, not code**: local containers become managed resources, logical names resolve to platform addresses, and secret parameters map to a secret store — composing standard per-service .NET deployment ([Ch34](../34-Deployment/README.md)) with health probes from ServiceDefaults.
+- Aspire deploys through a pipeline: **`aspire publish`** generates artifacts (Compose, Helm charts, Bicep), and **`aspire deploy`** publishes and applies them. `aspire destroy` tears an environment down.
+- The target is chosen in the AppHost with a **compute environment** (`AddDockerComposeEnvironment`, `AddAzureContainerAppEnvironment`, or a Kubernetes environment).
+- The **JSON manifest is deprecated**. `azd`-based workflows remain supported, but new projects should use `aspire deploy`.
+- Keep secrets as secret parameters, use managed services in production, and review the generated artifacts like any infrastructure code.
 
 → Next: [09-TestingAspire.md](09-TestingAspire.md)

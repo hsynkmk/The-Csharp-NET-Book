@@ -14,7 +14,7 @@ Every important term used in the book, from the C# language and from the .NET pl
 
 **AOT (Ahead-of-Time compilation)** — Compiling C# directly to native machine code at publish time, eliminating the JIT. .NET 7+ supports **Native AOT**. Trade-off: faster startup, smaller deployment, but no runtime code generation (no reflection emit, no dynamic loading). See [Chapter 16 §04 — Native AOT](16-InteropAOT/04-NativeAOT.md).
 
-**AppHost (Aspire)** — The .NET Aspire orchestration project that declares an app's services, containers and dependencies as a resource graph in C#, runs them locally and publishes a deployment manifest. See [33-Aspire/02-AppHost.md](33-Aspire/02-AppHost.md).
+**AppHost (Aspire)** — The Aspire (formerly .NET Aspire) orchestration project that declares an app's services, containers and dependencies as a resource graph in C#, runs them locally and publishes a deployment manifest. See [33-Aspire/02-AppHost.md](33-Aspire/02-AppHost.md).
 
 **Application Insights** — Azure's APM service; receives logs, metrics and traces (typically via the Azure Monitor OpenTelemetry distro). See [35-Azure/10-AppInsights.md](35-Azure/10-AppInsights.md).
 

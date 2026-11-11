@@ -1,6 +1,6 @@
-# What Is .NET Aspire
+# What Is Aspire
 
-## The cloud-native composition layer for .NET
+## What it is
 
 A modern .NET application is rarely one process. It's an API *and* a background worker *and* a PostgreSQL database *and* a Redis cache *and* maybe a message broker — all of which must find each other, share configuration and connection strings, emit consistent telemetry, and report health. Historically you stitched this together by hand: a `docker-compose.yml`, hand-copied connection strings, ad-hoc OpenTelemetry setup in each service, and a prayer that everyone's environment matched. **.NET Aspire** makes that composition **first-class**: you describe your app's graph of services and backing resources **in C#**, and Aspire gives you service discovery, telemetry, health checks, resilience, and a live dashboard *by convention* — running the whole system locally with one command and deploying the same model to the cloud.
 
@@ -20,7 +20,11 @@ builder.AddProject<Projects.Worker>("worker")
 builder.Build().Run();   // one command runs API + worker + Postgres + Redis + dashboard
 ```
 
-Aspire is GA since .NET 9 and matured in .NET 10 — increasingly the default way to build distributed .NET apps.
+**Naming and versions.** The product started as **".NET Aspire"** (GA in May 2024, versions 8.x–9.x). With **Aspire 13** (November 2025) it was renamed simply **Aspire**, because it now orchestrates Python, JavaScript and other workloads too. As of November 2026 the current release line is **Aspire 13.x** (13.6, September 2026), which requires the **.NET 10 SDK or later**. Aspire versions independently of .NET, so don't expect "Aspire 11" with .NET 11. You'll still see ".NET Aspire" in older docs, packages and blog posts.
+
+## Why it exists
+
+Distributed apps fail at the seams: the wrong connection string, a service URL that only works on one laptop, telemetry wired differently in every service, a local setup that takes a new hire two days to get running. Aspire's bet is that those seams should be **code**. Describe the system once in a typed app model, and let tooling derive local orchestration, configuration injection, observability defaults and deployment artifacts from it.
 
 ---
 
@@ -30,7 +34,8 @@ Aspire is GA since .NET 9 and matured in .NET 10 — increasingly the default wa
 - **A set of conventions** — **ServiceDefaults** ([03-ServiceDefaults.md](03-ServiceDefaults.md)) wires OpenTelemetry, health checks, resilience, and service discovery into every service consistently, so you don't hand-roll them per service.
 - **Integrations** ([05-Integrations.md](05-Integrations.md)) — one-call client wiring for common backing services (Postgres, Redis, RabbitMQ, Azure Service Bus, Cosmos…) that registers an instrumented, health-checked, resilient client.
 - **A developer dashboard** ([06-Dashboard.md](06-Dashboard.md)) — live logs, **distributed traces**, metrics, and resource state out of the box.
-- **A deployment model** ([08-Deployment.md](08-Deployment.md)) — the same app model emits a manifest that tools (`azd`, Kubernetes generators) turn into real cloud infrastructure.
+- **A deployment model** ([08-Deployment.md](08-Deployment.md)): `aspire publish` / `aspire deploy` turn the same app model into Docker Compose files, Helm charts or Azure (Bicep) deployments. The older JSON manifest + `azd` path is deprecated.
+- **A CLI** (`aspire`): `aspire new` / `aspire init` scaffold a project, `aspire run` starts the AppHost and dashboard, `aspire add` adds an integration, `aspire update` upgrades packages, and `aspire publish` / `aspire deploy` / `aspire destroy` drive deployment.
 
 ---
 
@@ -56,7 +61,7 @@ The mental model: **Aspire is the glue and the control panel, not the engine.** 
 | per-service, inconsistent telemetry | **ServiceDefaults** — OpenTelemetry/health/resilience by convention |
 | "works on my machine" env drift | one command brings up the identical graph for everyone |
 | no local view of distributed behavior | the **dashboard** — logs, traces, metrics live |
-| dev setup ≠ prod setup | the same app model → deployment manifest ([08](08-Deployment.md)) |
+| dev setup ≠ prod setup | the same app model → `aspire publish`/`deploy` artifacts ([08](08-Deployment.md)) |
 
 ---
 
@@ -86,8 +91,41 @@ The .NET 11 SDK integrates **`dotnet watch` with Aspire app hosts**: run the App
 
 ---
 
-## Common gotchas
+## Getting started with the CLI
 
+```bash
+dotnet tool install -g Aspire.Cli        # or use the install script from aspire.dev
+aspire new                               # interactive: pick a starter (e.g. ASP.NET Core + Redis, Python, JS)
+aspire init                              # add an AppHost to an existing repo
+aspire add redis                         # add an integration package to the AppHost
+aspire run                               # build + start the AppHost and open the dashboard
+aspire update                            # bump the Aspire SDK and packages
+```
+
+### Single-file AppHost
+
+Since Aspire 13 an AppHost can be **one file**, using .NET 10's file-based apps ([00-Introduction/04-FirstProgram.md](../00-Introduction/04-FirstProgram.md)):
+
+```csharp
+// apphost.cs
+#:sdk Aspire.AppHost.Sdk@13.0.0
+#:package Aspire.Hosting.Redis@13.0.0
+
+var builder = DistributedApplication.CreateBuilder(args);
+var cache = builder.AddRedis("cache");
+builder.AddProject("api", "../Api/Api.csproj").WithReference(cache);
+builder.Build().Run();
+```
+
+The project-based form uses `<Project Sdk="Aspire.AppHost.Sdk/13.0.0">` with `net10.0`. AppHosts can also be written in **TypeScript** (`apphost.mts`).
+
+### Beyond .NET
+
+The app model orchestrates more than .NET projects: containers and executables, and since Aspire 13, first-class **Python** (`AddPythonApp`, `AddUvicornApp`) and **JavaScript** (`AddJavaScriptApp`, `AddViteApp`, `AddNodeApp`) resources, with Java and others arriving as prerelease integrations. A polyglot system gets the same discovery, configuration injection and dashboard telemetry.
+
+---
+
+## Common bugs
 ### Thinking Aspire is a runtime or replaces Kubernetes
 
 Aspire **composes and observes** your apps for development and **generates** deployment artifacts — it doesn't run your code or orchestrate production. Your services run on the normal runtime and deploy to real platforms.
@@ -103,6 +141,17 @@ You still write ASP.NET Core, EF Core, etc. Aspire is a convention/composition l
 ### Assuming it's Azure-only
 
 Aspire is cloud-agnostic at the model level (and runs locally with containers); Azure has the most polished deployment path (`azd`), but you can deploy to Kubernetes or other targets ([08-Deployment.md](08-Deployment.md)).
+
+---
+
+## Performance notes
+
+The AppHost and dashboard are development-time and deployment-time tools. Deployed services carry only what the service defaults add (OpenTelemetry, health checks, resilience, service discovery), which is the instrumentation you'd want anyway.
+
+## When to use / when to avoid
+
+- **Use** it for multi-service .NET (or polyglot) systems where local orchestration, consistent observability and repeatable deployment matter.
+- **Avoid** adding it to a single small app with one database, where `dotnet run` and one connection string are simpler. Don't treat it as a production orchestrator either: in production your services run on Container Apps, Kubernetes or Compose hosts.
 
 ---
 

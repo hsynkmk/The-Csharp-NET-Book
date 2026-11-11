@@ -104,21 +104,21 @@ Via parameters whose values differ per environment, and by branching on `builder
 
 ---
 
-### Q18. What is the deployment manifest?
+### Q18. How does Aspire turn the app model into a deployment today?
 
-A platform-neutral JSON description of the app model (resources, endpoints, connection strings, parameters, references) that Aspire emits. Deployment tools (publishers) consume it to provision and wire real infrastructure — so the same described app can target Azure, Kubernetes, etc.
+Through the publish/deploy pipeline: declare a **compute environment** in the AppHost (`AddDockerComposeEnvironment`, `AddAzureContainerAppEnvironment`, a Kubernetes environment), then `aspire publish` generates artifacts (Compose files, Helm charts, Bicep) and `aspire deploy` also applies them. The older JSON **deployment manifest** (`--publisher manifest`) consumed by `azd`/Aspir8 is **deprecated**, though you'll still meet it in existing projects.
 
 ---
 
 ### Q19. How do you deploy an Aspire app to Azure?
 
-With the **Azure Developer CLI**: `azd init` then `azd up`. It reads the app model, **provisions managed Azure services** (your `AddPostgres`→Azure DB, `AddRedis`→Azure Cache), **containerizes and deploys** projects to **Azure Container Apps**, and wires connection strings, discovery, and secrets. The local container becomes a real managed resource.
+Add an Azure Container Apps environment (`builder.AddAzureContainerAppEnvironment("aca-env")`) and run `aspire deploy`: it generates Bicep, provisions the environment, a container registry and managed identity, builds and pushes images, and deploys the services with connection strings, discovery and secrets wired. Use the Azure integrations (`AddAzurePostgresFlexibleServer`, `AddAzureServiceBus`, …) so backing services become managed Azure resources. Existing `azd up` workflows remain supported.
 
 ---
 
 ### Q20. Is Aspire deployment Azure-only?
 
-No. Azure (`azd`→Container Apps) is the most polished path, but the manifest is platform-neutral; Kubernetes (e.g., Aspir8/`aspirate`) and other targets are supported via publishers. The app model is unchanged — only the target differs.
+No. Docker Compose (`aspire publish` → `docker-compose.yaml`; `aspire deploy` → `docker compose up`), Kubernetes (Helm charts, `helm install`) and Azure Container Apps are all targets of the same app model. Only the compute environment changes, not the services.
 
 ---
 

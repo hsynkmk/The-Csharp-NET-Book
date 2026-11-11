@@ -55,8 +55,9 @@ you get service discovery **with no hardcoded URLs**. `WaitFor` orders startup; 
   across services**, and live metrics. It's the *development* observability surface using the same
   telemetry shape you export to a real APM in production ([20a](20a-Observability.md)).
 
-**Deployment**: the same app model emits a platform-neutral **manifest**. `azd up` provisions
-managed Azure resources and deploys to Container Apps; the manifest also targets Kubernetes.
+**Deployment**: declare a compute environment and run `aspire publish` (artifacts: Compose, Helm,
+Bicep) or `aspire deploy` (also applies them — e.g. Azure Container Apps). The old JSON manifest +
+`azd up` path is deprecated but still common in existing projects.
 Production differs in **backing, not code** — local containers become managed resources, logical
 names resolve to platform addresses, secret parameters map to a secret store.
 
@@ -317,9 +318,10 @@ A: JIT = best steady-state, medium startup. R2R = fast startup, full JIT, no res
 - **Deployment slots are not a staging environment.** They share the App Service plan's resources,
   so a load test against staging degrades production — useful for warm-up and swap, not for
   isolation.
-- **The manifest is the interesting part of Aspire's deployment story**, because it decouples the
-  app model from the target. The same graph publishes to Container Apps or Kubernetes; what changes
-  is the publisher, not your code.
+- **Compute environments are the interesting part of Aspire's deployment story**, because they
+  decouple the app model from the target. The same graph publishes to Compose, Kubernetes (Helm) or
+  Container Apps; what changes is the environment, not your code. (Aspire 13 also renamed the
+  product from ".NET Aspire" and added the `aspire` CLI and single-file AppHosts.)
 
 
 - **CI/CD**: build → test → containerize → push (pinned tag, not `latest`) → deploy (Helm/`azd`/kubectl); gate on tests + vulnerability scans; secrets via the CI store/OIDC.
