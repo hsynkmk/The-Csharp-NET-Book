@@ -1,4 +1,4 @@
-# Chapter 12 — Reflection & Metaprogramming
+# Chapter 13 — Reflection & Metaprogramming
 
 > Looking at code from the outside: inspecting types at runtime, generating code at compile time, attaching metadata via attributes, and replacing reflection with source generators when performance matters.
 

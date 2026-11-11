@@ -410,6 +410,98 @@ File.WriteAllText("out.txt", text, new UTF8Encoding(encoderShouldEmitUTF8Identif
 
 ---
 
+## The formatting system
+
+### Standard and custom format strings
+
+```csharp
+decimal value = 1234.5678m;
+value.ToString("N2");                 // "1,234.57"     number, 2 decimals (culture-dependent separators)
+value.ToString("C");                  // "$1,234.57"    currency (culture-dependent)
+0.156.ToString("P1");                 // "15.6 %"/"15.6%" percent (spacing is culture-dependent)
+255.ToString("X4");                   // "00FF"         hex, padded
+42.ToString("D5");                    // "00042"        integer, zero-padded
+DateTime.UtcNow.ToString("O");        // "2026-11-11T14:30:00.0000000Z"  round-trip ISO 8601
+DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm");                  // custom pattern
+$"{value,10:N2}|";                    // "  1,234.57|"  alignment (width 10, right-aligned)
+```
+
+**Always pass a culture for machine-readable output**: `value.ToString(CultureInfo.InvariantCulture)` or `string.Create(CultureInfo.InvariantCulture, $"...")`. The classic bug is persisting `1234.56` on a German machine as `1234,56`, which then fails to parse elsewhere ([15-IO/08-Globalization.md](../15-IO/08-Globalization.md)).
+
+### Composite formatting and `CompositeFormat`
+
+```csharp
+string a = string.Format("{0:N2} on {1:d}", amount, date);    // composite format string
+string b = $"{amount:N2} on {date:d}";                         // interpolated (compiler-built, faster)
+
+// A format string known only at runtime (e.g. from resources), parsed once (.NET 8+):
+private static readonly CompositeFormat Template = CompositeFormat.Parse("{0:N2} on {1:d}");
+string c = string.Format(CultureInfo.InvariantCulture, Template, amount, date);
+```
+
+Interpolated strings use an **interpolated string handler** (`DefaultInterpolatedStringHandler`). It writes into pooled buffers and calls `ISpanFormattable.TryFormat` on each hole, so no intermediate strings are allocated ([10-AdvancedLanguage/11-InterpolatedStringHandlers.md](../10-AdvancedLanguage/11-InterpolatedStringHandlers.md)).
+
+### Making your own types formattable
+
+| Interface | What it enables |
+|---|---|
+| `IFormattable` | `ToString(format, provider)`: custom format strings such as `$"{money:C}"` |
+| `ISpanFormattable` (.NET 6+) | `TryFormat(Span<char>, …)`: format straight into a buffer, no string allocation |
+| `IUtf8SpanFormattable` (.NET 8+) | `TryFormat(Span<byte>, …)`: format straight to UTF-8 bytes (JSON, HTTP) without a UTF-16 round trip |
+
+Implement `ISpanFormattable` on value types that are formatted in hot paths. Interpolation, `StringBuilder.Append` and logging all pick it up automatically.
+
+---
+
+## `string.Create`: build a string in one allocation
+
+When you know the final length and how to fill it, `string.Create` hands you the new string's buffer as a `Span<char>`. That's one allocation, with no `StringBuilder` or temporary `char[]`:
+
+```csharp
+// "ID-00042": exactly one allocation (the result)
+string id = string.Create(8, 42, static (span, value) =>
+{
+    "ID-".CopyTo(span);
+    value.TryFormat(span[3..], out _, "D5");
+});
+```
+
+The `state` argument (here `42`) plus a `static` lambda avoids a closure allocation. The BCL uses this pattern internally, for example in `Guid.ToString`. Never let the span escape the delegate: the string is immutable once `Create` returns.
+
+---
+
+## Parsing: the modern, generic way
+
+```csharp
+int n = int.Parse("42", CultureInfo.InvariantCulture);
+bool ok = double.TryParse("3.14".AsSpan(), NumberStyles.Float, CultureInfo.InvariantCulture, out double d);
+
+// Generic parsing over any IParsable<T> (C# 11 static abstract interface members)
+static T ParseInvariant<T>(string s) where T : IParsable<T> => T.Parse(s, CultureInfo.InvariantCulture);
+var g = ParseInvariant<Guid>("6f9619ff-8b86-d011-b42d-00cf4fc964ff");
+```
+
+`IParsable<T>` / `ISpanParsable<T>` (and `IUtf8SpanParsable<T>` since .NET 8) give a uniform parsing contract across numeric types, `Guid`, `DateTime`, `TimeSpan` and your own types ([04-Generics/05-StaticAbstractMembers.md](../04-Generics/05-StaticAbstractMembers.md)). Prefer `TryParse` for untrusted input, and **always specify culture and styles**.
+
+---
+
+## Fast searching with `SearchValues<T>` (.NET 8+)
+
+To search repeatedly for *any of a set* of characters (or, since .NET 9, strings), precompute a `SearchValues` once. The runtime picks a vectorized algorithm for that specific set:
+
+```csharp
+private static readonly SearchValues<char> Separators = SearchValues.Create(",;|	");
+private static readonly SearchValues<string> BadWords =
+    SearchValues.Create(["drop table", "--", "<script"], StringComparison.OrdinalIgnoreCase);   // .NET 9+
+
+int i = line.AsSpan().IndexOfAny(Separators);
+bool suspicious = input.AsSpan().ContainsAny(BadWords);
+```
+
+This is far faster than `IndexOfAny(char[])` in a loop or a `Regex` for simple sets.
+
+---
+
 ## Common bugs
 
 - **Building strings with `+` in a loop** — quadratic time. Use `StringBuilder`.

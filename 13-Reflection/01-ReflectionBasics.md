@@ -211,6 +211,37 @@ Reasons reflection is slow:
 
 For hot paths, **cache** `MethodInfo`/`PropertyInfo` and consider compiling to a delegate via `Expression` or `Reflection.Emit` — see [§07](07-PerformanceConcerns.md).
 
+The cheapest delegate needs no expression compiler at all. `Delegate.CreateDelegate` binds a typed delegate directly to a method, including a property getter:
+
+```csharp
+// Bind once, then call at near-direct speed (no boxing, no object[] allocation)
+private static readonly Func<Customer, string> GetName =
+    typeof(Customer).GetProperty(nameof(Customer.Name))!.GetGetMethod()!
+        .CreateDelegate<Func<Customer, string>>();
+```
+
+### Modern alternatives (.NET 8+)
+
+- **`MethodInvoker` / `ConstructorInvoker`** (.NET 8). If you must invoke a `MethodInfo` repeatedly, create an invoker once: `var inv = MethodInvoker.Create(methodInfo); inv.Invoke(target, arg1, arg2);`. It avoids the `object[]` allocation and the per-call validation of `MethodInfo.Invoke`, and it's typically several times faster.
+- **`[UnsafeAccessor]`** (.NET 8; generic types supported since .NET 9). It gives **zero-overhead access to private members without reflection**. You declare an `extern` method, and the runtime binds it directly to the target member. It's trim- and AOT-safe, which makes it the modern replacement for "reflection to reach a private field" in serializers and test helpers:
+
+```csharp
+class Account { private decimal _balance; private void Audit(string msg) { } }
+
+static class AccountAccess
+{
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_balance")]
+    public static extern ref decimal Balance(Account a);          // returns a ref to the field
+
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "Audit")]
+    public static extern void Audit(Account a, string msg);
+}
+
+AccountAccess.Balance(account) = 100m;   // as fast as a direct field write
+```
+
+  The member name is checked at runtime (`MissingFieldException`/`MissingMethodException` if it's wrong), so `UnsafeAccessor` couples you to private implementation details. Use it in infrastructure code, not in business logic.
+
 ---
 
 ## AOT and trimming compatibility
