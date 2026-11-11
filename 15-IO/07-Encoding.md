@@ -63,6 +63,36 @@ For interop, files, JSON, HTTP — use UTF-8. UTF-16 only matters internally or 
 
 ---
 
+## Legacy code pages
+
+.NET Core and later ship only a small set of encodings (UTF-8/16/32, ASCII, Latin-1). The many Windows and DOS **code pages** (Windows-1252, Shift-JIS, GB2312, IBM437, …) were moved out to keep the runtime small. To read or write them, register the provider once at startup:
+
+```csharp
+// package: System.Text.Encoding.CodePages (inbox in .NET Core 3.0+; no reference needed on modern .NET)
+Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
+Encoding win1252  = Encoding.GetEncoding(1252);
+Encoding shiftJis = Encoding.GetEncoding("shift_jis");
+string text = await File.ReadAllTextAsync("legacy.csv", win1252);
+```
+
+Without the registration, `Encoding.GetEncoding(1252)` throws `NotSupportedException`. Reading a Windows-1252 file as UTF-8 produces **mojibake** (`Ã©` instead of `é`). Always know, and pass explicitly, the encoding of legacy inputs.
+
+---
+
+## UTF-8 string literals (`u8`)
+
+For constant byte sequences such as HTTP header names, protocol tokens and JSON property names, the C# 11 `u8` suffix bakes the UTF-8 bytes in at compile time:
+
+```csharp
+ReadOnlySpan<byte> contentType = "application/json"u8;   // no runtime GetBytes, zero allocation
+if (header.SequenceEqual("keep-alive"u8)) { /* ... */ }
+```
+
+Full coverage: [10-AdvancedLanguage/10-UTF8StringLiterals.md](../10-AdvancedLanguage/10-UTF8StringLiterals.md).
+
+---
+
 ## BOM (Byte Order Mark)
 
 A BOM is a magic byte prefix declaring the encoding:

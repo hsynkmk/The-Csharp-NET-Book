@@ -222,6 +222,27 @@ Useful for databases and concurrent readers — multiple threads read different 
 
 ---
 
+## Memory-mapped files
+
+For very large files, or for shared memory between processes, you can **map a file into the process's address space** and access it like memory:
+
+```csharp
+using System.IO.MemoryMappedFiles;
+
+using var mmf = MemoryMappedFile.CreateFromFile(path, FileMode.Open);
+using var accessor = mmf.CreateViewAccessor();          // or CreateViewStream for a Stream view
+int header = accessor.ReadInt32(position: 0);           // read directly from mapped memory
+accessor.Write(position: 2048, value: 42);              // writes go to the OS page cache
+```
+
+- The OS **pages data in on demand**, so you can work with files larger than RAM, and repeated access is served from the page cache.
+- Several processes can map the **same** file, or a named, non-persisted map (`MemoryMappedFile.CreateNew("name", size)`, named maps are Windows-only), which gives inter-process shared memory.
+- For zero-copy parsing you can get a raw pointer through `accessor.SafeMemoryMappedViewHandle.AcquirePointer` and wrap it in a `Span<byte>`. That needs `unsafe` ([09-MemoryPerformance/10-UnsafeCode.md](../09-MemoryPerformance/10-UnsafeCode.md)).
+
+Use memory-mapped files for huge read-mostly files (search indexes, databases, large binary formats) and IPC. For ordinary sequential reads, a buffered `FileStream` is simpler and just as fast.
+
+---
+
 ## Common bugs
 
 ### Not looping on Read

@@ -134,6 +134,59 @@ This lets you use pipeline parsing on top of any existing `Stream`.
 
 ---
 
+## Socket framing: parsing a length-prefixed protocol
+
+TCP delivers a **byte stream, not messages**. One `ReceiveAsync` can return half a message, exactly one, or several ([21-NetworkingHttp/06-Sockets.md](../21-NetworkingHttp/06-Sockets.md)). Recovering message boundaries ("framing") is exactly what a `PipeReader` plus `SequenceReader<byte>` handles cleanly. Here is a protocol where each message is a 4-byte big-endian length followed by the payload:
+
+```csharp
+async Task ProcessConnectionAsync(Stream networkStream, CancellationToken ct)
+{
+    PipeReader reader = PipeReader.Create(networkStream);
+    try
+    {
+        while (true)
+        {
+            ReadResult result = await reader.ReadAsync(ct);
+            ReadOnlySequence<byte> buffer = result.Buffer;
+
+            while (TryReadMessage(ref buffer, out ReadOnlySequence<byte> payload))
+                await HandleAsync(payload, ct);          // copy out if you keep it past AdvanceTo!
+
+            // consumed = start of the first incomplete message; examined = everything we looked at
+            reader.AdvanceTo(buffer.Start, buffer.End);
+
+            if (result.IsCompleted) break;               // peer closed the connection
+        }
+    }
+    finally
+    {
+        await reader.CompleteAsync();
+    }
+}
+
+static bool TryReadMessage(ref ReadOnlySequence<byte> buffer, out ReadOnlySequence<byte> payload)
+{
+    var sr = new SequenceReader<byte>(buffer);
+    if (sr.TryReadBigEndian(out int length) && sr.Remaining >= length)
+    {
+        payload = buffer.Slice(sr.Position, length);
+        buffer  = buffer.Slice(payload.End);             // advance past this message
+        return true;
+    }
+    payload = default;
+    return false;                                        // incomplete: wait for more data
+}
+```
+
+Three things make this clean:
+- `SequenceReader<byte>` reads across a **multi-segment** buffer without copying it into one array, even when the 4-byte length straddles two segments.
+- `AdvanceTo(consumed, examined)` tells the pipe "I consumed up to here, but looked at everything". When a message is incomplete, the next `ReadAsync` waits for **more** data instead of returning the same bytes in a busy loop.
+- Leftover bytes are never copied to the front of a buffer. The pipe just chains a new segment.
+
+**Validate lengths from the network.** A malicious peer can send `length = int.MaxValue` to make you buffer forever. Reject anything over your protocol's maximum and close the connection.
+
+---
+
 ## Back-pressure configuration
 
 ```csharp
@@ -206,6 +259,10 @@ Check `IsSingleSegment` or use `SequenceReader`.
 - Kestrel uses pipelines to handle millions of requests/sec with minimal GC.
 
 ---
+
+## When *not* to use Pipelines
+
+Not for ordinary HTTP (use `HttpClient` / ASP.NET Core, which already use pipelines internally), for gRPC or SignalR (same), or for low-volume socket code where a simple `Stream` loop is easier to read. Pipelines add real complexity. Reach for them when you implement a protocol or transport yourself and have **measured** that allocation and copying matter.
 
 ## When to use Pipelines
 

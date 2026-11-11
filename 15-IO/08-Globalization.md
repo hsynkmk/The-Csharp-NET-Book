@@ -40,6 +40,39 @@ CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo("en-US");
 
 ---
 
+## ICU: the engine underneath
+
+Modern .NET gets its culture data (formatting patterns, collation and sorting rules, casing tables, calendars) from **ICU** (International Components for Unicode) on **every platform**. On Windows 10 (version 1903) and later, .NET 5+ uses ICU instead of the older Windows-only NLS APIs. That means:
+
+- **Consistent behavior across operating systems**: the same sort order and formatting on Linux containers and Windows dev boxes. Before .NET 5, Windows (NLS) and Linux (ICU) could disagree.
+- On Linux and macOS, ICU comes **from the OS** (`libicu`). Minimal container images must include it, or switch to invariant mode (below).
+- **App-local ICU**: you can ship a specific ICU version with the app (the `Microsoft.ICU.ICU4C.Runtime` package plus the `System.Globalization.AppLocalIcu` setting), so a distro upgrade can't silently change your collation.
+- You can go back to NLS on Windows with `<UseNls>true</UseNls>`, for compatibility with legacy behavior.
+
+A visible consequence: some string operations changed results when ICU replaced NLS. A culture-sensitive `"
+".IndexOf("
+")` returns **-1**, because ICU treats `
+` as a single grapheme. That's one more reason to use `StringComparison.Ordinal` for non-linguistic searches ([01-Fundamentals/03-StringsAndChars.md](../01-Fundamentals/03-StringsAndChars.md)).
+
+---
+
+## `RegionInfo`: country and region data
+
+`CultureInfo` is language plus region. **`RegionInfo`** is purely regional data:
+
+```csharp
+var region = new RegionInfo("US");          // or new RegionInfo(CultureInfo.CurrentCulture.Name)
+region.CurrencySymbol;          // "$"
+region.ISOCurrencySymbol;       // "USD"
+region.IsMetric;                // false
+region.TwoLetterISORegionName;  // "US"
+region.DisplayName;             // localized region name
+```
+
+Use it for currency codes, the measurement system and region metadata, independent of language.
+
+---
+
 ## The golden rule: invariant for machine, current for humans
 
 | Scenario | Culture |
@@ -220,6 +253,12 @@ For containers/microservices that don't need culture data, you can run in invari
 ```
 
 In this mode, all cultures behave like `InvariantCulture`. Good for backend services with no localization needs; smaller image, faster startup, no ICU. **Don't** use it if you display localized content.
+
+Two details that surprise people:
+- With invariant mode on, **creating a named culture throws** `CultureNotFoundException` by default (`PredefinedCulturesOnly` is `true`). `new CultureInfo("de-DE")` fails rather than silently behaving like invariant. Set `<PredefinedCulturesOnly>false</PredefinedCulturesOnly>` only if you understand that every culture will then format like invariant.
+- String comparison and casing become **ordinal**, and casing covers the full Unicode range but has no culture-specific rules. Linguistic sorting is gone.
+
+Invariant mode is common in chiseled/distroless container images and Native AOT apps ([34-Deployment/03-ChiseledImages.md](../34-Deployment/03-ChiseledImages.md)), where `libicu` isn't present.
 
 ---
 
