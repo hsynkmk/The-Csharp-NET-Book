@@ -110,5 +110,5 @@ app.MapHealthChecks("/health");   // includes a DB check
 ```
 <details><summary>Answer</summary>
 
-**Wrong probe mapping** — a liveness probe that checks the DB causes **restart loops** when the DB blips (restarting the pod won't fix the DB). Liveness (`/alive`) = cheap "process up"; **readiness** (`/health`) = dependency checks (stop routing traffic, don't restart). ([21-Deployment-Perf-Tooling.md](21-Deployment-Perf-Tooling.md))
+**Wrong probe mapping** — a liveness probe that checks the DB causes **restart loops** when the DB blips (restarting the pod won't fix the DB). Liveness (`/alive`) = cheap "process up"; **readiness** (`/health`) = dependency checks (stop routing traffic, don't restart). ([21a-Aspire-Deployment.md](21a-Aspire-Deployment.md))
 </details>

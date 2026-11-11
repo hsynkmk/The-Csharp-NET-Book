@@ -1,6 +1,6 @@
 # 21 — Deployment, Performance & Tooling — Coding Questions
 
-> Find the bug / pick the tool. (Concepts: [21-Deployment-Perf-Tooling.md](21-Deployment-Perf-Tooling.md))
+> Find the bug / pick the tool. (Concepts: [21a-Aspire-Deployment.md](21a-Aspire-Deployment.md))
 
 ---
 

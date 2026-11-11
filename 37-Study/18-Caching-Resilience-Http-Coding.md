@@ -1,6 +1,6 @@
 # 18 — Caching, Resilience & HttpClient — Coding Questions
 
-> Find the bug / predict. (Concepts: [18-Caching-Resilience-Http.md](18-Caching-Resilience-Http.md))
+> Find the bug / predict. (Concepts: [18c-Resilience.md](18c-Resilience.md))
 
 ---
 

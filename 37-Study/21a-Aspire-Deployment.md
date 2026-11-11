@@ -1,4 +1,4 @@
-# 18–19 — .NET Aspire & Deployment
+# 21a — .NET Aspire & Deployment (publish modes, Docker, Kubernetes, CI/CD)
 
 ## ⚡ 30-second answer
 
@@ -53,7 +53,7 @@ you get service discovery **with no hardcoded URLs**. `WaitFor` orders startup; 
   and resilient. **The resource name is the contract between them.**
 - **The dashboard** — resource state, aggregated structured logs, a **distributed trace waterfall
   across services**, and live metrics. It's the *development* observability surface using the same
-  telemetry shape you export to a real APM in production ([12](20-Observability-Messaging-Background.md)).
+  telemetry shape you export to a real APM in production ([20a](20a-Observability.md)).
 
 **Deployment**: the same app model emits a platform-neutral **manifest**. `azd up` provisions
 managed Azure resources and deploys to Container Apps; the manifest also targets Kubernetes.
@@ -172,7 +172,7 @@ zero-downtime blue/green — deploy to staging, warm up, **swap**, and swap back
   rolling deploy drops requests.
 - **Ignoring SIGTERM** — Kubernetes sends it, waits `terminationGracePeriodSeconds` (30 by
   default), then SIGKILLs. In-flight requests and background work die mid-operation
-  ([08](20-Observability-Messaging-Background.md)).
+  ([20c](20c-BackgroundProcessing.md)).
 - **Stateful app behind a load balancer** — in-memory session, in-memory cache, and especially an
   unpersisted **Data Protection key ring**, which logs users out at random as they hit different
   pods.
@@ -197,6 +197,10 @@ zero-downtime blue/green — deploy to staging, warm up, **swap**, and swap back
 - **Expecting Aspire to run in production as an orchestrator** — it's a development orchestrator
   and a deployment *model*. Production is Container Apps, Kubernetes, or App Service.
 - **Committing secrets into Helm `values.yaml`** — it's in the repo and in the chart.
+
+- **AOT breaks reflection** — serializers/DI/plugins using runtime reflection fail; use source generators and heed trim warnings; test the trimmed/AOT build.
+
+- **Stateful app + scale-out** — in-memory state breaks across K8s replicas; externalize to cache/DB.
 
 ---
 
@@ -280,6 +284,10 @@ A: Restore, build with warnings-as-errors, the test suite including integration 
 is available, analyzers, coverage, and a dependency vulnerability scan. Then package: build the
 image, tag it with the commit SHA, push. Secrets come from the CI store or OIDC, never the repo.
 
+
+**Q: JIT vs AOT vs ReadyToRun for deployment?**
+A: JIT = best steady-state, medium startup. R2R = fast startup, full JIT, no restrictions. AOT = fastest startup/smallest, but no runtime codegen/limited reflection.
+
 ---
 
 ## 🎓 Senior Extra
@@ -313,5 +321,15 @@ image, tag it with the commit SHA, push. Secrets come from the CI store or OIDC,
   app model from the target. The same graph publishes to Container Apps or Kubernetes; what changes
   is the publisher, not your code.
 
-→ Deeper: [`../18-Aspire/`](../33-Aspire/README.md) ·
-[`../19-Deployment/`](../34-Deployment/README.md)
+
+- **CI/CD**: build → test → containerize → push (pinned tag, not `latest`) → deploy (Helm/`azd`/kubectl); gate on tests + vulnerability scans; secrets via the CI store/OIDC.
+
+- **Rollout strategies**: rolling (default), blue/green (instant rollback), canary (% traffic + watch metrics) — driven by observability ([20b](20b-Messaging.md)).
+
+- **Trimming** removes unused IL (smaller) but can strip reflection-reached members → runtime failures; annotate (`DynamicallyAccessedMembers`) or prefer source generators; **always test the trimmed artifact**.
+
+- **Chiseled images**: distroless-style (no shell/package manager, non-root, minimal CVEs) — production default; pair `runtime-deps` chiseled with self-contained/AOT for the smallest image.
+
+---
+
+→ Deeper: [`33-Aspire`](../33-Aspire/README.md), [`34-Deployment`](../34-Deployment/README.md) · drills: [21-Deployment-Perf-Tooling-Coding.md](21-Deployment-Perf-Tooling-Coding.md)

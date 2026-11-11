@@ -106,6 +106,6 @@ A: It returns a `Task`/`Task<T>`/`ValueTask` and runs **synchronously until the 
 - **`IAsyncDisposable` / `await using`** for async cleanup (flush a stream, dispose a DB connection asynchronously).
 - **Async coordination primitives**: `SemaphoreSlim.WaitAsync` (async lock/throttle), `Channel<T>` (async producer/consumer), `Task.WhenEach` (.NET 9) — there is **no `await` inside `lock`** (use `SemaphoreSlim`) ([11](11-Synchronization-and-MemoryModel.md)).
 - **Exception/cancellation semantics**: `await` unwraps `AggregateException` to the first exception; `OperationCanceledException` is "success-ish" (expected) — don't log as an error; `TaskCanceledException` derives from it.
-- **Diagnosing async issues**: thread-pool starvation shows as growing queue length + thread count in `dotnet-counters`; a dump shows threads stuck on `.Result` ([21](21-Deployment-Perf-Tooling.md)).
+- **Diagnosing async issues**: thread-pool starvation shows as growing queue length + thread count in `dotnet-counters`; a dump shows threads stuck on `.Result` ([21a](21a-Aspire-Deployment.md)).
 
 → Deeper: [`../08-Concurrency/02-AsyncAwaitFundamentals.md`](../08-Concurrency/README.md)

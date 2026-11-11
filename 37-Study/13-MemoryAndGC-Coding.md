@@ -28,7 +28,7 @@ static class Cache {
 ```
 <details><summary>Answer</summary>
 
-**Unbounded static cache = leak.** Everything reachable from a `static` lives for the app's lifetime; `_items` only grows. **Fix:** bound it (LRU / size limit), use `MemoryCache` with expiration, or evict on write. ([18-Caching-Resilience-Http.md](18-Caching-Resilience-Http.md))
+**Unbounded static cache = leak.** Everything reachable from a `static` lives for the app's lifetime; `_items` only grows. **Fix:** bound it (LRU / size limit), use `MemoryCache` with expiration, or evict on write. ([18c-Resilience.md](18c-Resilience.md))
 </details>
 
 ---

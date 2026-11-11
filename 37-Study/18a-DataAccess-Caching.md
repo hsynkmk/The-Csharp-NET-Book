@@ -1,4 +1,4 @@
-# 06 — Data Access & Caching
+# 18a — Data Access & Caching (Dapper, ADO.NET, IMemoryCache, IDistributedCache, HybridCache, output caching)
 
 ## ⚡ 30-second answer
 
@@ -239,6 +239,8 @@ feature neither EF nor Dapper exposes. Otherwise the ergonomics aren't worth it.
   is the one to default to because its failure mode is a stale read, not a lost write.
 - **Measure the hit rate.** A cache below ~80% hit rate on a hot path is usually a key-design
   problem, and one at 100% with no invalidation is usually serving stale data nobody has noticed
-  yet ([12](20-Observability-Messaging-Background.md)).
+  yet ([20a](20a-Observability.md)).
 
-→ Deeper: [`../06-DataAndCaching/`](../20-DataAndCaching/README.md)
+---
+
+→ Deeper: [`20-DataAndCaching`](../20-DataAndCaching/README.md) · drills: [18-Caching-Resilience-Http-Coding.md](18-Caching-Resilience-Http-Coding.md)

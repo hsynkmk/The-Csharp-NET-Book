@@ -66,7 +66,7 @@ ObjectDisposedException.ThrowIf(_disposed, this);
 - **Swallowing exceptions**: empty `catch {}` hides bugs and corrupts state silently. Catch only what you can handle; let the rest propagate.
 - **`catch (Exception)` everywhere**: too broad — masks `OutOfMemory`, programming bugs (`NullReferenceException`), etc. Catch specific types.
 - **`throw ex;`** resets the stack trace — debugging nightmare. Use `throw;`.
-- **Exceptions for control flow**: throwing on every "not found"/"invalid input" is slow and obscures intent. Use `Try`/result types ([21](21-Deployment-Perf-Tooling.md) — high exception rate is a perf smell).
+- **Exceptions for control flow**: throwing on every "not found"/"invalid input" is slow and obscures intent. Use `Try`/result types ([21a](21a-Aspire-Deployment.md) — high exception rate is a perf smell).
 - **`async void` + exceptions**: an exception in `async void` can't be caught by the caller and **crashes the process**. Use `async Task` (except event handlers) ([10](10-AsyncAwait.md)).
 - **`finally` can swallow**: a `return`/`throw` inside `finally` overrides the original exception. Don't throw from `finally`.
 - **`OperationCanceledException`**: cancellation throws this — don't treat it as an error; let it propagate (it's expected) ([10](10-AsyncAwait.md)).
@@ -101,7 +101,7 @@ A: Pass the original as the `innerException`: `throw new DomainException("...", 
 
 ## 🎓 Senior Extra
 
-- **Cost model**: throwing captures a stack trace (walks frames) and unwinds — orders of magnitude slower than a return. Profilers show "Exception Count" ([21](21-Deployment-Perf-Tooling.md)); a high rate signals exceptions-as-control-flow.
+- **Cost model**: throwing captures a stack trace (walks frames) and unwinds — orders of magnitude slower than a return. Profilers show "Exception Count" ([21a](21a-Aspire-Deployment.md)); a high rate signals exceptions-as-control-flow.
 - **Result types / discriminated-union style**: for expected error paths, returning `Result<T>`/`OneOf<...>` (or out-params) makes failure explicit in the signature and avoids throw/catch overhead — popular in functional-leaning and high-throughput code; trade-off is ceremony.
 - **`AggregateException`**: `Task.WhenAll`/parallel work surfaces multiple failures wrapped in an `AggregateException`; `await` unwraps the *first*, but inspect `.InnerExceptions` for the rest ([09](09-Threading-and-Tasks.md)).
 - **Global handling**: ASP.NET Core uses exception-handling middleware → **ProblemDetails** (RFC 7807) for consistent API errors ([16](16-AspNetCore.md)); don't try/catch in every controller.

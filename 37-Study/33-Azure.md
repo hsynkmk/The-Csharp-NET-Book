@@ -1,4 +1,4 @@
-# 20 — Azure Integration
+# 33 — .NET on Azure (identity, App Service, Functions, Service Bus, Storage, Cosmos DB, Key Vault)
 
 > Breadth file. Depth here is worth it only if the role is Azure-facing — but "how do you handle
 > secrets and identity in the cloud?" gets asked almost everywhere.
@@ -56,7 +56,7 @@ change feed). The modern model is the **isolated worker** — your function runs
 with full DI and middleware, decoupled from the host. **Bindings** declaratively wire inputs and
 outputs. Plans: Consumption (scale-to-zero, cheap, **cold starts**), Premium/Flex (pre-warmed,
 VNet), Dedicated. Mitigate cold starts with Premium/Flex or **Native AOT**
-([18–19](21-Deployment-Perf-Tooling.md)).
+([21a](21a-Aspire-Deployment.md)).
 
 ### The three messaging services — don't mix them up
 
@@ -68,7 +68,7 @@ VNet), Dedicated. Mitigate cold starts with Premium/Flex or **Native AOT**
 
 Service Bus is at-least-once with **peek-lock settlement** — Complete, Abandon, or Dead-letter,
 with automatic DLQ after `MaxDeliveryCount`. Watch **lock expiry** on long processing. Full
-patterns (idempotency, outbox, ordering) are in [07](20-Observability-Messaging-Background.md).
+patterns (idempotency, outbox, ordering) are in [20b](20b-Messaging.md).
 
 ### Storage and data
 
@@ -105,7 +105,7 @@ which is what makes flags actually decouple deployment from release
 ### Application Insights
 
 Azure's APM — logs, metrics, distributed traces, an application map, dashboards and alerting. The
-**modern path is OpenTelemetry** instrumentation ([12](20-Observability-Messaging-Background.md)). Correlation is via
+**modern path is OpenTelemetry** instrumentation ([20a](20a-Observability.md)). Correlation is via
 W3C trace context (`operation_Id`), and **sampling** controls volume and cost at scale. It's the
 production counterpart to the Aspire dev dashboard.
 
@@ -116,7 +116,7 @@ production counterpart to the Aspire dev dashboard.
 - **Connection strings and account keys in configuration** — the whole point of managed identity is
   that there's nothing to store, leak or rotate. If you're storing a key, ask why.
 - **Creating an Azure SDK client per request** — they're thread-safe and hold connections.
-  Singleton, exactly like `HttpClient`'s handler ([09](18-Caching-Resilience-Http.md)).
+  Singleton, exactly like `HttpClient`'s handler ([18b](18b-Http-gRPC-SignalR.md)).
 - **Forgetting the RBAC role assignment** — `DefaultAzureCredential` authenticates fine and every
   call returns **403**. The confusing part is that authentication succeeded; it's authorization
   that failed.
@@ -241,7 +241,7 @@ end-to-end transaction correlation and alerting.
   as much as a latency one.
 - **The Cosmos change feed is an event source you already own** — materialized views, cache
   invalidation, and search index updates all fall out of it without adding a broker
-  ([07](20-Observability-Messaging-Background.md)).
+  ([20b](20b-Messaging.md)).
 - **Prefer the SAS to the proxy.** Any time your service is streaming bytes it didn't transform,
   there's usually a SAS-shaped answer that removes the bandwidth and the timeout risk.
 - **Feature flags only pay off with a runtime-changeable source.** App Configuration's dynamic
@@ -253,7 +253,7 @@ end-to-end transaction correlation and alerting.
 - **Aspire's Azure story is `azd up`**: your `AddPostgres` and `AddRedis` become managed Azure
   resources and your projects deploy to Container Apps, wired with connection strings and managed
   identity. That's the clean answer to "how does Aspire get to production?"
-  ([18–19](21-Deployment-Perf-Tooling.md)).
+  ([21a](21a-Aspire-Deployment.md)).
 - **Private endpoints and VNet integration** are where the Consumption plan runs out — needing
   network isolation is the usual reason a team moves from Consumption to Premium/Flex or Container
   Apps, more often than cold starts.

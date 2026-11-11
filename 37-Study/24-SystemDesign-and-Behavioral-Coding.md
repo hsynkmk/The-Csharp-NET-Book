@@ -32,9 +32,9 @@
 <details><summary>Model answer</summary>
 
 - **Decouple**: API enqueues a notification request to a **message broker**; workers consume and send.
-- **At-least-once + idempotency**: dedupe by notification id so retries don't double-send ([20](20-Observability-Messaging-Background.md)).
+- **At-least-once + idempotency**: dedupe by notification id so retries don't double-send ([20b](20b-Messaging.md)).
 - **Outbox**: if the trigger is a DB change, use the **outbox pattern** to publish atomically.
-- **Resilience**: retry with backoff+jitter, **circuit breaker** per provider, dead-letter for poison messages ([18](18-Caching-Resilience-Http.md)).
+- **Resilience**: retry with backoff+jitter, **circuit breaker** per provider, dead-letter for poison messages ([18c](18c-Resilience.md)).
 - **Scale**: partition by channel/provider; bounded consumer concurrency.
 - **Observe**: metrics (sent/failed rate), traces, alerting.
 </details>
@@ -64,7 +64,7 @@
 - **Make it stateless**: externalize session/cache to Redis, files to blob storage, data to the DB.
 - **Load-balance** across instances; any instance handles any request.
 - **Sticky sessions** only if unavoidable (weaker scaling).
-- **Graceful shutdown** (SIGTERM/cancellation) + health probes for rolling deploys ([21](21-Deployment-Perf-Tooling.md)).
+- **Graceful shutdown** (SIGTERM/cancellation) + health probes for rolling deploys ([21a](21a-Aspire-Deployment.md)).
 </details>
 
 ---

@@ -134,7 +134,7 @@ A: Always state it — hash-map counting O(n)/O(n); two-pointer on sorted O(n)/O
 ## 🎓 Senior Extra
 
 - **Choosing the coordination primitive**: single atomic op → `Interlocked`; short critical section → `lock`; async section → `SemaphoreSlim.WaitAsync`; producer/consumer → `Channel<T>`; one-time init → `Lazy<T>`; many readers/rare writers → `ReaderWriterLockSlim` ([11](11-Synchronization-and-MemoryModel.md)).
-- **Correctness first, then contention**: get it race-free, then minimize the critical section / shard / go lock-free only if profiling shows contention ([21](21-Deployment-Perf-Tooling.md)).
+- **Correctness first, then contention**: get it race-free, then minimize the critical section / shard / go lock-free only if profiling shows contention ([21a](21a-Aspire-Deployment.md)).
 - **`Monitor.Wait/Pulse`** is the classic lock-based condition-variable pattern (alternating-print, bounded-buffer) — know it as the lower-level alternative to semaphores/channels.
 - **Cancellation in coordination**: pass a `CancellationToken` to `WaitAsync`/`ReadAllAsync`/`Delay` so workers stop cleanly ([10](10-AsyncAwait.md)).
 - **Big-O nuance**: amortized (List append), average vs worst (hash map O(1) vs O(n) with bad hashing — [05](05-Collections.md)), and recursion space (call stack = O(height)).

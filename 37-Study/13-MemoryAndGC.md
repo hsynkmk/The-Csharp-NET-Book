@@ -60,7 +60,7 @@ The classic leak = **unintended reachability**:
 - **Static fields / static caches**: anything reachable from a `static` lives forever. Unbounded static caches grow without limit — bound/evict them.
 - **Captured closures**: a long-lived delegate capturing a big object keeps it alive.
 - **Timers / background tasks**: a running `Timer`/`Task` referencing your object keeps it rooted; stop/dispose them.
-- **Not disposing** `IDisposable` → leaked OS handles (sockets, files) even though managed memory is fine; `HttpClient` socket exhaustion if created per request ([18](18-Caching-Resilience-Http.md)).
+- **Not disposing** `IDisposable` → leaked OS handles (sockets, files) even though managed memory is fine; `HttpClient` socket exhaustion if created per request ([18c](18c-Resilience.md)).
 - **LOH fragmentation**: frequent large-array churn fragments the LOH → growing memory. Pool buffers (`ArrayPool<T>`).
 - **Calling `GC.Collect()` manually**: almost always wrong — interferes with the GC's heuristics.
 - **Forgetting `GC.SuppressFinalize(this)`** in `Dispose` makes a finalizable object survive an extra GC.
@@ -100,8 +100,8 @@ A: No, except niche cases. The GC self-tunes; manual collection usually hurts.
 - **Workstation vs Server GC**: Workstation (low latency, one heap, default for client) vs **Server GC** (a heap + dedicated GC thread per core, higher throughput, default for ASP.NET Core on multi-core). **DATAS** (.NET 8+) dynamically adapts Server GC heap count to load to reduce memory.
 - **Background/concurrent GC** collects Gen 2 mostly concurrently with the app to minimize pauses; **write barriers** track cross-generation references (the card table) so Gen 0 collection doesn't scan Gen 2.
 - **GC modes & latency**: `GCLatencyMode` (e.g., `SustainedLowLatency`) and `GC.TryStartNoGCRegion` for latency-critical sections — advanced.
-- **Allocation is the lever**: GC cost scales with allocation rate, not heap size per se. Reducing allocations (Span, pooling, structs, avoiding LINQ/closures in hot loops) is the main perf win ([21](21-Deployment-Perf-Tooling.md)).
-- **Finding leaks**: `dotnet-dump` → `dumpheap -stat` (what's eating the heap) → `gcroot <addr>` (the retention path to the root) — the canonical leak hunt ([21](21-Deployment-Perf-Tooling.md)).
+- **Allocation is the lever**: GC cost scales with allocation rate, not heap size per se. Reducing allocations (Span, pooling, structs, avoiding LINQ/closures in hot loops) is the main perf win ([21a](21a-Aspire-Deployment.md)).
+- **Finding leaks**: `dotnet-dump` → `dumpheap -stat` (what's eating the heap) → `gcroot <addr>` (the retention path to the root) — the canonical leak hunt ([21a](21a-Aspire-Deployment.md)).
 - **`SafeHandle`** wraps OS handles with built-in finalization + ref-counting (resists handle-recycling races) — the right way to own unmanaged handles instead of a hand-written finalizer.
 - **Pinning** (`fixed`/`GCHandle.Pinned`) prevents the GC from moving an object (for interop) but harms compaction — keep pins short.
 - **`IAsyncDisposable`** for async cleanup (flush/close over the wire) — `await using` ([10](10-AsyncAwait.md)).

@@ -1,4 +1,4 @@
-# 12 — Observability
+# 20a — Observability (logging, metrics, tracing, OpenTelemetry, health checks)
 
 ## ⚡ 30-second answer
 
@@ -89,7 +89,7 @@ A **trace** is one request as a tree of **spans**. Spans nest automatically via 
 **W3C Trace Context** (`traceparent` header) propagates the trace across services —
 **automatically over HTTP** (HttpClient and ASP.NET Core instrumentation), but **manually over
 messaging**: you must put the context in the message headers and restore it in the consumer, or
-your trace stops dead at the publish ([07](20-Observability-Messaging-Background.md)).
+your trace stops dead at the publish ([20b](20b-Messaging.md)).
 
 Instrumentation is **near-free when nothing is collecting** — `StartActivity` returns `null`. So
 instrument liberally. **Sample** at high volume, keeping errors and slow traces.
@@ -140,7 +140,7 @@ cross-platform, production-safe `dotnet-*` tools:
 | **`dotnet-dump`** / `dotnet-stack` | crashes, hangs, thread state |
 
 Workflow: alert → `dotnet-counters` triage → the right deep tool → fix → verify
-([21](21-Deployment-Perf-Tooling.md)).
+([21b](21b-Performance-Tooling.md)).
 
 ### Health checks
 
@@ -177,7 +177,7 @@ performance.
   unrelated trace and the end-to-end picture is gone.
 - **Losing trace context in a background task** — `Activity.Current` flows across `await` but not
   across a queue. Capture and restore it explicitly
-  ([08](20-Observability-Messaging-Background.md)).
+  ([20c](20c-BackgroundProcessing.md)).
 - **No resource attributes** — signals arrive with no service name, version or environment, so you
   can't tell staging from production or which deployment regressed.
 - **100% trace sampling in production** — cost and volume that nobody budgeted. Sample, but keep
@@ -190,6 +190,10 @@ performance.
   centre. Start from the alerts you want and work backwards.
 - **Profiling in Debug or with a debugger attached** — the numbers are meaningless. Release, not
   attached.
+
+- **String-concatenated logs** (`$"Order {id}"`) lose structure (can't query/filter by `OrderId`). Use **message templates** with named placeholders.
+
+- **Logging too much / in hot loops / expensive args** — costs CPU even when filtered. Check level or use `LoggerMessage` source-gen.
 
 ---
 
@@ -269,6 +273,10 @@ a cache without a bound, or an event handler never unsubscribed.
 A: Use Serilog for its enrichment and destructuring, and configure the OpenTelemetry sink so those
 logs still flow through the OTLP pipeline correlated with your traces. You don't have to choose.
 
+
+**Q: Why structured logging?**
+A: Named placeholders capture fields you can query/filter/aggregate (`OrderId`, `Amount`), unlike string-concatenated messages. Better diagnostics and correlation.
+
 ---
 
 ## 🎓 Senior Extra
@@ -296,9 +304,20 @@ logs still flow through the OTLP pipeline correlated with your traces. You don't
   namespace at runtime without redeploying ([03](15-DI-Hosting-Config.md)).
 - **Instrument the *absence* of events.** A background job that stops running produces no error and
   no log — the alert has to be on the missing heartbeat, not on a failure
-  ([08](20-Observability-Messaging-Background.md)).
+  ([20c](20c-BackgroundProcessing.md)).
 - **Continuous profilers** (Application Insights Profiler, Datadog, Pyroscope) give always-on
   production profiling at low overhead, which closes the gap between "the metric says CPU is high"
   and "here is the method".
 
-→ Deeper: [`../12-Observability/`](../26-Observability/README.md)
+
+- **Distributed tracing internals**: a trace = a tree of **spans**; context propagates via **W3C `traceparent`** headers; `Activity`/`ActivitySource` is the .NET API. Sampling controls volume at scale.
+
+- **Metric cardinality**: high-cardinality tag values (user id, request id) explode metric series and cost — keep tags low-cardinality; put high-cardinality detail in logs/traces.
+
+- **OpenTelemetry over vendor SDKs**: instrument with OTel (vendor-neutral) and export to your APM — the same telemetry works locally (Aspire dashboard) and in prod.
+
+- **Log providers/sinks**: structured logs → JSON sinks (Seq/ELK/Loki); enrich with correlation/trace ids so logs link to traces.
+
+---
+
+→ Deeper: [`26-Observability`](../26-Observability/README.md) · drills: [20-Observability-Messaging-Background-Coding.md](20-Observability-Messaging-Background-Coding.md)

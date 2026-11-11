@@ -101,7 +101,7 @@ A: Start them (don't await individually), then `await Task.WhenAll(...)`. Starti
 - **`Channel<T>`** is the modern producer/consumer primitive — prefer it over `BlockingCollection` for async pipelines ([12](12-Concurrent-Parallel-AsyncBugs.md)).
 - **`Parallel.ForEachAsync`** (.NET 6) runs async work over a collection with a concurrency limit — the right tool for "call this API for 10k items, 20 at a time" (vs `Task.WhenAll` over 10k tasks, which floods).
 - **Cancellation & timeouts** compose via `CancellationTokenSource` (linked tokens, `CancelAfter`) — always flow a token into tasks ([10](10-AsyncAwait.md)).
-- **`ThreadPool.SetMinThreads`** can paper over starvation temporarily but the real fix is removing blocking; measure pool queue length with `dotnet-counters` ([21](21-Deployment-Perf-Tooling.md)).
+- **`ThreadPool.SetMinThreads`** can paper over starvation temporarily but the real fix is removing blocking; measure pool queue length with `dotnet-counters` ([21a](21a-Aspire-Deployment.md)).
 - **Thread affinity**: pool threads aren't stable — never store thread-local state expecting the same thread across awaits, and never touch UI controls off the UI thread.
 
 → Deeper: [`../08-Concurrency/`](../08-Concurrency/README.md), [`08-Concurrency/18-ThreadPoolInternals.md`](../08-Concurrency/18-ThreadPoolInternals.md)

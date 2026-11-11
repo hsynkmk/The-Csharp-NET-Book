@@ -106,7 +106,7 @@ A: `SemaphoreSlim` is in-process, async-capable, allows N concurrent holders (th
 - **Memory barriers / fences**: `lock`/`Interlocked` imply full barriers; `Volatile.Read`/`Write` give acquire/release semantics. The .NET memory model is *stronger* than the ECMA minimum on x86 (strongly-ordered) but **ARM is weakly-ordered** — code that "works" on x64 can break on ARM without proper volatile/barriers.
 - **`Lazy<T>`** with `LazyThreadSafetyMode` is the correct, simple thread-safe lazy init (avoids hand-rolled double-checked locking).
 - **`ReaderWriterLockSlim`** helps only when reads vastly outnumber writes and the critical section is non-trivial; otherwise a plain `lock` is simpler and often faster. Avoid recursion unless configured.
-- **Lock contention** is measurable (`dotnet-counters` "Monitor Lock Contention Count" — [21](21-Deployment-Perf-Tooling.md)); high contention means rethink granularity (sharding, lock-free, immutable snapshots, `ConcurrentDictionary`).
+- **Lock contention** is measurable (`dotnet-counters` "Monitor Lock Contention Count" — [21a](21a-Aspire-Deployment.md)); high contention means rethink granularity (sharding, lock-free, immutable snapshots, `ConcurrentDictionary`).
 - **Immutability as a strategy**: the easiest "synchronization" is no shared mutable state — pass immutable data / use `Immutable*` collections / per-thread state, eliminating locks.
 - **Thread-affine reentrancy**: `Monitor`/`lock` is reentrant (same thread can re-enter); `SemaphoreSlim` is **not** (re-acquiring on the same logical flow deadlocks).
 - **`SpinLock`/`SpinWait`** for ultra-short critical sections to avoid context-switch cost — niche; measure.

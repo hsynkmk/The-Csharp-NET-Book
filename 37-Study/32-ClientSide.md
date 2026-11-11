@@ -1,4 +1,4 @@
-# 14–16 — Client-Side: Blazor, MAUI & Desktop
+# 32 — Client-Side .NET (Blazor, MAUI, WPF/WinUI/WinForms)
 
 > **Breadth insurance.** For a backend .NET role these rarely open an interview, but not having an
 > answer to "what's Blazor Server versus WebAssembly?" reads as a gap. Blazor gets the most space
@@ -34,7 +34,7 @@ share XAML + data binding + MVVM**, so learning MVVM once covers all four.
 **Interactive Server** keeps a live **circuit** per user: every click is a round-trip, so latency
 matters and a dropped connection breaks the UI until it reconnects. It also means **server memory
 per connected user**, which is the scaling constraint. And it needs the same scale-out treatment
-as SignalR ([09](18-Caching-Resilience-Http.md)).
+as SignalR ([18b](18b-Http-gRPC-SignalR.md)).
 
 **WebAssembly** has no server state and works offline, but ships the runtime plus your assemblies,
 and it **cannot touch your database directly** — it calls an API like any other SPA, so everything

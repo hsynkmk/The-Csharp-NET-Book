@@ -1,4 +1,4 @@
-# 02 — Base Class Library Essentials
+# 31 — BCL Essentials (strings, numerics, collections, I/O, time, diagnostics, crypto)
 
 ## ⚡ 30-second answer
 
@@ -148,14 +148,14 @@ using var activity = Source.StartActivity("PlaceOrder");
 (low-overhead structured events) are **vendor-neutral and OpenTelemetry-compatible**. They cost
 essentially **nothing when no listener subscribes** — `StartActivity` returns `null` — so
 instrument freely. Activities nest via `Activity.Current` (an `AsyncLocal`) and propagate across
-services via **W3C Trace Context** ([12](20-Observability-Messaging-Background.md)).
+services via **W3C Trace Context** ([20a](20a-Observability.md)).
 
 Use **`Stopwatch`** (monotonic) for elapsed time — never subtract `DateTime`s.
 
 ### Threading primitives
 
 - **`Channel<T>`** — the modern async producer/consumer; bounded channels give you back-pressure.
-  Prefer it over `BlockingCollection<T>` ([08](20-Observability-Messaging-Background.md)).
+  Prefer it over `BlockingCollection<T>` ([20c](20c-BackgroundProcessing.md)).
 - **`AsyncLocal<T>`** flows ambient data across `await` (via `ExecutionContext`) — this is how
   `Activity.Current`, logging scopes and culture propagate. **`ThreadStatic`/`ThreadLocal` do
   not flow across awaits.**
@@ -228,7 +228,7 @@ assembling primitives ([10](19-Security-Auth.md)).
   first continuation. `AsyncLocal<T>`.
 - **Ignoring the `Stream.Read` contract** — it may return fewer bytes than asked for. Loop, or use
   `ReadExactlyAsync`/`CopyToAsync`.
-- **`new HttpClient()` per request** — socket exhaustion ([09](18-Caching-Resilience-Http.md)).
+- **`new HttpClient()` per request** — socket exhaustion ([18b](18b-Http-gRPC-SignalR.md)).
 - **Reflection in a hot loop** — cache the `MemberInfo`, compile a delegate, or use a source
   generator.
 - **High-cardinality metric tags** (user id, request id) — a cardinality explosion that will take
@@ -340,6 +340,6 @@ change, which makes a measured duration negative.
   .NET 10 adds post-quantum algorithms (ML-KEM, ML-DSA).
 - **`EventSource` + EventPipe** is the mechanism behind `dotnet-counters` and `dotnet-trace`;
   writing your own `EventSource` gives you production diagnostics at near-zero cost when nobody is
-  listening ([21](21-Deployment-Perf-Tooling.md)).
+  listening ([21b](21b-Performance-Tooling.md)).
 
 → Deeper: [`../02-BCL/`](../14-BCL/README.md)

@@ -1,6 +1,6 @@
 # Spring 06 — Observability, Messaging & Background Work
 
-> Maps to [Observability-Messaging-Background](../../37-Study/20-Observability-Messaging-Background.md). **Actuator + Micrometer** replace health checks + OpenTelemetry plumbing, **Spring for Kafka** replaces MassTransit, and **`@Scheduled`/`@Async`** replace hosted/background services.
+> Maps to [Observability-Messaging-Background](../../37-Study/20b-Messaging.md). **Actuator + Micrometer** replace health checks + OpenTelemetry plumbing, **Spring for Kafka** replaces MassTransit, and **`@Scheduled`/`@Async`** replace hosted/background services.
 
 ---
 

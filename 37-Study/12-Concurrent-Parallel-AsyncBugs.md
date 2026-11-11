@@ -65,9 +65,9 @@ var results = source.AsParallel().Where(...).Select(...);     // PLINQ
 
 2. **`async void`** — exceptions can't be caught and **crash the process**; can't be awaited. Only for event handlers. **Fix**: `async Task`.
 
-3. **Fire-and-forget** — not awaiting a task: exceptions swallowed (unobserved), ordering/lifecycle breaks, it may run after the scope is gone. **Fix**: await it, or deliberately manage background work (a queue / `BackgroundService` — [20](20-Observability-Messaging-Background.md)) and observe exceptions.
+3. **Fire-and-forget** — not awaiting a task: exceptions swallowed (unobserved), ordering/lifecycle breaks, it may run after the scope is gone. **Fix**: await it, or deliberately manage background work (a queue / `BackgroundService` — [20b](20b-Messaging.md)) and observe exceptions.
 
-4. **Thread-pool starvation** — blocking pool threads (sync I/O, `.Result`, long locks) faster than the pool injects threads. Symptoms: queue length + thread count climbing in `dotnet-counters` ([21](21-Deployment-Perf-Tooling.md)). **Fix**: async I/O; don't block.
+4. **Thread-pool starvation** — blocking pool threads (sync I/O, `.Result`, long locks) faster than the pool injects threads. Symptoms: queue length + thread count climbing in `dotnet-counters` ([21a](21a-Aspire-Deployment.md)). **Fix**: async I/O; don't block.
 
 5. **Over-parallelizing I/O** — `Task.WhenAll` over 10,000 HTTP calls floods the server/sockets. **Fix**: bound concurrency with `Parallel.ForEachAsync` (MaxDegreeOfParallelism) or a `SemaphoreSlim`.
 
@@ -105,12 +105,12 @@ A: Starting a task without awaiting it — exceptions go unobserved, completion/
 ## 🎓 Senior Extra
 
 - **`ConcurrentDictionary` internals**: lock striping for writes, volatile reads for lock-free gets. Sizing concurrency level and capacity reduces contention. Iterating it is a moving snapshot (weakly consistent).
-- **Backpressure** is the point of bounded `Channel<T>`: a slow consumer makes producers `await` on `WriteAsync`, preventing unbounded memory growth — critical for ingestion pipelines ([20](20-Observability-Messaging-Background.md)).
+- **Backpressure** is the point of bounded `Channel<T>`: a slow consumer makes producers `await` on `WriteAsync`, preventing unbounded memory growth — critical for ingestion pipelines ([20b](20b-Messaging.md)).
 - **PLINQ caveats**: overhead + ordering costs; only wins for CPU-bound work over large sequences; `AsOrdered()` preserves order at a cost; not for I/O.
 - **`Parallel.ForEachAsync`** (.NET 6) is the idiomatic bounded async fan-out; before it, people hand-rolled `SemaphoreSlim` + `Task.WhenAll` (still valid).
-- **Detecting the bugs in prod**: `dotnet-counters` shows thread-pool **queue length** & **thread count** (starvation) and **lock contention**; a `dotnet-dump` shows threads stuck on `.Result`/`Monitor.Wait` (deadlock) ([21](21-Deployment-Perf-Tooling.md)).
+- **Detecting the bugs in prod**: `dotnet-counters` shows thread-pool **queue length** & **thread count** (starvation) and **lock contention**; a `dotnet-dump` shows threads stuck on `.Result`/`Monitor.Wait` (deadlock) ([21a](21a-Aspire-Deployment.md)).
 - **`TaskScheduler.UnobservedTaskException`** fires for unobserved faulted tasks (fire-and-forget leaks) — wire it up in testing.
-- **Async + cancellation + timeouts** compose with linked `CancellationTokenSource`; combine a request token with `CancelAfter` for per-operation deadlines ([10](10-AsyncAwait.md), [18](18-Caching-Resilience-Http.md)).
+- **Async + cancellation + timeouts** compose with linked `CancellationTokenSource`; combine a request token with `CancelAfter` for per-operation deadlines ([10](10-AsyncAwait.md), [18c](18c-Resilience.md)).
 - **Lock-free isn't always faster**: under low contention a plain `lock` can beat a CAS-retry loop; measure.
 
 → Deeper: [`../08-Concurrency/`](../08-Concurrency/README.md)

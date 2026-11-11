@@ -1,4 +1,4 @@
-# 07 — Messaging
+# 20b — Messaging (Channel<T>, brokers, MassTransit, outbox/inbox, idempotency)
 
 ## ⚡ 30-second answer
 
@@ -175,9 +175,11 @@ the consumer side for effectively-once semantics.
   every change needs to be additive and readers need to be tolerant
   ([22](22-Architecture-Patterns.md)).
 - **No correlation id on messages** — a distributed trace that stops at the broker is a debugging
-  dead end ([12](20-Observability-Messaging-Background.md)).
+  dead end ([20a](20a-Observability.md)).
 - **Using Kafka as a task queue** (or RabbitMQ as an event store) — both work badly. Kafka has no
   per-message ack or redelivery; RabbitMQ doesn't retain or replay.
+
+- **Non-idempotent message handlers** — at-least-once delivery means a message can arrive twice; double-processing results. Dedupe by id / make handlers idempotent.
 
 ---
 
@@ -272,7 +274,7 @@ broker portability by configuration.
 - **Claim-check pattern** for large payloads: put the blob in storage, put the reference in the
   message. Brokers are not file transfer.
 - **Propagate the trace context** (`traceparent`) through message headers, or your distributed
-  trace ends at the publish and the consumer's work looks unrelated ([12](20-Observability-Messaging-Background.md)).
+  trace ends at the publish and the consumer's work looks unrelated ([20a](20a-Observability.md)).
 - **Consumer concurrency vs downstream capacity**: scaling consumers to drain a backlog faster
   just moves the bottleneck onto the database. Bound concurrency deliberately, and treat the queue
   depth as the signal for whether you actually have capacity.
@@ -288,4 +290,11 @@ broker portability by configuration.
   service reacts to events) has no central point of failure but no central view either — at four
   or five steps, nobody can answer "where did this order get stuck?"
 
-→ Deeper: [`../07-Messaging/`](../24-Messaging/README.md)
+
+- **Ordering & partitioning**: Kafka/Service Bus sessions guarantee order within a partition/session key, not globally — design keys accordingly.
+
+- **Backpressure**: bounded `Channel<T>` / consumer concurrency limits prevent unbounded memory growth ([12](12-Concurrent-Parallel-AsyncBugs.md)).
+
+---
+
+→ Deeper: [`24-Messaging`](../24-Messaging/README.md) · drills: [20-Observability-Messaging-Background-Coding.md](20-Observability-Messaging-Background-Coding.md)

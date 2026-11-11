@@ -1,6 +1,6 @@
 # 20 — Observability, Messaging & Background — Coding Questions
 
-> Find the bug / predict. (Concepts: [20-Observability-Messaging-Background.md](20-Observability-Messaging-Background.md))
+> Find the bug / predict. (Concepts: [20b-Messaging.md](20b-Messaging.md))
 
 ---
 
@@ -97,5 +97,5 @@ Even when `Debug` is filtered out, `$"...{ToExpensiveString()}"` **still evaluat
 ```
 <details><summary>Answer</summary>
 
-**Restart loops** — when the DB blips, liveness fails → K8s restarts pods (which can't fix the DB) → cascading restarts. **Liveness** = cheap "process up" (`/alive`); put dependency checks in **readiness** (`/health`) which stops routing traffic without restarting. ([16](16-AspNetCore-Coding.md), [21](21-Deployment-Perf-Tooling.md))
+**Restart loops** — when the DB blips, liveness fails → K8s restarts pods (which can't fix the DB) → cascading restarts. **Liveness** = cheap "process up" (`/alive`); put dependency checks in **readiness** (`/health`) which stops routing traffic without restarting. ([16](16-AspNetCore-Coding.md), [21a](21a-Aspire-Deployment.md))
 </details>

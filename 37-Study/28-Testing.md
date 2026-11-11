@@ -1,151 +1,391 @@
-# 28 — Testing (xUnit, mocking, integration, benchmarking)
+# 28 — Testing (xUnit, mocking, integration, Testcontainers, bUnit, strategy)
 
 ## ⚡ 30-second answer
 
-**xUnit** is the .NET default: it creates a **new test class instance per test method** (so isolation is automatic), uses the **constructor for setup and `Dispose` for teardown** instead of `[SetUp]`/`[TearDown]`, and shares expensive resources through `IClassFixture`/`ICollectionFixture`. **Mocking** works only through **seams** — interfaces, `virtual`/`abstract` members — because libraries like Moq generate a runtime proxy subclass; that is precisely *why* dependency injection makes code testable. Mock what you own and what you would otherwise have to reach across a network for; use real objects for DTOs and in-memory **fakes** for stateful dependencies. Integration tests use **`WebApplicationFactory<Program>`** to run the real pipeline in memory, and **Testcontainers** for a real database.
+**xUnit** is the default: `[Fact]` for a single test, `[Theory]` + `[InlineData]` for data-driven
+ones, and — the distinguishing design — **a new test-class instance per test**, so setup goes in
+the constructor and teardown in `Dispose`. Share expensive setup with **fixtures**
+(`IClassFixture`, `ICollectionFixture`). **`WebApplicationFactory<Program>`** boots your real app
+in-memory and sends requests through the **full production pipeline**, which catches routing, DI,
+middleware and serialization bugs unit tests never see; **`ConfigureTestServices`** replaces
+specific dependencies while keeping the rest real. For databases, **don't mock `DbContext`** and
+don't trust the **InMemory provider** — use **SQLite in-memory** or **Testcontainers** for real
+fidelity. Mock only at meaningful boundaries, **test behavior not implementation**, keep tests
+**deterministic** (`TimeProvider`, seeded randomness), and keep **E2E few**.
 
 ---
 
 ## Core mechanics
 
-**xUnit lifecycle** — one instance per test, no shared state:
-```csharp
-public class OrderTests : IDisposable {
-    private readonly SqliteConnection _conn;
-    public OrderTests()      { _conn = Open(); }   // runs before EACH test
-    public void Dispose()    { _conn.Dispose(); }  // runs after EACH test
+### xUnit
 
-    [Fact] public void Creates_order() { ... }
+```csharp
+public class OrderTests : IDisposable          // ctor = setup, Dispose = teardown
+{
+    private readonly OrderService _sut;
+    public OrderTests() => _sut = new OrderService(…);   // runs before EVERY test
+
+    [Fact]
+    public async Task Ships_open_order() { … }
+
     [Theory]
-    [InlineData(1, 1, 2)]
-    [InlineData(2, 3, 5)]
-    public void Adds(int a, int b, int expected) => Assert.Equal(expected, a + b);
-}
-```
-For async setup/teardown implement **`IAsyncLifetime`** (`InitializeAsync`/`DisposeAsync`) — a constructor cannot be awaited.
+    [InlineData(0), InlineData(-1)]
+    public void Rejects_invalid_quantity(int qty) =>
+        Assert.Throws<DomainException>(() => _sut.AddLine(qty));
 
-**Sharing expensive resources**:
-```csharp
-public class OrderTests : IClassFixture<DbFixture> { ... }   // one instance per test CLASS
-
-[CollectionDefinition("db")] public class DbCollection : ICollectionFixture<DbFixture> { }
-[Collection("db")] public class CustomerTests { ... }        // shared across CLASSES
-```
-Classes in the same collection do **not** run in parallel — that is often the point.
-
-**Mocking**:
-```csharp
-var repo = new Mock<IOrderRepository>();
-repo.Setup(r => r.Get(1)).Returns(new Order { Id = 1 });
-var sut = new OrderService(repo.Object);
-
-sut.Process(1);
-repo.Verify(r => r.Save(It.IsAny<Order>()), Times.Once);
-```
-
-**Making time testable** — inject `TimeProvider` (.NET 8+) rather than calling `DateTime.UtcNow`:
-```csharp
-public bool IsExpired(TimeProvider clock) => clock.GetUtcNow() > _expiry;
-// test: var fake = new FakeTimeProvider(); fake.SetUtcNow(...);
-```
-
-**Integration testing** — the real pipeline, in memory:
-```csharp
-public class ApiTests : IClassFixture<WebApplicationFactory<Program>> {
-    [Fact] public async Task Returns_200() {
-        var client = _factory.WithWebHostBuilder(b =>
-            b.ConfigureServices(s => s.RemoveAll<IPaymentGateway>()
-                                      .AddSingleton<IPaymentGateway, FakeGateway>()))
-            .CreateClient();
-        var res = await client.GetAsync("/orders/1");
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-    }
+    public void Dispose() { … }
 }
 ```
 
----
+- **New instance per test** — isolation by design. There is no `[SetUp]`/`[TearDown]`; async setup
+  is `IAsyncLifetime`.
+- **Fixtures** share expensive setup: **`IClassFixture<T>`** (one instance per test class),
+  **`ICollectionFixture<T>`** + `[Collection]` (shared across classes) — for a database or a web
+  host.
+- **Tests in different classes run in parallel.** Use a `[Collection]` to serialize those sharing a
+  resource. Parallelism is what exposes hidden shared state as flakiness.
+- **`async Task` tests, never `async void`** — an `async void` test's failures are invisible to the
+  runner.
 
-## Comparison tables
+### Framework differences
 
 | | xUnit | NUnit | MSTest |
 |---|---|---|---|
-| Test attribute | `[Fact]` / `[Theory]` | `[Test]` / `[TestCase]` | `[TestMethod]` / `[DataRow]` |
-| Setup / teardown | **constructor / `Dispose`** | `[SetUp]` / `[TearDown]` | `[TestInitialize]` / `[TestCleanup]` |
-| Instance per test | **yes** | no (one per class by default) | yes |
-| Parallelism | across collections, by default | opt-in | opt-in |
-| Feel | minimal, idiomatic C# | feature-rich, flexible asserts | Microsoft-standard, VS-integrated |
+| Test | `[Fact]` | `[Test]` | `[TestMethod]` |
+| Data-driven | `[Theory]`+`[InlineData]` | `[TestCase]` | `[DataTestMethod]`+`[DataRow]` |
+| Setup/teardown | **ctor + `Dispose`** | `[SetUp]`/`[TearDown]` | `[TestInitialize]`/`[TestCleanup]` |
+| Instance lifetime | **new per test** | **reused** | **reused** |
 
-| Test double | What it does |
+That last row is the one that matters: NUnit and MSTest reuse one instance across tests, so
+leftover state causes order-dependent flakiness unless you reset it in setup.
+
+### Mocking
+
+| Double | Is |
 |---|---|
-| **Dummy** | passed but never used (fills a parameter) |
-| **Stub** | returns canned answers, no assertions |
-| **Fake** | working lightweight implementation (in-memory repo) |
-| **Mock** | records interactions, you **verify** them |
-| **Spy** | a real object with some calls recorded |
+| **Stub** | canned return values |
+| **Mock** | a stub that also **verifies interactions** |
+| **Fake** | a simplified but working implementation (in-memory repository) |
 
-| Level | Tests | Cost | Proportion |
-|---|---|---|---|
-| Unit | one class, dependencies faked | ms | most |
-| Integration | real pipeline / real DB | seconds | some |
-| End-to-end | deployed system | minutes | few |
+```csharp
+var repo = Substitute.For<IOrderRepository>();      // NSubstitute
+repo.GetAsync(id, Arg.Any<CancellationToken>()).Returns(order);
+…
+await repo.Received(1).SaveAsync(Arg.Any<Order>(), Arg.Any<CancellationToken>());
+```
+
+Moq, NSubstitute and FakeItEasy are equivalent in capability — pick one and be consistent.
+
+**Mock abstractions you own** — repositories, domain services, `TimeProvider`, an HTTP boundary.
+**Don't over-mock**: a test that asserts every internal call tests the *implementation*, so it
+breaks on every refactor while proving nothing about behavior.
+
+The awkward types have standard answers:
+- **`HttpClient`** — mock the **`HttpMessageHandler`**, not the client.
+- **Time** — inject **`TimeProvider`**, use `FakeTimeProvider`.
+- **Sealed/static dependencies** — wrap behind an interface you own.
+- **Stateful collaborators** — a **fake** is usually better than a pile of `Setup` calls.
+
+### Integration testing
+
+```csharp
+public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly HttpClient _client;
+
+    public ApiTests(WebApplicationFactory<Program> factory) =>
+        _client = factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
+        {
+            s.RemoveAll<IPaymentGateway>();
+            s.AddSingleton<IPaymentGateway, FakeGateway>();     // replace only the external edge
+        })).CreateClient();
+
+    [Fact]
+    public async Task Get_returns_404_for_unknown()
+        => Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync("/orders/999")).StatusCode);
+}
+```
+
+`WebApplicationFactory` runs your **real app** on a `TestServer` (in-memory, no socket) and gives
+you an `HttpClient` that goes through the **full pipeline** — routing, model binding, filters,
+middleware, DI, serialization. That's the class of bug it catches.
+
+**`ConfigureTestServices` runs after the app's own registrations**, so it overrides them —
+`ConfigureServices` runs before and gets overwritten. Replace only what's genuinely external.
+
+For `[Authorize]` endpoints, register a **test authentication handler** that injects a known
+principal.
+
+Make `Program` visible to the test project: `public partial class Program { }` (or
+`InternalsVisibleTo`).
+
+### Database strategy
+
+| Approach | Fidelity | Use |
+|---|---|---|
+| Mock `DbContext`/`DbSet` | none | ❌ never — LINQ-to-Objects, not LINQ-to-Entities |
+| **InMemory provider** | low | ❌ not relational: no constraints, no SQL translation |
+| **SQLite in-memory** | medium | ✅ a real SQL engine — the sensible default |
+| **Testcontainers** | **high** | ✅ your real database — query-heavy, DB-specific, migrations |
+
+**Testcontainers** starts real dependencies in throwaway Docker containers from test code, managed
+by `IAsyncLifetime` and a collection fixture. It covers the whole landscape — SQL Server,
+PostgreSQL, Redis, RabbitMQ, Kafka, Azurite. Share a container across a collection for speed,
+**reset state per test** (transaction rollback, or Respawn), and **pin image versions**. It
+requires Docker, so gate those tests where it isn't available.
+
+### Test isolation
+
+The three workable strategies: a **transaction rolled back** after each test (fast, but doesn't
+work if the code under test commits), **Respawn** (deletes data between tests), or a **fresh
+database per test class**. Pick one and apply it consistently — tests that share state pass alone
+and fail in CI.
+
+### Assertions
+
+**FluentAssertions** (`x.Should().Be(…)`) gives rich failure messages naming exactly which member
+differed. Its standout is **`BeEquivalentTo`** — structural, member-by-member comparison, ideal
+for DTO, mapping and API-contract tests. Note **v8+ is commercially licensed** — pin v7, or use
+**Shouldly**/AwesomeAssertions. **`AssertionScope`** reports multiple failures at once instead of
+stopping at the first.
+
+### BenchmarkDotNet
+
+```csharp
+[MemoryDiagnoser]                                     // allocations matter as much as time
+public class Bench
+{
+    [Params(10, 1000)] public int N;                  // see how it scales
+    [GlobalSetup] public void Setup() { … }
+    [Benchmark(Baseline = true)] public int Old() => …;   // ← RETURN the value
+    [Benchmark] public int New() => …;
+}
+```
+
+It handles what naive `Stopwatch` timing gets wrong: **JIT warmup** (Tier 0 vs Tier 1 —
+[01](14-Runtime-CLR-JIT.md)), **dead-code elimination** (which is why you return results), GC
+noise, and statistics. Read Mean/StdDev (low StdDev = trustworthy), Ratio vs baseline, and
+Allocated/Gen0. **Always Release, never with a debugger attached.**
+
+### Property-based testing
+
+FsCheck asserts properties true for **all** inputs, generating hundreds of cases to falsify them.
+Good properties: **round-trip** (`decode(encode(x)) == x`), **invariants** (length preserved,
+output sorted), **idempotence**, **commutativity**, and **oracle** (matches a known-correct
+implementation). Its killer feature is **shrinking** — automatically reducing a failure to the
+minimal counterexample. Use it for algorithms, parsers and serializers; example tests for
+everything else. **Bogus** generates realistic fake data — seed it for determinism.
+
+### Strategy
+
+The **pyramid** (many unit, some integration, few E2E) and the **testing trophy** (integration
+heaviest, static analysis as the free base) disagree about the middle but agree on the ends: keep
+**E2E few**, and lean on the **compiler, nullable reference types and analyzers** as the cheapest
+defense you have.
+
+Unit-test logic-rich code; integration-test the **seams**; E2E only critical journeys. **Test
+behavior, not implementation**, so tests survive refactoring. Use coverage to **find gaps**, not
+as a target — and mutation testing if you want to know whether your assertions actually assert
+anything.
 
 ---
 
 ## 🪤 Traps & gotchas
 
-- **You cannot mock what is not a seam** — non-virtual methods, `sealed` classes, `static` methods, and extension methods cannot be overridden by a proxy. If a test is hard to write, that is a design signal: inject an interface.
+- **`async void` tests** — the runner can't await them, so failures and exceptions vanish and the
+  test reports green. Always `async Task`.
+- **Shared state between tests** — a static field, a shared database row, a singleton. Passes
+  locally, fails in CI, and the failure moves around because xUnit runs classes in parallel.
+- **Assuming NUnit/MSTest give you a fresh instance per test** — they don't; state leaks between
+  tests in the same class and creates order dependence.
+- **Over-mocking** — verifying every internal call couples the test to the implementation, so a
+  pure refactor breaks a hundred tests while behavior is unchanged.
+- **Mocking types you don't own** — you encode your *assumptions* about a third-party library, and
+  the test passes even when the assumption is wrong.
+- **Mocking `HttpClient`** — mock the `HttpMessageHandler` instead; `HttpClient` is a concrete
+  class whose important behavior lives in the handler.
+- **Mocking `DbContext`/`DbSet`** — a mocked `IQueryable` runs LINQ-to-Objects, so it never
+  exercises SQL translation, behaves differently for async, and you end up asserting your own
+  `Setup` calls.
+- **Trusting the EF InMemory provider** — not a relational database. No foreign keys, no unique
+  constraints, no not-null enforcement, no real transactions, and queries that would throw
+  "could not be translated" silently work. It passes tests that fail in production; Microsoft
+  advises against it.
+- **SQLite in-memory database disappearing** — it lives only as long as the connection. Close the
+  connection and the next test sees an empty database. Hold it open for the fixture's lifetime.
+- **Testing only against SQLite and deploying to PostgreSQL** — dialect differences, case
+  sensitivity and type mapping still bite.
+- **A container per test** — correct but glacial. Share via a collection fixture and reset state
+  between tests instead.
+- **Using `ConfigureServices` instead of `ConfigureTestServices`** in `WebApplicationFactory` —
+  yours runs *before* the app's registrations and gets overwritten, so your fake is silently
+  ignored and the test hits the real service.
+- **Forgetting `public partial class Program { }`** — `WebApplicationFactory<Program>` won't
+  compile against the implicit entry point from the test project.
+- **`DateTime.Now` in code under test** — the test fails at midnight, on the last day of the month,
+  or in a different timezone in CI. Inject `TimeProvider`.
+- **Unseeded random data** — a test that fails one run in fifty and can't be reproduced. Seed it.
+- **`Thread.Sleep` to wait for async work** — slow when it passes and flaky when it doesn't. Poll
+  with a timeout, or use `FakeTimeProvider`.
+- **Benchmarking in Debug or with the debugger attached** — meaningless numbers; BenchmarkDotNet
+  will warn you and people ignore it.
+- **A benchmark that doesn't return its result** — the JIT eliminates the whole computation as dead
+  code and you measure an empty loop.
+- **Chasing 100% coverage** — you get tests asserting that getters return what was set, which
+  raises the number and catches nothing.
+- **A large E2E suite** — slow, flaky, and expensive to maintain. Push the coverage down to
+  integration tests where it's stable.
+
 - **`DateTime.Now`, `Guid.NewGuid()`, `new HttpClient()`, and `static` state are untestable seams.** Inject `TimeProvider`, an ID generator, `IHttpClientFactory`.
+
 - **Over-verifying makes tests brittle** — asserting *every* interaction means harmless refactors break the suite. Verify the contract (the email was sent), not the choreography.
-- **Do not mock types you do not own** — wrap the third-party SDK in your own interface and mock that; otherwise your tests encode someone else's API shape and break on their upgrades.
+
 - **Do not mock DTOs, records, or value objects** — just construct a real one.
-- **xUnit's constructor runs per test, not per class** — putting expensive setup there silently makes the suite crawl. That is what `IClassFixture` is for.
-- **`async void` tests never fail properly** — the runner cannot await them, so exceptions are lost and the test "passes". Always `async Task`.
+
 - **`Assert.Equal` on floating point** without a precision/tolerance argument is flaky. So is asserting on `DateTime.Now`, dictionary/`GetProperties()` ordering, or anything culture-dependent ([27-IO-Serialization.md](27-IO-Serialization.md)).
+
 - **Top-level statements make `Program` internal** — `WebApplicationFactory<Program>` will not compile until you add `public partial class Program { }` or `InternalsVisibleTo` ([08b-CSharpVersionHistory.md](08b-CSharpVersionHistory.md)).
+
 - **EF Core's InMemory provider is not a database** — no relational constraints, no transactions, different LINQ translation. It passes tests that fail in production; prefer SQLite in-memory or Testcontainers ([17-EFCore.md](17-EFCore.md)).
-- **Shared state across parallel tests** (static caches, a shared database, the file system) produces order-dependent flakes. Isolate, or serialize them with a collection.
-- **Never benchmark in a unit test** — `Stopwatch` assertions are flaky on CI. Use BenchmarkDotNet in a separate Release-mode project.
 
 ---
 
 ## ❓ Likely questions
 
-**Q: How does xUnit's lifecycle differ from NUnit's?**
-A: xUnit constructs a **new instance of the test class per test method** and uses the constructor/`Dispose` for setup/teardown — no `[SetUp]` attributes. NUnit reuses one instance per class by default and uses attributes. xUnit's model makes cross-test contamination structurally impossible.
-
-**Q: How do you share an expensive resource between tests?**
-A: `IClassFixture<T>` for one test class, `ICollectionFixture<T>` for several. The fixture is constructed once and injected via the test class constructor.
+**Q: What's distinctive about xUnit's lifecycle?**
+A: A **new instance of the test class per test**, so isolation is the default. Setup is the
+constructor and teardown is `Dispose` (or `IAsyncLifetime` for async) — there are no `[SetUp]`
+attributes. NUnit and MSTest reuse one instance, which is where order-dependent flakiness comes
+from.
 
 **Q: `[Fact]` vs `[Theory]`?**
-A: `[Fact]` is a single test with no inputs. `[Theory]` is parameterized, fed by `[InlineData]`, `[MemberData]`, or `[ClassData]`.
+A: `[Fact]` is a single test with no parameters. `[Theory]` is data-driven — the same logic run
+against many inputs from `[InlineData]`, `[MemberData]` or `[ClassData]`, which removes duplicated
+test bodies.
 
-**Q: What can you not mock, and why?**
-A: Anything without a virtual dispatch point — non-virtual methods, sealed classes, statics, extension methods — because mocking libraries generate a proxy subclass and override members. This is the argument for depending on interfaces.
+**Q: How do you share expensive setup between tests?**
+A: `IClassFixture<T>` for one instance shared across a test class, and `ICollectionFixture<T>` with
+`[Collection]` for sharing across classes — the usual home for a database container or a
+`WebApplicationFactory`.
 
-**Q: When should you *not* use a mock?**
-A: For value objects (construct a real one), for stateful dependencies where an in-memory **fake** is clearer, and for third-party types you do not own (wrap them first).
+**Q: Stub, mock, fake — what's the difference?**
+A: A stub returns canned values. A mock also **verifies interactions** — that a method was called,
+with what, how often. A fake is a real but simplified implementation, like an in-memory
+repository. Overusing mocks (verification) is what makes suites brittle.
 
-**Q: How do you test code that depends on the current time?**
-A: Inject `TimeProvider` and use `FakeTimeProvider` in tests. Before .NET 8, an `IClock` interface. Never call `DateTime.UtcNow` directly in testable logic.
+**Q: What should you mock, and what shouldn't you?**
+A: Mock abstractions you own at meaningful boundaries — repositories, external service clients,
+`TimeProvider`. Don't mock types you don't own (you encode assumptions), value objects, the system
+under test, or `DbContext`. And don't verify internal interactions that aren't part of the
+behavior you're testing.
 
-**Q: What is `WebApplicationFactory` for?**
-A: Spinning up the real ASP.NET Core pipeline in memory (real routing, filters, middleware, model binding) with no network, so you can test the actual HTTP contract while swapping selected services for fakes.
+**Q: How do you test code that calls `HttpClient`?**
+A: Mock the `HttpMessageHandler` and inject an `HttpClient` built on it — that's where request and
+response handling actually happens. Alternatively spin up a real endpoint with
+`WebApplicationFactory` or a WireMock container.
 
-**Q: How do you test against a real database without a shared server?**
-A: **Testcontainers** — the test spins up a real database in Docker, isolated per run. Alternative: SQLite in-memory, keeping in mind its SQL dialect differs.
+**Q: What does `WebApplicationFactory` give you that a unit test doesn't?**
+A: It runs your real application in-memory and sends requests through the **entire pipeline** —
+routing, middleware ordering, model binding, validation, filters, DI wiring, JSON serialization,
+error handling. That's a whole category of bug (middleware in the wrong order, a missing
+registration, a serialization mismatch) that unit tests cannot see.
 
-**Q: Unit vs integration test, and what should a test assert?**
-A: A unit test covers one unit of behaviour with in-process dependencies; once it crosses a process boundary (DB, HTTP, file system) it is an integration test. Either way, assert **observable behaviour and the public contract**, not internals — if a behaviour-preserving refactor breaks the test, the test was asserting the wrong thing.
+**Q: How do you replace a dependency in an integration test?**
+A: `WithWebHostBuilder(b => b.ConfigureTestServices(...))`. It runs **after** the app's own
+registrations, so `RemoveAll<T>` plus your fake actually overrides. `ConfigureServices` runs
+before and gets overwritten — a classic silent failure.
+
+**Q: How do you test `[Authorize]` endpoints?**
+A: Register a test authentication handler that always succeeds with a known `ClaimsPrincipal`, and
+make it the default scheme in `ConfigureTestServices`. That lets you test authorization policies
+for real without standing up an identity provider.
+
+**Q: Why not use the EF InMemory provider?**
+A: It isn't relational. There are no foreign-key, unique or not-null constraints, no real
+transactions, and no SQL translation — so queries that would throw in production pass, and data
+your database would reject is accepted. It gives false confidence; Microsoft recommends against
+it.
+
+**Q: SQLite in-memory or Testcontainers?**
+A: SQLite in-memory is a real SQL engine, fast, and a fine default for most data-layer tests — just
+keep the connection open for the fixture's lifetime or the database vanishes. Testcontainers runs
+your **actual** database, which is what you want for query-heavy code, provider-specific SQL, and
+validating migrations.
+
+**Q: How do you keep integration tests isolated?**
+A: Pick one strategy and apply it everywhere: wrap each test in a transaction and roll back, use
+Respawn to delete data between tests, or give each class a fresh database. Share the expensive
+container via a collection fixture, and serialize database tests with `[Collection]`.
+
+**Q: Why does BenchmarkDotNet exist — can't you use a `Stopwatch`?**
+A: Because a naive loop measures the wrong thing. It handles JIT warmup (your first calls run
+unoptimized Tier 0 code), prevents dead-code elimination, isolates GC noise, and reports proper
+statistics. Plus `[MemoryDiagnoser]` shows allocations, which often matter more than the time.
+
+**Q: What is property-based testing good for?**
+A: Code with clear invariants — parsers, serializers, algorithms. You assert a property like
+"decode(encode(x)) equals x" and the framework generates hundreds of boundary-heavy inputs trying
+to break it, then **shrinks** any failure to the minimal counterexample.
+
+**Q: Pyramid or trophy?**
+A: They agree where it counts — keep E2E few, and let static analysis (the compiler, nullable
+reference types, analyzers) do the cheap work. The trophy weights integration tests more heavily,
+which fits modern .NET well because `WebApplicationFactory` plus Testcontainers makes realistic
+tests fast enough to be the main layer.
+
+**Q: Is code coverage a good target?**
+A: It's a good way to **find untested areas** and a bad target. Optimizing the number produces
+tests that execute code without asserting anything meaningful. Mutation testing measures whether
+your assertions would actually catch a bug.
+
+
+**Q: How does xUnit's lifecycle differ from NUnit's?**
+A: xUnit constructs a **new instance of the test class per test method** and uses the constructor/`Dispose` for setup/teardown — no `[SetUp]` attributes. NUnit reuses one instance per class by default and uses attributes. xUnit's model makes cross-test contamination structurally impossible.
 
 ---
 
 ## 🎓 Senior Extra
 
-- **How mocking libraries work**: Moq and NSubstitute use **Castle DynamicProxy** to emit a subclass/interface implementation at runtime and intercept virtual members. That explains every limitation (no statics, no sealed, no non-virtual) and why they are **reflection-emit based** and therefore not Native AOT friendly ([26-Reflection-Metaprogramming.md](26-Reflection-Metaprogramming.md)).
-- **Strict vs loose mocks**: loose (Moq's default) returns `default` for unconfigured calls — convenient, but it can hide a missing setup and make a test pass for the wrong reason. `MockBehavior.Strict` throws on any unconfigured call: harsher, more precise.
-- **Property-based testing** (FsCheck, CsCheck) asserts *invariants* over generated inputs — "serialize then deserialize equals the original", "the result is always sorted" — and **shrinks** a failure to a minimal counterexample. It finds the edge cases example-based tests never think of.
-- **Mutation testing** (Stryker.NET) measures whether your tests would actually *catch* a bug by mutating the code and checking that tests fail. It is the honest answer to "we have 90% coverage" — coverage says a line ran, not that anything asserted on it.
-- **BenchmarkDotNet** must run in **Release**, out of process, with warmup — it handles JIT tiering, dead-code elimination (return a value or use `Consumer`), and reports allocations via `[MemoryDiagnoser]`. A `Stopwatch` in a test measures the JIT, not your code ([21-Deployment-Perf-Tooling.md](21-Deployment-Perf-Tooling.md)).
-- **The test pyramid vs the "testing trophy"**: for typical service code, a heavier layer of integration tests around the HTTP boundary often catches more real defects per minute of maintenance than exhaustive unit tests over mock-heavy service classes — because the bugs are usually in wiring, serialization, and SQL translation, not in the arithmetic.
+- **Test behavior at the seam that matches the abstraction.** The reason `WebApplicationFactory`
+  tests age so much better than heavily-mocked unit tests is that HTTP is a real contract, while
+  "OrderService calls IOrderRepository.SaveAsync once" is an implementation detail you'll change
+  next sprint.
+- **Flakiness is a defect, not a nuisance.** A suite people re-run to get green has stopped being a
+  signal. Quarantine and fix, don't retry.
+- **Determinism has three usual suspects**: time, randomness, and concurrency. `TimeProvider` and a
+  seeded generator handle the first two; the third needs explicit synchronization points rather
+  than sleeps.
+- **`FakeTimeProvider` also fakes timers and delays**, which turns a retry-backoff or scheduler test
+  from a 30-second sleepy integration test into an instant deterministic unit test
+  ([18c](18c-Resilience.md)).
+- **Testcontainers is a fixture-lifetime problem, not a Docker problem.** One container per
+  collection, `Respawn` between tests, and a `[CollectionDefinition]` shared by every data test —
+  get that right and real-database testing is fast enough for the inner loop.
+- **Architecture tests** (NetArchTest) enforce structural rules the compiler can't — "the domain
+  project must not reference EF Core". They're the cheapest way to make an architectural decision
+  survive team growth ([22](22-Architecture-Patterns.md)).
+- **Contract tests** between services (Pact, or shared schema tests) catch the class of failure
+  that integration tests within one service structurally cannot — the producer changed and nobody
+  told the consumer ([20b](20b-Messaging.md)).
+- **Snapshot/approval testing** (Verify) is excellent for serialization, generated SQL, and API
+  responses — the assertion is "this didn't change", which is exactly what you want for contracts.
+- **FluentAssertions v8 changed to a commercial licence.** Pin v7, or move to Shouldly or
+  AwesomeAssertions — worth knowing because it's a live decision in most .NET codebases right now.
+- **Benchmark at steady state, profile in production.** A microbenchmark tells you which of two
+  implementations is faster; it does not tell you that this method matters. Get that from
+  telemetry first ([20a](20a-Observability.md), [21b](21b-Performance-Tooling.md)).
 
-→ Deeper: [`../16-Testing/`](../31-Testing/README.md) · Related: [15-DI-Hosting-Config.md](15-DI-Hosting-Config.md), [17-EFCore.md](17-EFCore.md)
+
+- **How mocking libraries work**: Moq and NSubstitute use **Castle DynamicProxy** to emit a subclass/interface implementation at runtime and intercept virtual members. That explains every limitation (no statics, no sealed, no non-virtual) and why they are **reflection-emit based** and therefore not Native AOT friendly ([26-Reflection-Metaprogramming.md](26-Reflection-Metaprogramming.md)).
+
+- **Strict vs loose mocks**: loose (Moq's default) returns `default` for unconfigured calls — convenient, but it can hide a missing setup and make a test pass for the wrong reason. `MockBehavior.Strict` throws on any unconfigured call: harsher, more precise.
+
+- **Property-based testing** (FsCheck, CsCheck) asserts *invariants* over generated inputs — "serialize then deserialize equals the original", "the result is always sorted" — and **shrinks** a failure to a minimal counterexample. It finds the edge cases example-based tests never think of.
+
+- **Mutation testing** (Stryker.NET) measures whether your tests would actually *catch* a bug by mutating the code and checking that tests fail. It is the honest answer to "we have 90% coverage" — coverage says a line ran, not that anything asserted on it.
+
+- **BenchmarkDotNet** must run in **Release**, out of process, with warmup — it handles JIT tiering, dead-code elimination (return a value or use `Consumer`), and reports allocations via `[MemoryDiagnoser]`. A `Stopwatch` in a test measures the JIT, not your code ([21a-Aspire-Deployment.md](21a-Aspire-Deployment.md)).
+
+---
+
+→ Deeper: [`31-Testing`](../31-Testing/README.md) · benchmarking: [`32-Performance`](../32-Performance/02-BenchmarkDotNet.md) · related: [15-DI-Hosting-Config.md](15-DI-Hosting-Config.md), [17-EFCore.md](17-EFCore.md)

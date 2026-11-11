@@ -1,4 +1,4 @@
-# 11 — Resilience
+# 18c — Resilience (Polly, retry, circuit breaker, timeout, hedging)
 
 ## ⚡ 30-second answer
 
@@ -70,7 +70,7 @@ won't succeed on a second try.
 **Register pipelines once in DI.** Circuit-breaker state lives in the pipeline, so a pipeline
 constructed per call **never trips** — every call gets a fresh, closed circuit.
 
-For outbound HTTP, prefer **`AddStandardResilienceHandler`** ([09](18-Caching-Resilience-Http.md)); use
+For outbound HTTP, prefer **`AddStandardResilienceHandler`** ([18b](18b-Http-gRPC-SignalR.md)); use
 custom pipelines for non-HTTP operations.
 
 ### Retry
@@ -127,7 +127,7 @@ Call-level strategies aren't enough:
 
 - **Idempotency is the foundation.** Retry, hedging and at-least-once delivery all re-run
   operations — making them safe to repeat is what makes resilience *correct* rather than merely
-  persistent ([07](20-Observability-Messaging-Background.md)).
+  persistent ([20b](20b-Messaging.md)).
 - **The outbox** makes a database change plus a published event atomic, with no distributed
   transaction.
 - **Sagas with compensating actions** give recoverable multi-step workflows — and the failure
@@ -135,7 +135,7 @@ Call-level strategies aren't enough:
 - **Graceful degradation** is a per-dependency decision: which features must work when the
   recommendation service is down?
 - **Health checks + graceful shutdown** make the system resilient to instance churn
-  ([04](16-AspNetCore.md), [08](20-Observability-Messaging-Background.md)).
+  ([04](16-AspNetCore.md), [20c](20c-BackgroundProcessing.md)).
 
 ---
 
@@ -180,7 +180,7 @@ Call-level strategies aren't enough:
 - **Resilience without idempotency** — you've made the system persistent at doing the wrong thing
   twice.
 - **No telemetry on retries or circuit state** — you can't tell a healthy system from one that's
-  retrying every call and just barely holding on ([12](20-Observability-Messaging-Background.md)).
+  retrying every call and just barely holding on ([20a](20a-Observability.md)).
 
 ---
 
@@ -255,6 +255,10 @@ A: Per dependency, as a product decision. Classify each as critical (the feature
 without it) or non-critical (serve stale or empty data and carry on). The recommendations panel can
 disappear; the checkout can't.
 
+
+**Q: When is retrying dangerous?**
+A: For non-idempotent operations — if the first attempt succeeded but the response was lost, the retry duplicates it (double charge). Retry only idempotent ops or use an idempotency key.
+
 ---
 
 ## 🎓 Senior Extra
@@ -282,7 +286,7 @@ disappear; the checkout can't.
   compensations need to be idempotent and retryable.
 - **Timeouts should shrink as you go deeper.** If the edge has a 3-second budget, a service three
   hops in should not have a 30-second timeout — that's what gRPC deadline propagation formalizes
-  ([09](18-Caching-Resilience-Http.md)).
+  ([18b](18b-Http-gRPC-SignalR.md)).
 - **Test the failure paths.** Chaos experiments, or at minimum an integration test with a
   Testcontainer you stop mid-test, are the only way to know your fallback actually works
   ([17](28-Testing.md)).
@@ -290,4 +294,9 @@ disappear; the checkout can't.
   matters, so make sure your breaker only admits one and doesn't stampede the recovering
   dependency with the full load the instant it closes.
 
-→ Deeper: [`../11-Resilience/`](../22-Resilience/README.md)
+
+- **Hedging** (Polly v8): race a second attempt for tail-latency-sensitive reads — advanced, idempotent-only.
+
+---
+
+→ Deeper: [`22-Resilience`](../22-Resilience/README.md) · drills: [18-Caching-Resilience-Http-Coding.md](18-Caching-Resilience-Http-Coding.md)

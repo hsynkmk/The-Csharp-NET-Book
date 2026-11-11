@@ -11,7 +11,7 @@ sw.Restart();                  Work(); Console.WriteLine(sw.ElapsedMilliseconds)
 ```
 <details><summary>Answer</summary>
 
-Run A is **slower** — the method is **JIT-compiled** on first call (IL → native). Run B uses the already-compiled (tier-0, later tier-1) code. This "warmup" is why BenchmarkDotNet does warmup iterations and why naive timing misleads. ([21-Deployment-Perf-Tooling.md](21-Deployment-Perf-Tooling.md))
+Run A is **slower** — the method is **JIT-compiled** on first call (IL → native). Run B uses the already-compiled (tier-0, later tier-1) code. This "warmup" is why BenchmarkDotNet does warmup iterations and why naive timing misleads. ([21a-Aspire-Deployment.md](21a-Aspire-Deployment.md))
 </details>
 
 ---

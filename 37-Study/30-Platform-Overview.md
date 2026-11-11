@@ -1,4 +1,4 @@
-# 00 — Platform Overview
+# 30 — The .NET Platform at a Glance
 
 > Short by design. This is the "warm-up question" file — the things an interviewer asks in the
 > first five minutes to check you know what you're standing on.
@@ -58,12 +58,12 @@ reflection and codegen restrictions, mitigated by source generators
 
 | Area | Pieces |
 |---|---|
-| Web & services | ASP.NET Core, gRPC, SignalR ([04](16-AspNetCore.md), [09](18-Caching-Resilience-Http.md)) |
-| Data | EF Core, Dapper, caching ([05](17-EFCore.md), [06](18-Caching-Resilience-Http.md)) |
-| Background & messaging | hosted services, Channels, brokers ([07](20-Observability-Messaging-Background.md), [08](20-Observability-Messaging-Background.md)) |
+| Web & services | ASP.NET Core, gRPC, SignalR ([04](16-AspNetCore.md), [18b](18b-Http-gRPC-SignalR.md)) |
+| Data | EF Core, Dapper, caching ([05](17-EFCore.md), [18a](18a-DataAccess-Caching.md)) |
+| Background & messaging | hosted services, Channels, brokers ([20b](20b-Messaging.md), [20c](20c-BackgroundProcessing.md)) |
 | Client UI | Blazor, MAUI, WPF/WinUI ([14–16](32-ClientSide.md)) |
-| Cross-cutting | resilience, observability, configuration ([11](18-Caching-Resilience-Http.md), [12](20-Observability-Messaging-Background.md), [03](15-DI-Hosting-Config.md)) |
-| Composition | **.NET Aspire** ([18–19](21-Deployment-Perf-Tooling.md)) |
+| Cross-cutting | resilience, observability, configuration ([18c](18c-Resilience.md), [20a](20a-Observability.md), [03](15-DI-Hosting-Config.md)) |
+| Composition | **.NET Aspire** ([21a](21a-Aspire-Deployment.md)) |
 
 The **Generic Host** (DI + configuration + logging) is the shared backbone underneath essentially
 all of it — which is why [03](15-DI-Hosting-Config.md) is the highest-leverage file in this set.
@@ -149,7 +149,7 @@ consumers.
   argument either way.
 - **Performance is a headline feature of each release now** — every version ships measurable
   throughput and allocation improvements, so "upgrade the runtime" is frequently the cheapest
-  performance work available ([21](21-Deployment-Perf-Tooling.md)).
+  performance work available ([21b](21b-Performance-Tooling.md)).
 - **The unification isn't total.** WPF and WinForms remain Windows-only, and Blazor WebAssembly
   runs on Mono in the browser sandbox — "one .NET" means one BCL, SDK and language, not one set of
   capabilities everywhere.

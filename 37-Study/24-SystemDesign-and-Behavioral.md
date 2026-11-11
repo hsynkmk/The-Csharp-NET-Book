@@ -20,13 +20,13 @@
 
 | Concern | Options / talking points |
 |---|---|
-| **Scale out** | stateless app instances behind a load balancer; externalize state ([21](21-Deployment-Perf-Tooling.md)) |
+| **Scale out** | stateless app instances behind a load balancer; externalize state ([21a](21a-Aspire-Deployment.md)) |
 | **Database scale** | read replicas, indexing, partitioning/sharding, SQL vs NoSQL by access pattern |
-| **Caching** | cache-aside with Redis; TTL + invalidation; stampede protection ([18](18-Caching-Resilience-Http.md)) |
-| **Async / decoupling** | queue heavy work to background workers; smooth spikes ([20](20-Observability-Messaging-Background.md)) |
-| **Consistency** | strong vs eventual; idempotency keys; outbox for atomic DB+publish ([20](20-Observability-Messaging-Background.md)) |
-| **Resilience** | retries+jitter, circuit breakers, timeouts, bulkheads ([18](18-Caching-Resilience-Http.md)) |
-| **Observability** | logs/metrics/traces, health checks, alerting ([20](20-Observability-Messaging-Background.md)) |
+| **Caching** | cache-aside with Redis; TTL + invalidation; stampede protection ([18c](18c-Resilience.md)) |
+| **Async / decoupling** | queue heavy work to background workers; smooth spikes ([20b](20b-Messaging.md)) |
+| **Consistency** | strong vs eventual; idempotency keys; outbox for atomic DB+publish ([20b](20b-Messaging.md)) |
+| **Resilience** | retries+jitter, circuit breakers, timeouts, bulkheads ([18c](18c-Resilience.md)) |
+| **Observability** | logs/metrics/traces, health checks, alerting ([20b](20b-Messaging.md)) |
 | **Security** | authn/authz, secrets, rate limiting ([19](19-Security-Auth.md), [16](16-AspNetCore.md)) |
 
 4. **State trade-offs explicitly**: CAP (consistency vs availability under partition), latency vs freshness (caching), cost vs isolation (multi-tenancy — [22](22-Architecture-Patterns.md)), complexity vs need (monolith vs microservices).
@@ -80,7 +80,7 @@ A: Stateless app instances behind a load balancer, a cache (Redis, cache-aside w
 A: Strong = every read sees the latest write (simpler, higher latency). Eventual = replicas converge over time (higher availability/performance, must handle stale reads). Choose per use case; CAP forces a trade under partitions.
 
 **Q: How do you ensure a payment isn't processed twice?**
-A: Idempotency key — client sends a unique key; the server dedupes so retries are processed once; combine with the outbox for reliable, atomic publish ([20](20-Observability-Messaging-Background.md)).
+A: Idempotency key — client sends a unique key; the server dedupes so retries are processed once; combine with the outbox for reliable, atomic publish ([20b](20b-Messaging.md)).
 
 **Q: Tell me about a difficult technical problem.**
 A: (STAR) Pick a concrete one — ideally concurrency/perf — focus on *your* diagnosis (tooling, hypothesis), the fix and trade-offs, and a quantified result + prevention.
@@ -97,9 +97,9 @@ A: (STAR) Resolving a technical question with data/a prototype, staying respectf
 
 - **Capacity estimation**: do rough math out loud (RPS × payload, storage/day, cache hit ratio) — shows you size systems.
 - **Data modeling choice**: SQL (relational, transactions, joins) vs NoSQL (document/key-value, partition-key access, scale) — justify by **access pattern**; for NoSQL, the **partition key** is the critical decision.
-- **Failure modes & blast radius**: single points of failure, retries causing cascades (need circuit breakers — [18](18-Caching-Resilience-Http.md)), graceful degradation, dead-letter queues, idempotency.
+- **Failure modes & blast radius**: single points of failure, retries causing cascades (need circuit breakers — [18c](18c-Resilience.md)), graceful degradation, dead-letter queues, idempotency.
 - **Consistency patterns at scale**: outbox/inbox, sagas (compensating transactions), CQRS read models, eventual consistency with reconciliation ([22](22-Architecture-Patterns.md)).
-- **Observability as a requirement**: how you'd detect/debug the system in prod (3 pillars, health checks, alerting) — seniors design for operability ([20](20-Observability-Messaging-Background.md)).
+- **Observability as a requirement**: how you'd detect/debug the system in prod (3 pillars, health checks, alerting) — seniors design for operability ([20b](20b-Messaging.md)).
 - **Behavioral depth**: senior stories should show **scope and influence** (cross-team decisions, mentoring, architecture calls, owning incidents/postmortems), with quantified business impact and a blameless tone.
 
 → Deeper: [`../36-BestPractices/`](../36-BestPractices/README.md) (architecture files 15–25), [`../22-Resilience/`](../22-Resilience/README.md), [`../26-Observability/`](../26-Observability/README.md)

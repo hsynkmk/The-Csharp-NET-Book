@@ -1,4 +1,4 @@
-# 09 — Networking: HttpClient, gRPC & SignalR
+# 18b — Networking: HttpClient, IHttpClientFactory, gRPC & SignalR
 
 ## ⚡ 30-second answer
 
@@ -181,7 +181,7 @@ delimiter). Treating one `Read` as one message is the classic socket bug.
 - **Retry without jitter** — every client retries at the same moment after an outage and
   synchronizes into a thundering herd on a service that's just coming back.
 - **Retry inside retry** — a handler retrying 3× wrapped in application code retrying 3× is 9
-  requests, and the multiplication is invisible in either place ([11](18-Caching-Resilience-Http.md)).
+  requests, and the multiplication is invisible in either place ([18c](18c-Resilience.md)).
 - **`HttpClient.Timeout` used as a per-request timeout** — it applies to every call on that client
   and can't vary. Use a linked `CancellationTokenSource`.
 - **Not streaming a large response** — the default buffers the whole body into memory before you
@@ -282,6 +282,10 @@ A: High-throughput protocol parsing — it handles buffer pooling, partial reads
 buffers and back-pressure. It's the engine inside Kestrel, gRPC and SignalR, and you only use it
 directly for measured custom-protocol work.
 
+
+**Q: What's the standard resilience setup for HttpClient?**
+A: `AddHttpClient<T>().AddStandardResilienceHandler()` — a pre-tuned Polly pipeline (total timeout → retry → circuit breaker → per-attempt timeout).
+
 ---
 
 ## 🎓 Senior Extra
@@ -295,7 +299,7 @@ directly for measured custom-protocol work.
 - **The ordering of resilience strategies matters**: total timeout outermost, then retry, then
   circuit breaker, then per-attempt timeout. Put the breaker outside the retry and one logical
   call trips it; put it inside and retries are counted as separate failures
-  ([11](18-Caching-Resilience-Http.md)).
+  ([18c](18c-Resilience.md)).
 - **A circuit breaker per host, not per client** — otherwise one bad downstream trips calls to a
   healthy one.
 - **gRPC deadlines are a distributed-systems feature, not a timeout.** They propagate through the
@@ -311,9 +315,16 @@ directly for measured custom-protocol work.
   or a backplane ([20](33-Azure.md)).
 - **Correlation headers belong in a `DelegatingHandler`**, not at call sites — it's the only way
   to guarantee every outbound request carries them, and it's how the trace survives the hop
-  ([12](20-Observability-Messaging-Background.md)).
+  ([20a](20a-Observability.md)).
 - **Socket exhaustion diagnoses as latency, not as an error.** `netstat` showing thousands of
   `TIME_WAIT` entries against one destination is the tell, and it's worth naming in an interview
   as how you'd confirm it.
 
-→ Deeper: [`../09-NetworkingAndHttp/`](../21-NetworkingHttp/README.md)
+
+- **Resilience telemetry**: Polly/`Microsoft.Extensions.Resilience` emit metrics (retry counts, breaker state) — wire to OpenTelemetry so retry spikes/open circuits are visible ([20b](20b-Messaging.md)).
+
+- **Typed clients vs named/basic**: `AddHttpClient<T>` gives a strongly-typed client with DI; add `DelegatingHandler`s for auth/logging/correlation propagation.
+
+---
+
+→ Deeper: [`21-NetworkingHttp`](../21-NetworkingHttp/README.md) · drills: [18-Caching-Resilience-Http-Coding.md](18-Caching-Resilience-Http-Coding.md)

@@ -1,4 +1,4 @@
-# 21 — Performance & Tooling
+# 21b — Performance & Tooling (BenchmarkDotNet, counters, traces, dumps, profilers)
 
 ## ⚡ 30-second answer
 
@@ -103,7 +103,7 @@ container. Both consume the same events, and a `dotnet-trace` capture can be ope
 
 Both are **low-overhead**, so `dotnet-counters` and `dotnet-trace` are production-safe. Writing
 your own **`EventSource`** puts domain events into the same traces
-([02](31-BCL-Essentials.md), [12](20-Observability-Messaging-Background.md)).
+([02](31-BCL-Essentials.md), [20a](20a-Observability.md)).
 
 ### The five recurring bottlenecks
 
@@ -114,7 +114,7 @@ your own **`EventSource`** puts domain events into the same traces
 3. **Blocking / sync-over-async** → thread-pool starvation.
 4. **Chatty I/O** — many small round-trips where latency, not throughput, is the cost.
 5. **Missing caching** — recomputing or refetching the same thing
-   ([06](18-Caching-Resilience-Http.md)).
+   ([18a](18a-DataAccess-Caching.md)).
 
 These are **likely suspects to recognize once profiling points somewhere** — not permission to
 skip measuring.
@@ -141,7 +141,7 @@ skip measuring.
 - **Profiling on a developer laptop and shipping to a container** with a 1-CPU limit and different
   GC mode — different bottleneck entirely.
 - **Reading averages instead of percentiles** — a good mean hides the p99 that's actually paging
-  someone ([12](20-Observability-Messaging-Background.md)).
+  someone ([20a](20a-Observability.md)).
 - **Capturing a trace for 2 seconds under no load** — sample under **realistic** load, for a
   representative window.
 - **Taking one heap snapshot to find a leak** — a leak is *growth*. You need two snapshots over
@@ -157,6 +157,10 @@ skip measuring.
 - **Treating "premature optimization is the root of all evil" as license to ignore performance** —
   the quote is about speculative micro-tuning. Algorithmic and architectural choices are the
   expensive ones to change later.
+
+- **`new HttpClient()` per request** / **sync-over-async** / **N+1** — the recurring whole-app killers ([18c](18c-Resilience.md), [12](12-Concurrent-Parallel-AsyncBugs.md), [17](17-EFCore.md)).
+
+- **Full-resolution images / huge buffers** — allocation/LOH pressure; pool with `ArrayPool<T>` ([13](13-MemoryAndGC.md)).
 
 ---
 
@@ -223,13 +227,20 @@ A: Re-measure against the same baseline, under the same conditions, and confirm 
 application rather than only in the microbenchmark — a change that's 3× faster in isolation can be
 invisible if that method is 1% of the request.
 
+
+**Q: What's the #1 performance rule?**
+A: Measure, don't guess. Baseline → profile to find the real bottleneck → fix → re-measure. Optimizing by intuition wastes effort and adds complexity.
+
+**Q: What are the most common .NET performance issues?**
+A: Excessive allocations (GC pressure), N+1 database queries, and sync-over-async causing thread-pool starvation. Caching misses and reflection in hot paths follow.
+
 ---
 
 ## 🎓 Senior Extra
 
 - **Profile the shape of the workload, not one request.** A single trace shows one path; the
   interesting question is which of the top five endpoints consumes the fleet's CPU, and that comes
-  from metrics first ([12](20-Observability-Messaging-Background.md)).
+  from metrics first ([20a](20a-Observability.md)).
 - **Latency is usually not CPU.** Most .NET web latency is waiting — database round-trips, HTTP
   calls, lock contention. That's why `dotnet-trace`'s CPU profile can look flat on a service that's
   visibly slow, and why the Timeline view in dotTrace (which shows async waits and contention) is
@@ -256,4 +267,11 @@ invisible if that method is 1% of the request.
   serializing the field, caching the whole response. Reach for those before you reach for
   `Span<T>`.
 
-→ Deeper: [`../21-Performance/`](../32-Performance/README.md)
+
+- **Allocation is the GC lever**: cost scales with allocation *rate*, not heap size. Reduce with `Span<T>`/`stackalloc`/`ArrayPool<T>`, avoid LINQ/closures/boxing in hot loops, use `ValueTask` for sync-completing hot paths ([13](13-MemoryAndGC.md)).
+
+- **ETW vs EventPipe**: PerfView (deepest, Windows, ETW) vs the cross-platform `dotnet-*` tools (EventPipe) — both read `EventSource` events the runtime emits (GC/JIT/threadpool/HTTP/EF).
+
+---
+
+→ Deeper: [`32-Performance`](../32-Performance/README.md), [`30-BuildTooling`](../30-BuildTooling/README.md) · drills: [21-Deployment-Perf-Tooling-Coding.md](21-Deployment-Perf-Tooling-Coding.md)

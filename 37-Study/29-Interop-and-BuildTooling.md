@@ -146,4 +146,4 @@ A: `build` compiles to IL in the output folder; `publish` produces a deployable 
 - **MSBuild is a dependency graph, not a script** — targets declare `Inputs`/`Outputs` for incremental builds, and properties are evaluated in a defined order (`Directory.Build.props` first, then the csproj, then `Directory.Build.targets`), which is why a property set in the wrong place appears to be ignored.
 - **Central Package Management** (`Directory.Packages.props` + `ManagePackageVersionsCentrally`) removes version drift across a large solution; combined with a committed lock file and `--locked-mode` in CI, restores become reproducible.
 
-→ Deeper: [`../14-InteropAOT/`](../16-InteropAOT/README.md), [`../15-BuildTooling/`](../30-BuildTooling/README.md) · Related: [21-Deployment-Perf-Tooling.md](21-Deployment-Perf-Tooling.md), [26-Reflection-Metaprogramming.md](26-Reflection-Metaprogramming.md)
+→ Deeper: [`../14-InteropAOT/`](../16-InteropAOT/README.md), [`../15-BuildTooling/`](../30-BuildTooling/README.md) · Related: [21a-Aspire-Deployment.md](21a-Aspire-Deployment.md), [26-Reflection-Metaprogramming.md](26-Reflection-Metaprogramming.md)

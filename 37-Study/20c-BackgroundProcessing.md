@@ -1,4 +1,4 @@
-# 08 — Background Processing
+# 20c — Background Processing (hosted services, queues, scheduling, Hangfire, Quartz)
 
 ## ⚡ 30-second answer
 
@@ -74,7 +74,7 @@ A singleton **`Channel<T>`-backed queue** plus a `BackgroundService` consumer. R
 - **Bounded channel** for back-pressure (`Wait`) or load-shedding (`Drop*`).
 - **Bound parallelism** so draining a backlog doesn't flatten the database.
 - **try/catch per item**, so one failure doesn't kill the consumer.
-- In-memory queues **lose items on restart** — use a broker ([07](20-Observability-Messaging-Background.md)) or a durable
+- In-memory queues **lose items on restart** — use a broker ([20b](20b-Messaging.md)) or a durable
   job store when the work must not be lost.
 
 ### Worker Services
@@ -116,7 +116,7 @@ store gives HA scheduling with failover.
   shared queue.
 - **Observe it.** Background work fails **silently** — no user sees a 500. Logs, metrics
   (queue depth, processing time, failures), traces, dead-letter alerts, and a health check
-  ([12](20-Observability-Messaging-Background.md)).
+  ([20a](20a-Observability.md)).
 
 ---
 
@@ -187,6 +187,8 @@ store gives HA scheduling with failover.
   restart.
 - **No dead-letter handling** — a permanently failing item retries forever and starves everything
   behind it.
+
+- **Fire-and-forget for background work** — exceptions vanish, no lifecycle ([12](12-Concurrent-Parallel-AsyncBugs.md)). Use `BackgroundService` (or a queue) and observe failures.
 
 ---
 
@@ -284,7 +286,7 @@ runs.
   races to apply them. It's the canonical example of "this works on one instance and corrupts on
   three" ([05](17-EFCore.md)).
 - **The outbox relay is itself a background service** — and the one place where at-least-once
-  publishing is the *feature*, not a hazard ([07](20-Observability-Messaging-Background.md)).
+  publishing is the *feature*, not a hazard ([20b](20b-Messaging.md)).
 - **Worker Services get a health check too.** A worker with no HTTP endpoint can still expose one
   for liveness, or heartbeat into a table the monitoring system watches — otherwise a wedged
   consumer looks identical to an idle one.
@@ -292,4 +294,9 @@ runs.
   defaults to 30 too, so a long-draining worker gets SIGKILLed mid-item. Set both deliberately and
   make the work resumable regardless.
 
-→ Deeper: [`../08-BackgroundProcessing/`](../25-BackgroundProcessing/README.md)
+
+- **Scheduling**: `PeriodicTimer` for simple intervals; **Hangfire/Quartz.NET** for persistent, distributed, cron-style jobs with retries; Worker Service projects for dedicated hosts.
+
+---
+
+→ Deeper: [`25-BackgroundProcessing`](../25-BackgroundProcessing/README.md) · drills: [20-Observability-Messaging-Background-Coding.md](20-Observability-Messaging-Background-Coding.md)

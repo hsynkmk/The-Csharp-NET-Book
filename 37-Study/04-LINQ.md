@@ -100,7 +100,7 @@ A: `Select` projects 1→1 (can yield nested sequences); `SelectMany` flattens 1
 - **`IAsyncEnumerable<T>` + `await foreach`** for async streaming (EF Core `AsAsyncEnumerable`, channels) — backpressure-friendly; flow a `CancellationToken` via `[EnumeratorCancellation]`.
 - **Expression trees**: `IQueryable` works because the lambda is *data* the provider inspects. You can build/rewrite expression trees for dynamic queries (`PredicateBuilder`, specification pattern).
 - **PLINQ** (`.AsParallel()`) parallelizes in-memory LINQ across cores — only worth it for CPU-bound work over large sequences; it has ordering/overhead costs and isn't for I/O.
-- **Performance**: LINQ allocates iterators/closures per operator — fine generally, but in hot inner loops a plain `for`/`foreach` avoids the allocations ([21-Deployment-Perf-Tooling.md](21-Deployment-Perf-Tooling.md)). Measure first.
+- **Performance**: LINQ allocates iterators/closures per operator — fine generally, but in hot inner loops a plain `for`/`foreach` avoids the allocations ([21a-Aspire-Deployment.md](21a-Aspire-Deployment.md)). Measure first.
 - **EF translation pitfalls**: client-eval was made to throw by default; `AsSplitQuery` avoids cartesian explosion on multiple `Include`s; projecting to DTOs (`Select`) fetches only needed columns ([17-EFCore.md](17-EFCore.md)).
 
 → Deeper: [`../06-LINQ/`](../06-LINQ/README.md)
