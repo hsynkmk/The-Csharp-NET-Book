@@ -1,6 +1,6 @@
 # State Management
 
-## Where does state live?
+## What it is
 
 Every interactive UI has state — the current user, a shopping cart, a form's draft, UI toggles. The question is *where it lives and how components share it*. Blazor offers a spectrum from purely local component state to app-wide stores, and the right choice depends on **scope** (one component vs many) and **lifetime** (one interaction vs the session). Getting this wrong leads to either prop-drilling everything or a tangle of global mutable state.
 
@@ -11,6 +11,10 @@ Every interactive UI has state — the current user, a shopping cart, a form's d
 | Cascading values | a subtree | ambient context (theme, user, tenant) |
 | DI service | app/session | shared state across unrelated components |
 | State container / library | app | complex shared state with change notification |
+
+## Why it exists
+
+Blazor apps keep state in very different places depending on the render mode: in server memory (Interactive Server circuits), in the browser (WebAssembly), or nowhere at all between requests (static SSR). State that survives a click may vanish on reconnect or reload, or **leak between users** if it's registered with the wrong lifetime. A clear model of where each piece of state lives prevents both lost-data and data-leak bugs.
 
 ---
 
@@ -93,8 +97,44 @@ For large apps with complex, widely-shared state and a need for predictable upda
 
 ---
 
-## Common gotchas
+## Where state lives, by render mode
 
+| State holder | Static SSR | Interactive Server | Interactive WebAssembly |
+|---|---|---|---|
+| Component fields | per request only | per circuit (lost on disconnect beyond the retention period) | per browser tab |
+| **Scoped** DI service | per request | **per circuit** (one user, one tab) | per app instance in the tab |
+| **Singleton** DI service | **shared by all users** | **shared by all users** ⚠ | per tab (it's the user's browser) |
+| URL / query string | survives everything, shareable | same | same |
+| Browser storage (`localStorage`/`sessionStorage`) | n/a | via JS interop or `ProtectedBrowserStorage` | via JS interop |
+| Server store (DB/cache) | ✔ | ✔ | via API calls |
+
+The classic bug is registering per-user state as a **singleton** in Blazor Server, which shows one user's data to everyone.
+
+## Persisting prerendered state (avoid double loading)
+
+With prerendering, a component initializes **twice**: once on the server for the HTML, and again when it becomes interactive. Without persistence it loads its data twice and the UI flickers. .NET 10 simplifies this with a declarative attribute:
+
+```razor
+@code {
+    [PersistentState]                          // .NET 10: serialized into the prerendered HTML, restored on interactive start
+    public List<ProductDto>? Products { get; set; }
+
+    protected override async Task OnInitializedAsync()
+        => Products ??= await Api.GetProductsAsync();     // only loads if nothing was restored
+}
+```
+
+Earlier versions use `PersistentComponentState` (`RegisterOnPersisting` + `TryTakeFromJson`) for the same purpose.
+
+## Surviving disconnects and newer helpers
+
+- Interactive Server keeps a disconnected circuit for a retention period, so a quick reconnect resumes it. Recent versions add **circuit state persistence and pause/resume** for longer disconnects, and **.NET 11** adds opt-in **automatic circuit pause** for idle users ([01-Overview.md](01-Overview.md)).
+- **.NET 11** adds `[SupplyParameterFromTempData]` and `[SupplyParameterFromSession]` to bind static-SSR component parameters from TempData and session state.
+- Keep **authoritative** state server-side (database or cache), and treat component and browser state as a cache of it.
+
+---
+
+## Common bugs
 ### Not unsubscribing from the state container's event
 
 Subscribing to `Changed` without unsubscribing in `Dispose` leaks the component — severe in Server circuits. Always detach.
@@ -114,6 +154,17 @@ Reaching for Fluxor/global state for simple local UI flags adds needless complex
 ### Putting secrets/tokens in browser storage on WASM
 
 `localStorage` is readable by any script in the origin (XSS risk). Avoid storing sensitive tokens client-side; prefer secure, server-managed sessions where possible.
+
+---
+
+## Performance notes
+
+Large state in Blazor Server circuits multiplies by concurrent users (server memory). Large state in WebAssembly costs download and parse time. Persisted prerender state is embedded in the HTML, so keep it small. Use `@key` and immutable updates to minimize re-rendering when shared state changes ([10-Performance.md](10-Performance.md)).
+
+## When to use / when to avoid
+
+- **Use** component state for UI-only concerns, scoped services for per-user session state, the URL for shareable navigation state, and the server store for anything that matters.
+- **Avoid** singletons for user data, keeping large datasets in circuits, and adopting a Flux/Redux library before simple scoped state containers have proven insufficient.
 
 ---
 

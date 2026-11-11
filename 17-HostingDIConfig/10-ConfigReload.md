@@ -1,6 +1,6 @@
 # Configuration Reload
 
-## Picking up config changes at runtime
+## What it is
 
 Some configuration can change while the app runs — a tuning value, a feature flag, a log level. Configuration **reload** lets the app observe these changes **without a restart**. It's driven by **change tokens** under the hood, and surfaced cleanly through **`IOptionsMonitor<T>`** ([11-Options.md](11-Options.md)). Not all sources reload, and reload has subtleties worth understanding.
 
@@ -9,6 +9,10 @@ builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnC
 ```
 
 > Reload and `IOptionsMonitor` are introduced in [Ch17 §07–08](07-IConfiguration.md). This file goes deeper on the change-token mechanism and what reloads (vs not).
+
+## Why it exists
+
+Some settings must change **without a restart**: log levels during an incident, feature toggles, rate limits, timeouts tuned under load. Restarting means dropped connections, cold caches and lost in-flight work. Configuration reload lets a running process pick up new values safely, provided the code reads them in a reload-aware way.
 
 ---
 
@@ -73,8 +77,46 @@ In container/orchestrated environments, the common practice is **immutable confi
 
 ---
 
-## Common gotchas
+## Reload in containers and Kubernetes
 
+- `reloadOnChange` uses a **file-system watcher**. Kubernetes updates mounted ConfigMaps by atomically swapping a **symlink**, and some watchers miss it, or the mounted volume doesn't raise events at all. If changes aren't picked up, set `DOTNET_USE_POLLING_FILE_WATCHER=true` (polling every few seconds), or mount the ConfigMap as a directory and use `AddKeyPerFile`.
+- ConfigMaps consumed as **environment variables never reload**. The pod must restart (roll the deployment).
+- For fleet-wide dynamic configuration, a central store with refresh (Azure App Configuration with a sentinel key, [35-Azure/09-AppConfig.md](../35-Azure/09-AppConfig.md)) is more predictable than file watching.
+
+## Reacting safely to changes
+
+```csharp
+public sealed class RateLimitSettings { public int PermitsPerSecond { get; set; } = 100; }
+
+public sealed class ThrottleService : IDisposable
+{
+    private volatile RateLimiter _limiter;
+    private readonly IDisposable? _sub;
+
+    public ThrottleService(IOptionsMonitor<RateLimitSettings> monitor)
+    {
+        _limiter = Create(monitor.CurrentValue);
+        _sub = monitor.OnChange(s =>                               // may fire MORE THAN ONCE per edit
+        {
+            var old = Interlocked.Exchange(ref _limiter, Create(s)); // swap atomically, then dispose the old one
+            old.Dispose();
+        });
+    }
+
+    private static RateLimiter Create(RateLimitSettings s) =>
+        new TokenBucketRateLimiter(new() { TokenLimit = s.PermitsPerSecond, TokensPerPeriod = s.PermitsPerSecond,
+                                            ReplenishmentPeriod = TimeSpan.FromSeconds(1), QueueLimit = 0 });
+    public void Dispose() { _sub?.Dispose(); _limiter.Dispose(); }
+}
+```
+
+Two things to note:
+- `OnChange` can fire **several times** for a single save (editors write files in steps), so make the handler idempotent and cheap.
+- If the new value fails **validation**, accessing `CurrentValue` throws `OptionsValidationException` ([12-OptionsValidation.md](12-OptionsValidation.md)). Decide whether to keep the last good value, as the example's swap pattern naturally does if creation throws.
+
+---
+
+## Common bugs
 ### Expecting env vars / command line to reload
 
 They're read **once at startup** and never change. A setting that must change at runtime must come from a reloadable source (watched file, cloud config), not an env var.
@@ -98,6 +140,17 @@ Changing a connection string in config doesn't re-open existing connections; som
 ### Custom provider without change-token support
 
 A custom reloadable source must raise change tokens, or reload won't trigger ([08-ConfigProviders.md](08-ConfigProviders.md)).
+
+---
+
+## Performance notes
+
+`IOptionsMonitor<T>` caches the bound value and rebuilds only on change, so reading `CurrentValue` is cheap. `IOptionsSnapshot<T>` rebinds per request, which is a measurable cost for large sections on hot paths ([11-Options.md](11-Options.md)).
+
+## When to use / when to avoid
+
+- **Use** reload for operational knobs (log levels, limits, flags) that teams tune at runtime.
+- **Avoid** it for settings that require re-initialization of expensive resources (connection strings, certificates) unless you implement a safe swap. Restarting or redeploying is often simpler and more predictable.
 
 ---
 

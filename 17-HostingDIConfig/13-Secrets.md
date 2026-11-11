@@ -1,6 +1,6 @@
 # Secrets Management
 
-## Secrets are configuration — but they must never live in the repo
+## What it is
 
 Connection strings, API keys, signing keys, client secrets, certificates — these are configuration values ([07-IConfiguration.md](07-IConfiguration.md)), but with one absolute rule: **they must never be committed to source control.** A secret in `appsettings.json` (or worse, in git history) is a leak waiting to happen — public repos get scraped within minutes, and `git rm` doesn't erase history. This file covers how to keep secrets *out* of the repo while still feeding them through the same `IConfiguration` pipeline your code already reads.
 
@@ -11,6 +11,10 @@ The strategy differs by stage:
 | **Local development** | User Secrets (per-developer, outside the repo) |
 | **CI/CD** | Pipeline secret store / masked variables |
 | **Production** | A secret manager (Azure Key Vault, AWS Secrets Manager) + managed identity, or environment variables injected by the platform |
+
+## Why it exists
+
+Configuration and secrets look alike: both are key/value settings. But a leaked secret (a database password, an API key, a signing key) gives an attacker direct access. Secrets committed to git live forever in its history, get copied to every clone, and show up in logs and screenshots. A deliberate secrets strategy covers how they're stored, delivered, rotated and audited, and the best outcome is having **no secret at all** (managed identity).
 
 ---
 
@@ -85,8 +89,47 @@ Secrets get rotated (periodically, or in response to a leak). Two considerations
 
 ---
 
-## Common gotchas
+## Where User Secrets actually live
 
+```bash
+dotnet user-secrets init                     # adds <UserSecretsId> to the .csproj
+dotnet user-secrets set "Smtp:Password" "dev-only-value"
+dotnet user-secrets list
+```
+
+- **Windows**: `%APPDATA%\Microsoft\UserSecrets\<UserSecretsId>\secrets.json`
+- **Linux/macOS**: `~/.microsoft/usersecrets/<UserSecretsId>/secrets.json`
+
+They're **plain JSON**, not encrypted, and the default host loads them **only in the Development environment**. They keep secrets out of the repo, nothing more.
+
+## Kubernetes and file-based secrets
+
+Mount Kubernetes Secrets (or CSI-driver-synced Key Vault secrets) as **files** and load them with the key-per-file provider:
+
+```csharp
+builder.Configuration.AddKeyPerFile(directoryPath: "/mnt/secrets", optional: true);
+// file /mnt/secrets/ConnectionStrings__Orders  →  key "ConnectionStrings:Orders"
+```
+
+Files can be updated in place by the secrets driver, which allows rotation without a restart. Environment variables can't be updated that way, and they leak more easily (process listings, crash dumps, debug endpoints).
+
+## Rotation without downtime
+
+Use the **two-credential** pattern: the provider supports two valid keys (primary and secondary) at once.
+1. Generate a new secondary and store it.
+2. Switch the app to the secondary (configuration reload or rolling restart).
+3. Regenerate the primary.
+
+Storage accounts, Cosmos DB, Service Bus and many SaaS APIs support this. Better still, eliminate the secret with **managed identity**, so there's nothing to rotate ([35-Azure/01-OverviewAndIdentity.md](../35-Azure/01-OverviewAndIdentity.md)).
+
+## Detection and response
+
+- Turn on **secret scanning with push protection** in your Git host, so commits containing secrets are blocked before they land.
+- If a secret leaks: **rotate first**, then remove it from history. Assume it was copied the moment it was pushed.
+
+---
+
+## Common bugs
 ### Secrets in `appsettings.json` (or git history)
 
 The cardinal sin. Even after deletion, secrets persist in git history — they must be **rotated** (invalidated), not just removed. Keep secrets out from the start (User Secrets locally, a secret manager in prod).
@@ -110,6 +153,17 @@ Never log the full configuration or connection strings — secrets end up in log
 ### Secrets that rotate read via `IOptions<T>`
 
 `IOptions<T>` reads once and never updates ([10-ConfigReload.md](10-ConfigReload.md)); a rotated secret won't be picked up. Use `IOptionsMonitor<T>` for rotatable secrets.
+
+---
+
+## Performance notes
+
+Load secrets once at startup into configuration (with a reload interval if they rotate), rather than calling a vault per request. Vaults throttle, and the network hop adds latency ([35-Azure/07-KeyVault.md](../35-Azure/07-KeyVault.md)).
+
+## When to use / when to avoid
+
+- **Use** User Secrets locally, managed identity wherever possible, and a vault (Key Vault or similar) for the secrets that remain.
+- **Avoid** secrets in `appsettings*.json`, in container images, in CI logs, or as plain Kubernetes environment variables when file mounts or identities are available.
 
 ---
 

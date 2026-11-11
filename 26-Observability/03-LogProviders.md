@@ -1,6 +1,6 @@
 # Log Providers
 
-## Where your logs go
+## What it is
 
 `ILogger` writes log entries; **logging providers** decide *where* they go — console, debug output, files, a structured store (Seq/Elasticsearch), a cloud service (Application Insights), or an OpenTelemetry exporter. The same logging code ([02-ILogger.md](02-ILogger.md)) routes to whichever providers you configure — your code logs through `ILogger`; *where* it lands is configuration.
 
@@ -10,6 +10,10 @@ builder.Logging.AddConsole();         // or AddJsonConsole() for structured outp
 builder.Logging.AddDebug();
 // + third-party / OTel providers (below)
 ```
+
+## Why it exists
+
+`ILogger` is only an abstraction. **Providers** decide where log events go (console, debug output, files, Event Log, a log platform) and in what format. Choosing and configuring them per environment determines whether logs are readable while developing, structured and queryable in production, and cheap enough to keep.
 
 ---
 
@@ -90,8 +94,48 @@ Match providers to the environment: human-readable console in dev, structured st
 
 ---
 
-## Common gotchas
+## Console formatting for each environment
 
+```csharp
+builder.Logging.ClearProviders();
+if (builder.Environment.IsDevelopment())
+    builder.Logging.AddSimpleConsole(o => { o.SingleLine = true; o.TimestampFormat = "HH:mm:ss "; o.IncludeScopes = true; });
+else
+    builder.Logging.AddJsonConsole(o => { o.IncludeScopes = true; o.UseUtcTimestamp = true; });   // one JSON object per line for collectors
+```
+
+In containers, **write to stdout as JSON** and let the platform's collector (Fluent Bit, the Azure Monitor agent, the OpenTelemetry Collector) ship it. Don't write files inside containers.
+
+## Filtering by category and provider (configuration)
+
+```json
+{
+  "Logging": {
+    "LogLevel": { "Default": "Information", "Microsoft.AspNetCore": "Warning", "Microsoft.EntityFrameworkCore.Database.Command": "Warning" },
+    "Console":  { "LogLevel": { "Default": "Warning" } },
+    "OpenTelemetry": { "LogLevel": { "Default": "Information" } }
+  }
+}
+```
+
+The most specific category prefix wins, and a provider-specific section overrides the general one. EF Core's `Database.Command` category logs every SQL statement at `Information`, which is noisy in production and useful while debugging (combine it with `EnableSensitiveDataLogging` only locally).
+
+## OpenTelemetry logs: one pipeline for logs, traces and metrics
+
+```csharp
+builder.Logging.AddOpenTelemetry(o =>
+{
+    o.IncludeScopes = true;
+    o.IncludeFormattedMessage = true;          // keep the rendered message alongside the structured attributes
+});
+builder.Services.AddOpenTelemetry().UseOtlpExporter();   // logs + traces + metrics to an OTLP endpoint
+```
+
+Log records are automatically correlated with the current trace (TraceId/SpanId), so a backend can jump from a slow trace to its logs ([07-OpenTelemetry.md](07-OpenTelemetry.md)). If you use **Serilog**, it can stay the logging pipeline (`UseSerilog`) and export through its OpenTelemetry sink ([04-Serilog.md](04-Serilog.md)).
+
+---
+
+## Common bugs
 ### Plain-text console in containers/production
 
 Loses structure at the aggregator → not queryable by field. Use `AddJsonConsole` (or OTel/Serilog) so structured fields survive.
@@ -111,6 +155,17 @@ Logs without TraceId/SpanId can't be linked to traces. Use OTel logging (or incl
 ### Vendor lock-in
 
 Coding directly to a vendor's logging SDK couples you to it. Log through `ILogger` and export via **OpenTelemetry** — swap backends without changing code.
+
+---
+
+## Performance notes
+
+Logging cost comes from formatting, I/O and volume. Use message templates or `[LoggerMessage]` source generation so disabled levels cost almost nothing. Keep the console provider out of hot production paths (it's synchronous under heavy load) in favor of batching exporters, and control volume with levels and sampling.
+
+## When to use / when to avoid
+
+- **Use** human-readable console output in development, JSON console or OpenTelemetry export in production, and per-category levels to tame noisy frameworks.
+- **Avoid** multiple redundant providers shipping the same events, file logging inside containers, and logging sensitive data (tokens, passwords, personal data) at any level.
 
 ---
 

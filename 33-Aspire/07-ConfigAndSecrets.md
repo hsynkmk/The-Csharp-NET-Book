@@ -1,6 +1,6 @@
 # Configuration and Secrets
 
-## Configuration flows from the AppHost
+## What it is
 
 In a plain app, each service reads its own configuration ([Ch17](../17-HostingDIConfig/README.md)). In Aspire, the **AppHost becomes the orchestrator of configuration**: it computes connection strings, resolves endpoints, and injects them into each service as environment variables ([04-ServiceDiscovery.md](04-ServiceDiscovery.md)). On top of that, the AppHost manages **parameters** (named config values, including secrets) and passes them to the services that need them. The result is a single place that wires *what each service is configured with* — instead of duplicating connection strings and settings across many `appsettings.json` files.
 
@@ -12,6 +12,10 @@ builder.AddProject<Projects.Api>("api")
     .WithReference(db)                       // injects ConnectionStrings:ordersdb
     .WithEnvironment("PaymentApiKey", apiKey); // injects the parameter as an env var
 ```
+
+## Why it exists
+
+Distributed apps multiply configuration: each service needs connection strings, endpoints, API keys and settings, which differ per environment. Duplicating them across services invites drift and leaks. In Aspire, the **AppHost is the single source** of service configuration. It injects connection information through references and exposes external inputs as typed **parameters**, with secrets marked as such end to end.
 
 ---
 
@@ -78,8 +82,33 @@ else
 
 ---
 
-## Common gotchas
+## Parameters in practice
 
+```csharp
+var apiKey   = builder.AddParameter("payment-api-key", secret: true);   // value from AppHost config "Parameters:payment-api-key"
+var region   = builder.AddParameter("region");                           // non-secret parameter
+
+builder.AddProject<Projects.Payments>("payments")
+       .WithEnvironment("Payment__ApiKey", apiKey)
+       .WithEnvironment("Payment__Region", region);
+```
+
+```json
+// AppHost configuration (user secrets locally for the secret one)
+{ "Parameters": { "region": "westeurope" } }
+```
+
+```bash
+dotnet user-secrets set "Parameters:payment-api-key" "dev-key" --project AppHost
+```
+
+- **Local**: values come from AppHost configuration and user secrets. Missing values are prompted for by the dashboard or CLI.
+- **Deployment**: `aspire deploy` resolves parameters for the target environment, either prompting or reading from the environment or CI variables. Secret parameters map to the platform's secret mechanism: `.env` entries for Compose, Kubernetes Secrets, or Container Apps secrets and Key Vault ([08-Deployment.md](08-Deployment.md)).
+- **Services** just read configuration (`IConfiguration` / Options). They don't know or care that Aspire supplied the values ([17-HostingDIConfig](../17-HostingDIConfig/README.md)).
+
+---
+
+## Common bugs
 ### Putting Aspire-managed connection strings in `appsettings.json`
 
 The AppHost injects connection strings; duplicating them in the service's config causes confusion/override surprises. Let the integration read the injected value; don't hardcode it ([05-Integrations.md](05-Integrations.md)).
@@ -99,6 +128,17 @@ The flow is AppHost → service (the AppHost injects config *into* services). Th
 ### Hardcoding environment-specific resources
 
 Branch on `builder.Environment`/`ExecutionContext` (local container vs `AddConnectionString` to a managed resource) instead of hardcoding — keeps the model portable across dev and prod.
+
+---
+
+## Performance notes
+
+Configuration is injected once at service start, through environment variables, so there's no runtime cost. Dynamic configuration still needs a reload-capable provider in the service ([17-HostingDIConfig/10-ConfigReload.md](../17-HostingDIConfig/10-ConfigReload.md)).
+
+## When to use / when to avoid
+
+- **Use** AppHost parameters for every external input, and `secret: true` for anything sensitive.
+- **Avoid** putting secrets in AppHost code or in committed `appsettings.json`, and avoid services reading each other's configuration directly.
 
 ---
 

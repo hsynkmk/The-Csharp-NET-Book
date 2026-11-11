@@ -1,6 +1,6 @@
 # CoreCLR Architecture
 
-## What the runtime is
+## What it is
 
 CoreCLR is the engine that turns your compiled IL into running code and keeps it alive. When you launch a .NET app, a small native host (`dotnet` / your `apphost`) bootstraps the runtime, which then loads your assembly, finds `Main`, JIT-compiles it, and runs it — providing memory management, type loading, exception handling, threading, and interop along the way.
 
@@ -27,6 +27,10 @@ Your process
 ```
 
 This file is the map; the rest of the chapter zooms into each component.
+
+## Why it exists
+
+Most developers never need to know how `dotnet MyApp.dll` turns into running machine code, until startup is slow, an assembly won't load, the wrong runtime version is chosen, or a crash dump points into runtime internals. Knowing the **hosting layers** and the **runtime's components** (type loader, JIT, GC, exception handling, thread management) turns those problems from mysteries into diagnosable steps.
 
 ---
 
@@ -111,6 +115,47 @@ dotnet-dump analyze <dump>
 ```
 
 These SOS commands expose the very structures described in this chapter — method tables, GC heap, threads. The Coding exercises put them to use.
+
+---
+
+## The hosting layers: from `dotnet app.dll` to `Main`
+
+```
+dotnet (muxer)  or  app.exe (apphost)
+   └─ hostfxr            → resolves which runtime version to use (runtimeconfig.json, roll-forward policy)
+       └─ hostpolicy     → builds the probe paths / TPA list from app.deps.json
+           └─ coreclr    → initializes the runtime: GC, type system, JIT, loads System.Private.CoreLib
+               └─ your Main
+```
+
+- **`app.runtimeconfig.json`** names the shared framework(s) and version, roll-forward behavior (`rollForward: LatestMinor`, …) and runtime knobs (`System.GC.Server`, …).
+- **`app.deps.json`** lists dependencies and their paths, which become the *Trusted Platform Assemblies* the default `AssemblyLoadContext` loads from ([04-Assemblies.md](04-Assemblies.md)).
+- **Self-contained** and **single-file** apps carry the runtime themselves, so no global install or version resolution is involved.
+- `DOTNET_ROOT` points the host at a non-default install, and `DOTNET_` environment variables configure runtime behavior (GC, tiering, diagnostics) without code changes.
+
+## Runtime knobs worth knowing
+
+| Setting | Effect |
+|---|---|
+| `DOTNET_TieredCompilation=0` | disable tiering (everything fully optimized up front; slower startup) |
+| `DOTNET_TieredPGO=0` | disable Dynamic PGO (on by default since .NET 8) |
+| `DOTNET_ReadyToRun=0` | ignore R2R code (diagnostics only) |
+| `DOTNET_gcServer=1` / `<ServerGarbageCollection>` | Server GC |
+| `DOTNET_GCHeapHardLimit` | cap the GC heap |
+| `DOTNET_EnableDiagnostics=0` | disable the diagnostics IPC channel (hardening) |
+
+Use them for diagnosis and tuning **after measuring**. Most apps should run on the defaults.
+
+---
+
+## Performance notes
+
+Startup cost splits into host resolution (small), runtime init, assembly loading, type loading and JIT. R2R and AOT attack the JIT part, trimming reduces loading, and fewer and lighter static constructors reduce type initialization ([34-Deployment/06-ReadyToRun.md](../34-Deployment/06-ReadyToRun.md)).
+
+## When to use / when to avoid
+
+- **Use** this knowledge when diagnosing startup, load failures ("could not load file or assembly"), version-selection problems, or runtime crashes.
+- **Avoid** tweaking runtime knobs as a first resort. Profile first, and prefer code or deployment changes (R2R, AOT, fewer dependencies).
 
 ---
 

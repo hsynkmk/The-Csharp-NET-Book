@@ -1,6 +1,6 @@
 # Service Discovery
 
-## Finding services by name, not by URL
+## What it is
 
 In a distributed app, services call each other and connect to backing resources — but hardcoding URLs (`http://localhost:5001`) and connection strings is brittle: ports differ between dev and prod, containers get dynamic addresses, and every environment change means editing config. **Service discovery** replaces hardcoded addresses with **logical names**: a service calls `http://orderapi` and the discovery system resolves that to the real endpoint at runtime. Aspire makes this automatic — the AppHost's `WithReference` ([02-AppHost.md](02-AppHost.md)) injects the resolution data, and ServiceDefaults' discovery client ([03-ServiceDefaults.md](03-ServiceDefaults.md)) resolves names on `HttpClient` calls.
 
@@ -9,6 +9,10 @@ In a distributed app, services call each other and connect to backing resources 
 builder.Services.AddHttpClient<OrderClient>(c => c.BaseAddress = new("http://orderapi"));
 // "http://orderapi" resolves to the real endpoint via service discovery — no hardcoded port/host.
 ```
+
+## Why it exists
+
+Hard-coded URLs and connection strings break the moment a service moves: different ports locally, different hostnames per environment, different endpoints after scaling. **Service discovery** lets services refer to each other by **logical name**, and the environment supplies the actual address. In Aspire the AppHost injects those addresses automatically, so the same code works locally, in tests and in production.
 
 ---
 
@@ -77,8 +81,29 @@ Aspire's `Microsoft.Extensions.ServiceDiscovery` is a **client-side** abstractio
 
 ---
 
-## Common gotchas
+## The mechanics: configuration under the hood
 
+When the AppHost wires `.WithReference(catalog)`, it injects **configuration** into the consuming service as environment variables:
+
+```
+services__catalog__https__0=https://localhost:7123
+services__catalog__http__0=http://localhost:5123
+ConnectionStrings__orders=Host=localhost;Port=54321;Database=orders;Username=...;Password=...
+```
+
+The service-discovery library reads `services:{name}:{endpoint}:{index}` from configuration, and URIs in `HttpClient` are resolved through it:
+
+```csharp
+builder.Services.AddHttpClient<CatalogClient>(c => c.BaseAddress = new Uri("https+http://catalog"));
+// "https+http" = prefer https, fall back to http; "catalog" = the AppHost resource name
+// Named endpoints: "https://_grpc.catalog" targets the endpoint named "grpc"
+```
+
+Because it's plain configuration, you can supply the same keys **without Aspire**, from `appsettings.json`, Kubernetes env vars or App Configuration, and the code doesn't change. In deployed environments the publish step writes the platform's DNS names into those settings ([08-Deployment.md](08-Deployment.md)).
+
+---
+
+## Common bugs
 ### Hardcoding a URL/connection string anyway
 
 Writing `http://localhost:5001` or a literal connection string defeats discovery and breaks across environments. Use the **logical name** (`http://orderapi`, `ConnectionStrings:ordersdb`) and let Aspire inject the real value.
@@ -98,6 +123,17 @@ HTTP name resolution comes from the discovery client wired by ServiceDefaults. A
 ### Assuming a specific port
 
 Aspire assigns ports dynamically; relying on a fixed port is fragile. Resolve by name; if you need a fixed port for an external reason, set it explicitly in the AppHost (`WithHttpEndpoint(port: ...)`).
+
+---
+
+## Performance notes
+
+Resolution happens when connections are created, not per request, and results are cached. It adds negligible overhead compared with hard-coded URLs.
+
+## When to use / when to avoid
+
+- **Use** logical names for every service-to-service call and resource connection in an Aspire app.
+- **Avoid** mixing in hard-coded URLs for some calls. Partial adoption breaks as soon as environments change.
 
 ---
 

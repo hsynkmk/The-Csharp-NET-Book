@@ -1,6 +1,6 @@
 # The Developer Dashboard
 
-## Observability out of the box
+## What it is
 
 When you run the AppHost, Aspire launches a **developer dashboard** — a web UI that shows your entire running app graph: every resource's state, **live logs**, **distributed traces**, **metrics**, and the actual environment variables/connection strings each service received. This is observability ([Ch26](../26-Observability/README.md)) with zero setup: because ServiceDefaults ([03-ServiceDefaults.md](03-ServiceDefaults.md)) exports OpenTelemetry via OTLP to the dashboard, you get a correlated, real-time view of distributed behavior locally — the thing that's usually hardest to see when developing multi-service apps.
 
@@ -88,8 +88,7 @@ Point any OpenTelemetry exporter at `http://localhost:4317` (gRPC) or `:4318` (H
 
 ---
 
-## Common gotchas
-
+## Common bugs
 ### Treating the dev dashboard as production monitoring
 
 The dashboard is for local development — it's in-memory and not a durable, scalable monitoring system. In production, export OpenTelemetry to a real APM ([Ch26](../26-Observability/README.md)); don't rely on the dev dashboard.
@@ -109,6 +108,17 @@ The Resources view shows injected env vars including connection strings/secrets 
 ### Expecting historical data
 
 The dev dashboard shows the current run's telemetry (limited retention); it's not a long-term store. For history/alerting, use a production backend.
+
+---
+
+## Performance notes
+
+The dashboard keeps telemetry **in memory** (or in a local SQLite store in recent versions), with limits on stored items. It's a development tool, not a production telemetry backend.
+
+## When to use / when to avoid
+
+- **Use** it for local development of multi-service apps, and standalone as a quick OTLP viewer for any app.
+- **Avoid** using it as production monitoring. Export to Application Insights, Grafana stacks or other APM backends instead ([26-Observability/07-OpenTelemetry.md](../26-Observability/07-OpenTelemetry.md)).
 
 ---
 

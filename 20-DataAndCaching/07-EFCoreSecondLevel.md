@@ -1,6 +1,6 @@
 # EF Core Second-Level Caching
 
-## Caching query results automatically
+## What it is
 
 EF Core has a **first-level cache** (the change tracker / identity map within one `DbContext` — [Ch19 §03](../19-EFCore/03-ChangeTracking.md)): within a single context, querying the same entity twice returns the tracked instance without a second DB hit. But that cache lives only for the context's (short) lifetime. A **second-level cache** persists query *results* **across** contexts and requests, so identical queries don't re-hit the database — implemented in EF Core via a community interceptor like **EFCoreSecondLevelCacheInterceptor**.
 
@@ -20,6 +20,10 @@ var products = await db.Products.Where(p => p.Active).Cacheable().ToListAsync(ct
 ```
 
 The interceptor caches the materialized results of marked (or, optionally, all) queries, keyed by the generated SQL + parameters, and serves them on identical subsequent queries.
+
+## Why it exists
+
+EF Core's change tracker (the first-level cache) only lives as long as one `DbContext`, typically one request. Applications that run the same read-mostly queries thousands of times per minute (reference data, product catalogs, configuration tables) keep paying for database round trips. A **second-level cache** stores query **results** across contexts and requests. It's attractive, but it's also one of the easiest ways to serve stale or inconsistent data.
 
 ---
 
@@ -79,8 +83,38 @@ The trade-off: EF second-level cache is **transparent** (mark a query `.Cacheabl
 
 ---
 
-## Common gotchas
+## The explicit alternative: cache at the application level with HybridCache
 
+Rather than intercepting every query transparently, many teams cache **specific** read models explicitly, which makes the invalidation rules visible in code:
+
+```csharp
+public sealed class CatalogQueries(ShopDbContext db, HybridCache cache)
+{
+    public ValueTask<IReadOnlyList<CategoryDto>> GetCategoriesAsync(CancellationToken ct) =>
+        cache.GetOrCreateAsync("catalog:categories", async token =>
+            (IReadOnlyList<CategoryDto>)await db.Categories.AsNoTracking()
+                .Select(c => new CategoryDto(c.Id, c.Name)).ToListAsync(token),
+            new HybridCacheEntryOptions { Expiration = TimeSpan.FromMinutes(10) },
+            tags: ["catalog"],
+            cancellationToken: ct);
+}
+
+// On writes that affect the catalog:
+await cache.RemoveByTagAsync("catalog", ct);
+```
+
+You get stampede protection, an L1+L2 (memory + Redis) cache and tag invalidation, and the cached shape is the DTO you actually serve, not tracked entities ([05-HybridCache.md](05-HybridCache.md)).
+
+## If you use a transparent second-level cache
+
+Community interceptor-based packages (for example `EFCoreSecondLevelCacheInterceptor`) cache query results keyed by the SQL and its parameters, and invalidate by table when `SaveChanges` touches that table. Be aware of the limits:
+- **Writes that bypass EF Core** (raw SQL from other services, other apps, `ExecuteUpdate` in some configurations, database triggers) don't invalidate the cache.
+- With several app instances, invalidation must go through a **distributed** cache, or each instance serves its own stale copy.
+- Caching tracked entities shares mutable objects across requests. Cache **no-tracking** results or DTOs only.
+
+---
+
+## Common bugs
 ### Stale cache from out-of-band writes
 
 `ExecuteUpdate`/`ExecuteDelete`, raw SQL, or another application modifying the tables bypass `SaveChanges`, so the interceptor doesn't invalidate → stale results. Use second-level caching only when EF is the sole writer (or invalidate manually).
@@ -100,6 +134,17 @@ Implicit query caching makes "why am I seeing stale data?" harder to diagnose. E
 ### Distributed consistency
 
 With a memory-cache provider, the second-level cache is per-instance (stale across servers). Use a Redis provider for multi-instance consistency.
+
+---
+
+## Performance notes
+
+Cache hits remove the database round trip entirely, which is a big win for hot, read-mostly queries. The cost is memory, serialization (for distributed caches), and invalidation traffic on writes. Measure the hit ratio, because a low hit rate just adds overhead.
+
+## When to use / when to avoid
+
+- **Use** explicit caching (HybridCache) of read models for reference and catalog data, or a transparent second-level cache when the database is written **only** through this app's EF Core.
+- **Avoid** it for frequently written data, data changed by other systems, and anything where staleness causes correctness bugs (balances, inventory counts at checkout).
 
 ---
 

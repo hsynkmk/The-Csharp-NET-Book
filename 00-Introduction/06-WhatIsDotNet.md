@@ -1,6 +1,6 @@
 # What Is .NET?
 
-## The platform, not the language
+## What it is
 
 People say ".NET" to mean several different things. Precisely, **.NET is a development platform** — a set of runtimes, libraries, tools, and frameworks for building and running applications. **C# is a language** that targets that platform (so do F# and Visual Basic). This book covers both: the language in Parts I–II, the platform throughout, and especially in Parts II–IV.
 
@@ -23,6 +23,10 @@ People say ".NET" to mean several different things. Precisely, **.NET is a devel
 ```
 
 When you write C#, the compiler produces **IL** (a CPU-independent bytecode). The runtime loads that IL, JIT-compiles it to native machine code (or, with Native AOT, compiles ahead of time), and executes it with services like garbage collection and a unified type system. Everything above the runtime — collections, file I/O, HTTP, JSON — comes from the **Base Class Library (BCL)**.
+
+## Why it exists
+
+"Learning C#" quickly turns into learning a whole platform: which runtime runs the code, which library provides `HttpClient`, which framework hosts the web app, which SDK builds it. Separating **the language** from **the platform** clarifies what each piece is responsible for. It also explains why the same C# skills transfer from a console tool to a web API, a mobile app or a cloud function.
 
 ---
 
@@ -105,6 +109,29 @@ This is a sharp break from the old .NET Framework, which was Windows-only and cl
 - **Not a language** — that's C#/F#/VB.
 - **Not an IDE** — Visual Studio, VS Code, and Rider are tools *for* .NET, not .NET itself.
 - **Not Mono-only or CoreCLR-only** — modern .NET unifies multiple runtimes under one platform.
+
+---
+
+## Standards and languages
+
+- .NET is specified by **ECMA-335**, the *Common Language Infrastructure* (CLI): the IL instruction set, the **Common Type System** (CTS), metadata and assembly formats. C# is specified by **ECMA-334**. That standard is why several languages interoperate on one runtime.
+- **Languages today**:
+  - **C#** (the primary language, evolving yearly: C# 15 with .NET 11),
+  - **F#** (functional-first, actively developed, ships with the SDK),
+  - **Visual Basic** (supported, but no longer evolving as a language).
+
+  A C# library can be consumed from F# and vice versa, because everything compiles to the same IL and metadata.
+- The **Common Language Specification** (CLS) is the subset of features that all languages must understand. Mark public library APIs `[assembly: CLSCompliant(true)]` if cross-language consumption matters.
+
+## Versions at a glance (November 2026)
+
+| | Current |
+|---|---|
+| Newest release | **.NET 11** (STS) + **C# 15** |
+| Long-term support | **.NET 10** (LTS, until Nov 2028) + C# 14 |
+| Legacy Windows-only | .NET Framework 4.8.1 (supported as part of Windows, no new features) |
+
+See [07-DotNetHistory.md](07-DotNetHistory.md) for how it got here and [11-ModernFeatures](../11-ModernFeatures/README.md) for what each version added.
 
 ---
 

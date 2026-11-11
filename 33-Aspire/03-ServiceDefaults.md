@@ -1,6 +1,6 @@
 # ServiceDefaults
 
-## Cross-cutting concerns, by convention
+## What it is
 
 Every service in a distributed app needs the same plumbing: **OpenTelemetry** (traces/metrics/logs), **health checks**, **HTTP resilience**, and **service discovery**. Wiring these per service, consistently, is tedious and error-prone — one service forgets tracing, another misconfigures health checks, and your observability has holes. Aspire's answer is the **ServiceDefaults** project: a shared library with a single extension method (`AddServiceDefaults()`) that wires all of it by convention. Every service calls it once in `Program.cs`, and they're all instrumented and configured identically.
 
@@ -13,6 +13,10 @@ var app = builder.Build();
 app.MapDefaultEndpoints();      // /health and /alive endpoints
 app.Run();
 ```
+
+## Why it exists
+
+Every service in a distributed system needs the same plumbing: OpenTelemetry for traces, metrics and logs; health endpoints; resilient `HttpClient`s; service discovery. Copy-pasting it into each service drifts quickly, with different exporters, missing health checks and inconsistent timeouts. The **ServiceDefaults** project centralizes those conventions in one place that every service references with a single call.
 
 ---
 
@@ -80,8 +84,40 @@ Together: the AppHost wires services to resources and to each other; ServiceDefa
 
 ---
 
-## Common gotchas
+## What the template's `AddServiceDefaults` contains
 
+```csharp
+public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
+{
+    builder.ConfigureOpenTelemetry();                 // logs + metrics + traces, OTLP exporter when OTEL_EXPORTER_OTLP_ENDPOINT is set
+    builder.AddDefaultHealthChecks();                 // a "self" check tagged "live"
+    builder.Services.AddServiceDiscovery();
+    builder.Services.ConfigureHttpClientDefaults(http =>
+    {
+        http.AddStandardResilienceHandler();          // retry + circuit breaker + timeouts for every HttpClient
+        http.AddServiceDiscovery();                   // resolve "https+http://catalog" style URIs
+    });
+    return builder;
+}
+```
+
+```csharp
+// In each service
+var builder = WebApplication.CreateBuilder(args);
+builder.AddServiceDefaults();
+var app = builder.Build();
+app.MapDefaultEndpoints();     // /health and /alive — mapped only in Development by default
+```
+
+## Customizing for production
+
+- **Health endpoints**: the template maps `/health` and `/alive` only in Development, because exposing them publicly leaks information. Map them for production deliberately, on an internal port or with authorization ([26-Observability/10-HealthChecks.md](../26-Observability/10-HealthChecks.md)).
+- **Exporters**: add `UseAzureMonitor()` or vendor exporters next to OTLP, and register your own `ActivitySource`/`Meter` names so custom telemetry is collected.
+- **Resilience**: the global standard handler suits most clients. Override per client for non-idempotent calls ([22-Resilience/09-HttpResilience.md](../22-Resilience/09-HttpResilience.md)).
+
+---
+
+## Common bugs
 ### Forgetting to call `AddServiceDefaults()`
 
 A service that doesn't call it misses telemetry, health, resilience, and discovery — a blind spot in your distributed app. Every service should call it (and `MapDefaultEndpoints()`).
@@ -101,6 +137,17 @@ Adding your own OpenTelemetry config on top of ServiceDefaults can double-regist
 ### Assuming resilience/discovery without it
 
 Service discovery (`http://servicename`) and HTTP resilience come from ServiceDefaults' `ConfigureHttpClientDefaults`. Without it, named-endpoint resolution and the standard resilience handler aren't applied to your clients.
+
+---
+
+## Performance notes
+
+The defaults add OpenTelemetry instrumentation and resilience handlers, both designed for production overhead levels. Tune trace sampling for high-traffic services so exporters and backends aren't overwhelmed.
+
+## When to use / when to avoid
+
+- **Use** ServiceDefaults in every service of an Aspire solution, even services deployed without Aspire, since it's just a shared library.
+- **Avoid** stuffing business logic or service-specific configuration into it. Keep it to cross-cutting conventions.
 
 ---
 

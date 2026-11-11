@@ -1,6 +1,6 @@
 # WebSockets
 
-## Low-level bidirectional communication
+## What it is
 
 WebSockets provide a **full-duplex** channel over a single long-lived TCP connection — both client and server can send messages anytime, with low overhead (no per-message HTTP headers). It's the transport beneath **SignalR** ([08-SignalR.md](08-SignalR.md)); you use the **raw** WebSocket API directly only when you need low-level control or SignalR's model doesn't fit.
 
@@ -20,6 +20,10 @@ using var ws = new ClientWebSocket();
 await ws.ConnectAsync(new Uri("wss://example.com/ws"), ct);
 await ws.SendAsync(Encoding.UTF8.GetBytes("hello"), WebSocketMessageType.Text, endOfMessage: true, ct);
 ```
+
+## Why it exists
+
+HTTP is request/response: the server can't push data unless the client asks. Real-time features (live dashboards, chat, collaborative editing, game state, trading tickers) need a **persistent, full-duplex connection**. WebSockets upgrade an HTTP connection into exactly that. ASP.NET Core supports raw WebSockets directly, and SignalR builds a higher-level abstraction on top ([08-SignalR.md](08-SignalR.md)).
 
 ---
 
@@ -87,8 +91,57 @@ Like SignalR, raw WebSocket connections are **stateful and instance-bound** — 
 
 ---
 
-## Common gotchas
+## A complete ASP.NET Core echo endpoint
 
+```csharp
+app.UseWebSockets(new WebSocketOptions
+{
+    KeepAliveInterval = TimeSpan.FromSeconds(30),     // server-sent pings keep proxies from closing idle sockets
+});
+
+app.Map("/ws", async (HttpContext ctx, CancellationToken ct) =>
+{
+    if (!ctx.WebSockets.IsWebSocketRequest) { ctx.Response.StatusCode = 400; return; }
+    using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
+
+    var buffer = new byte[4096];
+    while (ws.State == WebSocketState.Open)
+    {
+        // A message may arrive in several frames: loop until EndOfMessage
+        using var message = new MemoryStream();
+        ValueWebSocketReceiveResult r;
+        do
+        {
+            r = await ws.ReceiveAsync(buffer.AsMemory(), ct);
+            if (r.MessageType == WebSocketMessageType.Close)
+            {
+                await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "bye", ct);
+                return;
+            }
+            if (message.Length + r.Count > 64 * 1024) { await ws.CloseAsync(WebSocketCloseStatus.MessageTooBig, null, ct); return; }
+            message.Write(buffer, 0, r.Count);
+        } while (!r.EndOfMessage);
+
+        await ws.SendAsync(message.ToArray(), WebSocketMessageType.Text, endOfMessage: true, ct);
+    }
+});
+```
+
+Rules that keep raw WebSocket code correct:
+- **Loop until `EndOfMessage`**. One message can span several frames.
+- **Cap the message size**, or a client can exhaust memory.
+- **Only one concurrent `SendAsync`** (and one `ReceiveAsync`) per socket is allowed. Serialize sends from multiple producers through a `Channel<T>` or a `SemaphoreSlim` ([08-Concurrency/13-Channels.md](../08-Concurrency/13-Channels.md)).
+- Handle the **close handshake**, and treat abrupt disconnects (`WebSocketException`) as normal.
+
+## Newer conveniences
+
+- **`WebSocketStream`** (.NET 10) exposes a WebSocket as a `Stream`, so stream-based code (serializers, pipelines, compression) can read and write it directly.
+- **Keep-alive timeouts** (`KeepAliveTimeout`, .NET 9+) close connections whose peer stops responding to pings, which detects dead clients.
+- Per-message **compression** can be negotiated (`DangerousDeflateOptions`). The name signals the risk: compressing attacker-influenced data alongside secrets enables CRIME/BREACH-style attacks.
+
+---
+
+## Common bugs
 ### Not handling multi-frame messages
 
 A large message arrives in multiple frames; reading one `ReceiveAsync` may not give the whole message. Loop until `result.EndOfMessage` to assemble it.
@@ -112,6 +165,12 @@ Each WebSocket is a long-lived connection holding resources. A server with no co
 ### Scaling without a backplane
 
 Raw WebSockets are instance-bound — multi-instance broadcast needs your own backplane. SignalR (with Redis/Azure SignalR) solves this; raw WebSockets don't.
+
+---
+
+## Performance notes
+
+Each open WebSocket holds a connection and its buffers for as long as it's open. Plan memory for peak concurrent connections, use pooled buffers, and keep per-connection state small. Behind load balancers, configure **idle timeouts** longer than your keep-alive interval, and enable WebSocket support (many proxies need it explicitly).
 
 ---
 

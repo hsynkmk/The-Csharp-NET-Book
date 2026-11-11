@@ -1,8 +1,12 @@
 # History — From .NET Framework to .NET 10
 
-## Why the history matters
+## What it is
 
 You'll encounter all eras of .NET in real codebases, job descriptions, and Stack Overflow answers. Knowing the lineage tells you which advice is current, what's deprecated, and why some things are named confusingly (looking at you, ".NET Standard"). The short version: **there was Windows-only .NET Framework, then a cross-platform rewrite called .NET Core, and since .NET 5 they merged into one "just .NET."**
+
+## Why it exists
+
+Job postings, Stack Overflow answers, NuGet packages and legacy codebases all mix ".NET Framework", ".NET Core", ".NET Standard" and plain ".NET". Without the history, these look like competing products. With it, they're clearly **one platform's evolution**, and you can tell immediately whether an article, a package or a codebase applies to what you're building today.
 
 ---
 
@@ -110,6 +114,30 @@ The original Framework couldn't evolve fast enough: Windows-only blocked cloud/L
 - **Open source** (community trust and contribution).
 - **Performance** (each release is measurably faster; see [Chapter 32](../32-Performance/README.md)).
 - **Yearly cadence** (predictable, fast feature delivery).
+
+---
+
+## Release and support table (modern .NET)
+
+| Version | Released | Type | End of support |
+|---|---|---|---|
+| .NET Core 3.1 | Dec 2019 | LTS | Dec 2022 |
+| .NET 5 | Nov 2020 | STS | May 2022 |
+| .NET 6 | Nov 2021 | LTS | Nov 2024 |
+| .NET 7 | Nov 2022 | STS | May 2024 |
+| .NET 8 | Nov 2023 | LTS | **Nov 10, 2026** |
+| .NET 9 | Nov 2024 | STS (24 months) | **Nov 10, 2026** |
+| **.NET 10** | Nov 2025 | **LTS** | Nov 2028 |
+| **.NET 11** | Nov 2026 | **STS** (24 months) | ~Nov 2028 |
+| .NET 12 | Nov 2027 (planned) | LTS | — |
+
+Starting with .NET 9, STS releases get **24 months** of support (previously 18), so an STS and the LTS released a year earlier now go out of support at about the same time. Out-of-support releases get **no security fixes**, and running them in production is a compliance and security risk.
+
+## Migrating from .NET Framework
+
+- Tools: the **.NET Upgrade Assistant** (Visual Studio extension and CLI) and **try-convert** for project files. GitHub Copilot app-modernization tooling also assists with upgrades.
+- Typical blockers are WCF server (replace with **CoreWCF** or gRPC/REST), ASP.NET Web Forms (no port, so rewrite in Razor Pages or Blazor), `System.Web`, AppDomains and remoting (redesign), and Windows-only APIs (the **Windows Compatibility Pack** covers many).
+- The strangler approach (incrementally moving endpoints behind a YARP reverse proxy, with **System.Web adapters** to share session and auth) lets large ASP.NET apps migrate without a big-bang rewrite.
 
 ---
 

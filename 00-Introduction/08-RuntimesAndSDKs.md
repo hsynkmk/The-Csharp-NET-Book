@@ -1,6 +1,6 @@
 # The Runtimes — CoreCLR, Mono, Native AOT
 
-## Three runtimes under one platform
+## What it is
 
 "Modern .NET" isn't a single runtime — it's a platform with **multiple runtime implementations**, each tuned for different workloads. They share the same BCL and tooling, so your code is mostly portable across them, but they execute it differently.
 
@@ -11,6 +11,10 @@
 | **Native AOT** | CLI tools, serverless, containers, constrained | Fully ahead-of-time compiled to native |
 
 When you run `dotnet run` on a server or desktop, you're on **CoreCLR**. When you build a MAUI mobile app or a Blazor WebAssembly app, you're on **Mono**. When you publish with `PublishAot=true`, you get **Native AOT**.
+
+## Why it exists
+
+"Write once, run anywhere" hides a practical question: **which runtime executes your code** on a server, a phone, in a browser, or as a native binary? The answer affects startup time, memory, what APIs and features (like reflection) work, and how you debug. Knowing the runtime family behind each workload prevents surprises, such as a library that works on the server but not in Blazor WebAssembly.
 
 ---
 
@@ -92,6 +96,29 @@ Long-running high-throughput server?             → CoreCLR (JIT + PGO wins ste
 The crucial point: **your C#, the BCL, and most NuGet packages are the same** across all three. A `List<T>`, an `HttpClient`, a LINQ query behave identically. The differences are in *how* the code is executed and which advanced features (reflection emit, JIT) are available. This is what "one unified .NET" means in practice — write once, run on the runtime your workload needs.
 
 The main portability caveat is **Native AOT's restrictions** (no runtime codegen, trimming). Code that uses reflection-heavy libraries may run fine on CoreCLR/Mono but break under AOT — which is why the modern ecosystem increasingly uses **source generators** (compile-time codegen) instead of runtime reflection.
+
+---
+
+## Which runtime runs what (as of .NET 11)
+
+| Workload | Runtime |
+|---|---|
+| ASP.NET Core, workers, console, desktop (WPF/WinForms/WinUI) | **CoreCLR** (JIT, optionally R2R) or **Native AOT** |
+| **.NET MAUI** (Android, iOS, Mac Catalyst, Windows) | **CoreCLR by default since .NET 11** (previously Mono on mobile). Apple platforms use precompiled code plus an interpreter, because JIT isn't allowed |
+| **Blazor WebAssembly** | the WebAssembly runtime (Mono-derived, interpreter or AOT-compiled to Wasm) |
+| Serverless / CLI tools / small containers | often **Native AOT** |
+
+The trend is clear: **CoreCLR everywhere**, with Native AOT where startup or size matters, and the Mono-derived runtime remaining mainly for WebAssembly. Your C# and the BCL are the same across all of them. The differences are in startup, dynamic-code support and platform APIs ([12-Runtime](../12-Runtime/README.md), [16-InteropAOT/04-NativeAOT.md](../16-InteropAOT/04-NativeAOT.md)).
+
+## Checking what's installed
+
+```bash
+dotnet --info                 # SDKs, runtimes, OS, RID, and which SDK this directory uses
+dotnet --list-sdks
+dotnet --list-runtimes        # Microsoft.NETCore.App, Microsoft.AspNetCore.App, Microsoft.WindowsDesktop.App
+```
+
+There are three **shared frameworks**: the base runtime, ASP.NET Core and Windows Desktop. A framework-dependent app declares which one it needs in its `runtimeconfig.json`.
 
 ---
 

@@ -1,8 +1,12 @@
 # Performance
 
-## What matters on a device
+## What it is
 
 Client-app performance has different stakes than server performance: users *feel* a slow startup, janky scrolling, or a laggy tap directly, and mobile devices have tighter CPU/memory/battery budgets. The big levers in MAUI are **startup time** (cold launch), **list/scroll smoothness** (virtualization), **image handling** (a top memory culprit), **layout efficiency**, and **build/deployment options** (AOT, trimming, R2R). Most user-perceived problems come from startup, lists, and images.
+
+## Why it exists
+
+Mobile devices have limited CPU, memory and battery, and users abandon apps that start slowly or scroll jankily. MAUI apps add an abstraction layer over native controls, so careless layouts, bindings and images cost more than on desktop. Performance work on MAUI is mostly about **startup**, **list scrolling**, **memory (images)** and **layout depth**.
 
 ---
 
@@ -84,8 +88,39 @@ Profile real devices (not just the fast dev machine/emulator): use platform prof
 
 ---
 
-## Common gotchas
+## .NET 11 runtime changes that affect performance
 
+MAUI now runs on **CoreCLR by default on every platform** (previously Mono on Android and iOS). Apple platforms, which prohibit JIT, use precompiled code plus an interpreter fallback. Re-measure startup and memory after upgrading, because the runtime, its JIT/AOT settings and its diagnostics have all changed. **Native AOT** is opt-in (experimental on Android) for the smallest, fastest-starting builds where your dependencies are trim-safe ([11-ModernFeatures/10-DotNet11.md](../11-ModernFeatures/10-DotNet11.md)).
+
+## Compiled bindings everywhere
+
+```xml
+<ContentPage x:DataType="vm:ProductsViewModel" ...>          <!-- compiled, type-checked, no reflection -->
+  <CollectionView ItemsSource="{Binding Products}">
+    <CollectionView.ItemTemplate>
+      <DataTemplate x:DataType="model:Product">               <!-- set x:DataType on templates too -->
+        <Label Text="{Binding Name}" />
+      </DataTemplate>
+    </CollectionView.ItemTemplate>
+  </CollectionView>
+</ContentPage>
+```
+
+```csharp
+// In C# (.NET 9+): compiled bindings with a lambda instead of a string path
+label.SetBinding(Label.TextProperty, static (ProductViewModel vm) => vm.Name);
+```
+
+Reflection-based (string) bindings are slower and not trim-safe. Enable warnings for non-compiled bindings and fix them.
+
+## Measuring on real devices
+
+- Profile **Release** builds on **physical low-end devices**. Emulators and Debug builds mislead.
+- Use `dotnet-trace` and `dotnet-counters` against the device app (through the diagnostics router), the platform tools (Android Studio profiler, Xcode Instruments), and startup timestamps logged from `MauiProgram` to the first rendered page.
+
+---
+
+## Common bugs
 ### Heavy work on the startup/UI thread
 
 Blocking I/O or large graph construction during launch stalls cold start. Defer non-essential init; keep the first-page critical path small.
@@ -105,6 +140,24 @@ Stacks-in-stacks multiply layout passes. Use `Grid` for 2D structure and flatten
 ### Shipping Debug builds / no AOT/trimming
 
 Debug builds and un-optimized release builds are far slower/larger. Ship Release with AOT/trimming (test trimmed builds for reflection breakage); AOT is required on iOS.
+
+---
+
+## Performance notes
+
+Biggest wins, in order:
+1. fewer and lighter **pages and layouts** at startup (lazy-load the rest),
+2. a virtualized **`CollectionView`** with simple, fixed-size item templates,
+3. **downsampled, cached images**,
+4. compiled bindings,
+5. trimming, and AOT where possible.
+
+Avoid nested `StackLayout`s inside `ScrollView`s and deep layout trees: prefer `Grid`.
+
+## When to use / when to avoid
+
+- **Use** these practices from the first screen. Retrofitting compiled bindings and layout flattening across a large app is costly.
+- **Avoid** premature micro-optimization of view models. Measure startup and scrolling on target devices first.
 
 ---
 

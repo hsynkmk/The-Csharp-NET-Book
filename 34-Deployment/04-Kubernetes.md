@@ -121,14 +121,14 @@ spec:
           startupProbe:   { httpGet: { path: /health/live,  port: 8080 }, failureThreshold: 30, periodSeconds: 2 }
           livenessProbe:  { httpGet: { path: /health/live,  port: 8080 }, periodSeconds: 10 }
           readinessProbe: { httpGet: { path: /health/ready, port: 8080 }, periodSeconds: 5 }
-          lifecycle: { preStop: { sleep: { seconds: 5 } } }   # let endpoint removal propagate before SIGTERM handling
+          lifecycle: { preStop: { sleep: { seconds: 5 } } }   # K8s 1.30+; older clusters: exec ["sleep","5"] (needs a shell)
           securityContext: { runAsNonRoot: true, readOnlyRootFilesystem: true, allowPrivilegeEscalation: false }
 ```
 
 What each .NET-relevant setting does:
 - **`__` in env var names** maps to `:` in configuration ([17-HostingDIConfig/07-IConfiguration.md](../17-HostingDIConfig/07-IConfiguration.md)).
 - **Memory limits**: the GC reads the cgroup limit and sizes its heap to fit (75% by default). With CPU requests below one core, the runtime may pick Workstation-like settings, and DATAS adapts the Server GC heap count.
-- **`terminationGracePeriodSeconds`** must exceed the host's `HostOptions.ShutdownTimeout` (30 s by default since .NET 8) plus the `preStop` delay, so in-flight requests and `BackgroundService`s can finish.
+- **`terminationGracePeriodSeconds`** must exceed the host's `HostOptions.ShutdownTimeout` (30 s by default) plus the `preStop` delay, so in-flight requests and `BackgroundService`s can finish.
 - **Probes** map to the liveness/readiness endpoints ([26-Observability/10-HealthChecks.md](../26-Observability/10-HealthChecks.md)).
 
 ## Scaling and availability
