@@ -48,7 +48,7 @@ builder.Services.AddHttpClient<WeatherClient>(c => c.BaseAddress = new Uri("http
     });
 ```
 
-One line adds Polly-based retry (only safe failures, with backoff/jitter), a circuit breaker (fail fast when the service is down), and timeouts. Note: GETs are idempotent so retry is safe here. ([04-Resilience.md](../22-Resilience/02-Polly.md).)
+One line adds Polly-based retry (only safe failures, with backoff/jitter), a circuit breaker (fail fast when the service is down), and timeouts. Note: GETs are idempotent so retry is safe here. ([04-Resilience.md](../22-Resilience/09-HttpResilience.md).)
 
 </details>
 

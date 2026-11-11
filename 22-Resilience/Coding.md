@@ -99,7 +99,7 @@ builder.Services.AddHttpClient<ApiClient>(c => c.BaseAddress = new Uri("https://
     });
 ```
 
-One line gives the full pipeline (total timeout → retry → breaker → per-attempt timeout) pre-tuned for HTTP, with built-in telemetry — prefer this over hand-building for `HttpClient`. ([03-ResiliencePipeline.md](03-ResiliencePipeline.md), [Ch09 §04](02-Polly.md).)
+One line gives the full pipeline (total timeout → retry → breaker → per-attempt timeout) pre-tuned for HTTP, with built-in telemetry — prefer this over hand-building for `HttpClient`. ([03-ResiliencePipeline.md](03-ResiliencePipeline.md), [Ch09 §04](09-HttpResilience.md).)
 
 </details>
 

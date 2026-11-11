@@ -9,7 +9,7 @@ builder.Services.AddHttpClient<ApiClient>(c => c.BaseAddress = new Uri("https://
     .AddStandardResilienceHandler();   // retry + circuit breaker + timeout + rate limiter, sensible defaults
 ```
 
-> This is the HTTP-specific application; the broader resilience patterns (and `Microsoft.Extensions.Resilience`/Polly in general) are **[Chapter 11](README.md)**. This file focuses on resilient `HttpClient`.
+> This is the HTTP-specific application of the patterns in this chapter. Each strategy is covered on its own in [04-Retry.md](04-Retry.md), [05-CircuitBreaker.md](05-CircuitBreaker.md), [06-Timeout.md](06-Timeout.md) and [07-Hedging.md](07-Hedging.md), and pipelines in general in [02-Polly.md](02-Polly.md) and [03-ResiliencePipeline.md](03-ResiliencePipeline.md). This file focuses on a resilient `HttpClient` (package `Microsoft.Extensions.Http.Resilience`). The `HttpClient` plumbing is in [21-NetworkingHttp/03-IHttpClientFactory.md](../21-NetworkingHttp/03-IHttpClientFactory.md).
 
 ---
 
@@ -27,7 +27,17 @@ Outbound request →
   → the actual HTTP call
 ```
 
-It's a `DelegatingHandler` ([03-DelegatingHandlers.md](../21-NetworkingHttp/04-DelegatingHandlers.md)) under the hood, composing Polly strategies. Customize the defaults:
+It's a `DelegatingHandler` ([21-NetworkingHttp/04-DelegatingHandlers.md](../21-NetworkingHttp/04-DelegatingHandlers.md)) under the hood, composing Polly v8 strategies. The defaults:
+
+| Strategy | Default |
+|---|---|
+| Rate limiter | concurrency limiter: 1,000 permits, queue of 0 |
+| Total request timeout | 30 s |
+| Retry | 3 retries, exponential backoff with jitter, base delay 2 s; handles 5xx, 408, 429, `HttpRequestException`, timeout rejections; honors `Retry-After` |
+| Circuit breaker | opens when the failure ratio is ≥ 10% over a 30 s sampling window (minimum throughput 100), breaks for 5 s |
+| Attempt timeout | 10 s per try |
+
+(The defaults are documented with the `Microsoft.Extensions.Http.Resilience` package. Check the docs for your package version before relying on exact numbers.) Customize them:
 
 ```csharp
 .AddStandardResilienceHandler(o => {
@@ -118,7 +128,19 @@ builder.Services.AddResiliencePipeline("custom", builder => {
 });
 ```
 
-The standard handler covers most needs; use a custom pipeline ([Ch11](README.md)) when you need specific strategies/ordering, fallbacks, or hedging (racing duplicate requests). Order matters (e.g., timeout inside retry vs outside).
+For a custom HTTP pipeline, use `AddResilienceHandler("name", builder => ...)` on the `IHttpClientBuilder`. It takes the same Polly strategies, with HTTP-aware defaults for what counts as a failure.
+
+The standard handler covers most needs. Build a custom pipeline ([03-ResiliencePipeline.md](03-ResiliencePipeline.md)) when you need specific strategies or ordering, or fallbacks. Order matters: a timeout **inside** the retry limits each attempt, while a timeout **outside** limits the whole operation.
+
+### The standard hedging handler
+
+For latency-sensitive, idempotent reads, `AddStandardHedgingHandler()` sends a second (and third) request if the first one is slow. It can also route attempts to **different endpoints**, and the first response wins ([07-Hedging.md](07-Hedging.md)). Don't combine it with `AddStandardResilienceHandler` on the same client.
+
+### Per-client and per-request control
+
+- Resilience handlers are configured **per named or typed client**. One client can be resilient while another (a non-idempotent payment POST) isn't.
+- `RemoveAllResilienceHandlers()` (Microsoft.Extensions.Http.Resilience 9.0+) strips handlers that a shared default (`ConfigureHttpClientDefaults`) added to every client, for the one client that must not retry.
+- Disable retries for unsafe methods with `o.Retry.DisableForUnsafeHttpMethods()` (POST, PATCH, PUT, DELETE, CONNECT), or `o.Retry.DisableFor(HttpMethod.Post)`.
 
 ---
 
@@ -158,4 +180,4 @@ If the total timeout is less than (attempts × (attempt timeout + backoff)), ret
 - **Timeouts** (per-attempt + total) bound waits so slow dependencies don't exhaust resources; **fallbacks** enable graceful degradation where acceptable.
 - The standard handler suits most cases; build custom Polly pipelines ([Ch11](README.md)) for specific strategies/ordering. Don't hand-roll resilience as a delegating handler.
 
-→ Next: [05-Authentication.md](../21-NetworkingHttp/05-Authentication.md)
+→ Back to [Chapter 22 README](README.md)

@@ -116,7 +116,7 @@ This lifetime nuance is the main gotcha with handlers — they're long-lived (po
 | Logging/metrics | ✓ | built-in factory telemetry + custom handler |
 | Correlation propagation | ✓ | automatic `traceparent` (for W3C) |
 
-For **resilience** specifically (retry, circuit breaker, timeout), don't hand-roll a `DelegatingHandler` — use the standard resilience handler ([04-Resilience.md](../22-Resilience/02-Polly.md)), which is a well-tested Polly-based handler. Use custom delegating handlers for **auth, correlation, domain-specific logging/metrics, and request/response transformation**.
+For **resilience** specifically (retry, circuit breaker, timeout), don't hand-roll a `DelegatingHandler` — use the standard resilience handler ([04-Resilience.md](../22-Resilience/09-HttpResilience.md)), which is a well-tested Polly-based handler. Use custom delegating handlers for **auth, correlation, domain-specific logging/metrics, and request/response transformation**.
 
 ---
 
@@ -151,4 +151,4 @@ If a handler short-circuits (returns its own response), ensure the response is w
 - Handlers are **pooled and rotated** (long-lived, not per-request) — access per-request state via `IHttpContextAccessor`, not a captured scoped field (the main gotcha).
 - For **resilience** (retry/circuit breaker/timeout), prefer the **standard resilience handler** ([04](../22-Resilience/02-Polly.md)) over a hand-rolled handler; use custom handlers for auth/correlation/domain concerns.
 
-→ Next: [04-Resilience.md](../22-Resilience/02-Polly.md)
+→ Next: [04-Resilience.md](../22-Resilience/09-HttpResilience.md)

@@ -110,7 +110,7 @@ Typed clients give you: a clean API surface (methods like `GetReposAsync`, not r
 
 ## Integrating handlers and resilience
 
-The factory is the integration point for **delegating handlers** (cross-cutting concerns — [03-DelegatingHandlers.md](04-DelegatingHandlers.md)) and **resilience** (retry/circuit breaker — [04-Resilience.md](../22-Resilience/02-Polly.md)):
+The factory is the integration point for **delegating handlers** (cross-cutting concerns — [03-DelegatingHandlers.md](04-DelegatingHandlers.md)) and **resilience** (retry/circuit breaker — [04-Resilience.md](../22-Resilience/09-HttpResilience.md)):
 
 ```csharp
 builder.Services.AddHttpClient<GitHubClient>(...)

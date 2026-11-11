@@ -2,7 +2,7 @@
 
 ## The DI-integrated resilience stack (.NET 8+)
 
-`Microsoft.Extensions.Resilience` is Microsoft's resilience layer built **on Polly v8**, integrated with dependency injection, configuration, and telemetry. It provides the **named pipeline** registration ([02-Polly.md](02-Polly.md)) and the **standard resilience handler** for HTTP ([Ch09 §04](02-Polly.md)). Think of it as "Polly, wired into the .NET host" — the recommended way to apply resilience in modern apps.
+`Microsoft.Extensions.Resilience` is Microsoft's resilience layer built **on Polly v8**, integrated with dependency injection, configuration, and telemetry. It provides the **named pipeline** registration ([02-Polly.md](02-Polly.md)) and the **standard resilience handler** for HTTP ([Ch09 §04](09-HttpResilience.md)). Think of it as "Polly, wired into the .NET host" — the recommended way to apply resilience in modern apps.
 
 ```csharp
 // Register a named pipeline (DI-integrated, configurable, telemetry-enabled)
@@ -38,7 +38,7 @@ It's the same Polly strategies, but managed by the host: pipelines are named/reu
 
 ## The standard resilience handler (HTTP)
 
-For `HttpClient`, the package's headline feature is the pre-configured handler ([Ch09 §04](02-Polly.md)):
+For `HttpClient`, the package's headline feature is the pre-configured handler ([Ch09 §04](09-HttpResilience.md)):
 
 ```csharp
 builder.Services.AddHttpClient<ApiClient>()
@@ -98,7 +98,7 @@ Resilience parameters from config (retry counts, timeouts) should be validated a
 ## Summary
 
 - **`Microsoft.Extensions.Resilience`** is Polly v8 integrated with the .NET host — **DI-registered named pipelines** (`AddResiliencePipeline` + `ResiliencePipelineProvider`), **config-bound** settings, and **built-in telemetry** — the recommended way to apply resilience.
-- It powers the HTTP **`AddStandardResilienceHandler`** (the one-liner for outbound HTTP resilience — [Ch09 §04](02-Polly.md)).
+- It powers the HTTP **`AddStandardResilienceHandler`** (the one-liner for outbound HTTP resilience — [Ch09 §04](09-HttpResilience.md)).
 - **Bind resilience parameters to configuration** (per-environment tuning, startup-validated) and rely on its **automatic metrics/traces** (retry counts, circuit state) flowing to OpenTelemetry ([Ch12](../26-Observability/README.md)).
 - Build/register pipelines **once** (shared circuit state); prefer this package over hand-rolled Polly for DI/config/observability.
 

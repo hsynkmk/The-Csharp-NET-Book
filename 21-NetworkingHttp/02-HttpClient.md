@@ -97,7 +97,7 @@ cts.CancelAfter(TimeSpan.FromSeconds(5));
 var r = await client.GetAsync(url, cts.Token);
 ```
 
-`HttpClient.Timeout` is a blunt instrument (whole-request, per-client). For granular control, use a **`CancellationToken`** per request (forward the request's token so a disconnected client cancels the outbound call) and link it with a timeout CTS. A timeout surfaces as `TaskCanceledException`/`TimeoutException`. (Resilience-based timeouts in [04-Resilience.md](../22-Resilience/02-Polly.md).)
+`HttpClient.Timeout` is a blunt instrument (whole-request, per-client). For granular control, use a **`CancellationToken`** per request (forward the request's token so a disconnected client cancels the outbound call) and link it with a timeout CTS. A timeout surfaces as `TaskCanceledException`/`TimeoutException`. (Resilience-based timeouts in [04-Resilience.md](../22-Resilience/09-HttpResilience.md).)
 
 ---
 

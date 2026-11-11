@@ -71,7 +71,7 @@ public class OrdersController(OrderService.OrderServiceClient client) {
 }
 ```
 
-`AddGrpcClient` registers a strongly-typed client that integrates with `IHttpClientFactory` ([02-IHttpClientFactory.md](03-IHttpClientFactory.md)) — so it gets handler pooling, delegating handlers (auth — [05-Authentication.md](05-Authentication.md)), and resilience ([04-Resilience.md](../22-Resilience/02-Polly.md)). The generated client method is a normal `async` call that handles serialization and the HTTP/2 transport.
+`AddGrpcClient` registers a strongly-typed client that integrates with `IHttpClientFactory` ([02-IHttpClientFactory.md](03-IHttpClientFactory.md)) — so it gets handler pooling, delegating handlers (auth — [05-Authentication.md](05-Authentication.md)), and resilience ([04-Resilience.md](../22-Resilience/09-HttpResilience.md)). The generated client method is a normal `async` call that handles serialization and the HTTP/2 transport.
 
 ---
 

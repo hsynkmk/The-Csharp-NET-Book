@@ -15,7 +15,7 @@
 | [01-HttpClient.md](02-HttpClient.md) | The big picture: HttpRequestMessage, HttpResponseMessage, SocketsHttpHandler. |
 | [02-IHttpClientFactory.md](03-IHttpClientFactory.md) | Why singletons leak sockets, how the factory pools handlers, named and typed clients. |
 | [03-DelegatingHandlers.md](04-DelegatingHandlers.md) | The handler chain: logging, retry, auth, metrics. |
-| [04-Resilience.md](../22-Resilience/02-Polly.md) | `AddStandardResilienceHandler` (.NET 8+), Polly integration. |
+| [04-Resilience.md](../22-Resilience/09-HttpResilience.md) | `AddStandardResilienceHandler` (.NET 8+), Polly integration. |
 | [05-Authentication.md](05-Authentication.md) | Bearer tokens, OAuth client credentials, certificate auth. |
 | [06-Sockets.md](06-Sockets.md) | Raw TCP, UDP, when you need to drop below HTTP. |
 | [07-gRPC.md](07-gRPC.md) | grpc-dotnet — unary, server-streaming, client-streaming, bidirectional; interceptors. |

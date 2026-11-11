@@ -8,6 +8,32 @@
 
 ---
 
+## Choose the highest-level tool first
+
+Most "I need crypto" moments in an application are already solved by a higher-level, audited component. Those components handle exactly what hand-rolled crypto gets wrong: key management, rotation, salting and timing-safe comparison. Go down this list only as far as you must:
+
+```
+Protect a cookie / token / short app secret?      → IDataProtection        (23-Security/08-DataProtection.md)
+Store user passwords / manage accounts?           → ASP.NET Core Identity  (23-Security/02-AspNetIdentity.md)
+Login, SSO, issuing tokens?                       → an identity provider via OIDC (23-Security/04-OAuth-OIDC.md)
+Secrets at rest (connection strings, API keys)?   → a secret store (Key Vault) + config provider (17-HostingDIConfig/13-Secrets.md)
+Data in transit?                                  → TLS (HTTPS, mTLS), not application crypto
+Secure random token / key?                        → RandomNumberGenerator            ↓ primitives from here on
+Hash a password yourself?                         → slow salted KDF (PBKDF2/Argon2), but prefer Identity
+Encrypt data yourself?                            → AES-GCM (AEAD), but prefer Data Protection
+```
+
+| Need | Use (not raw crypto) |
+|---|---|
+| Protect cookies, antiforgery, reset/confirmation tokens, short secrets | [`IDataProtection`](../23-Security/08-DataProtection.md): authenticated encryption with managed, rotating keys |
+| User accounts and password storage | [ASP.NET Core Identity](../23-Security/02-AspNetIdentity.md): salted KDF hashing, lockout, secure tokens |
+| Login / SSO / token issuance | [An IdP via OIDC](../23-Security/04-OAuth-OIDC.md): outsource it entirely |
+| Secrets at rest | [Key Vault + configuration](../17-HostingDIConfig/13-Secrets.md) |
+
+Reaching for raw `AesGcm`, `SHA256` or `Rfc2898DeriveBytes` should be **rare and deliberate**. The rest of this file covers those primitives for when no higher-level tool fits, and so you can review code that uses them.
+
+---
+
 ## Secure random — `RandomNumberGenerator`
 
 For **anything secret** (keys, salts, tokens, nonces), use the CSPRNG, never `Random`:
@@ -122,6 +148,17 @@ Use **ECDSA/ECDH** (smaller, faster) for new systems where possible; RSA where r
 
 ---
 
+## TLS: encryption in transit
+
+Encrypting data **in transit** is the job of TLS, not of application code:
+- Use **TLS 1.2 or 1.3**. Let Kestrel, a reverse proxy or the load balancer terminate it ([18-AspNetCore/01-FirstApp.md](../18-AspNetCore/01-FirstApp.md), [34-Deployment](../34-Deployment/README.md)). Don't pin protocol versions in code; the OS defaults track best practice.
+- **Validate certificates** on outbound calls. Never ship `ServerCertificateCustomValidationCallback = (_, _, _, _) => true` ([21-NetworkingHttp/01-SystemNet.md](../21-NetworkingHttp/01-SystemNet.md)).
+- For service-to-service calls, **mutual TLS (mTLS)** authenticates both ends.
+
+Don't hand-encrypt HTTP payloads to "secure" them when TLS already does it correctly. Application-level encryption is for data **at rest**, or for end-to-end requirements that TLS doesn't cover (for example a payload that passes through intermediaries you don't trust).
+
+---
+
 ## Clearing secrets from memory
 
 Sensitive bytes linger in memory until GC. Zero them when done:
@@ -161,6 +198,14 @@ Catastrophic — breaks confidentiality. Fresh random nonce per message.
 ### MD5/SHA-1 for security
 
 Broken/weak. Use SHA-256+ (or only for non-security checksums).
+
+### Hand-rolling instead of using Data Protection / Identity / an IdP
+
+The most common and most expensive mistake. Hand-assembled crypto that *looks* correct (a fast password hash, a reused nonce, a `==` comparison, a predictable token, no key rotation) passes every test and gets exploited later. Use the audited high-level tools.
+
+### Hand-encrypting over the network
+
+TLS already encrypts in transit. A home-made payload encryption scheme on top usually adds risk, not security.
 
 ### Rolling your own crypto / key management
 
