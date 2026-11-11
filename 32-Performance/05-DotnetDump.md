@@ -1,6 +1,6 @@
 # dotnet-dump
 
-## Inspecting the heap and call stacks
+## What it is
 
 **`dotnet-dump`** captures a **memory dump** of a .NET process — a snapshot of everything in memory at one instant: the managed heap (every object), thread stacks, and runtime state — and then lets you analyze it with **SOS-style commands** (`dumpheap`, `dumpobj`, `gcroot`, `clrstack`). It's the tool for **memory problems** (what's on the heap, why isn't it collected — i.e., **leaks**) and for **hangs/crashes** (what were the threads doing). Where `dotnet-trace` gives a *time* profile ([04-DotnetTrace.md](04-DotnetTrace.md)), `dotnet-dump` gives a *snapshot* — the contents of memory, frozen.
 
@@ -8,6 +8,10 @@
 dotnet-dump collect --process-id 1234          # capture a dump (creates core_xxxx)
 dotnet-dump analyze core_1234                  # open the interactive analysis prompt
 ```
+
+## Why it exists
+
+Some questions can only be answered by looking at the process's **state** at a moment in time. What's holding 4 GB of memory? Why are all 200 thread-pool threads blocked? What was every thread doing when the app hung? Why did it crash? A dump captures that state so you can analyze it after the fact, safely, on another machine, without keeping the broken process alive.
 
 ---
 
@@ -95,8 +99,46 @@ A dump is a **point-in-time snapshot** — perfect for "what is the state of mem
 
 ---
 
-## Common gotchas
+## Essential SOS commands
 
+```text
+> dumpheap -stat                     # types by count and total size: the starting point for memory
+> dumpheap -type MyApp.Order -min 1000
+> gcroot <address>                   # why is this object alive? (reference chain to a root)
+> eeheap -gc                         # GC heap segments/regions and sizes
+> gcheapstat                         # per-generation sizes (LOH/POH included)
+> finalizequeue                      # objects waiting for finalization (a stuck finalizer = leak)
+> clrthreads                         # managed threads, lock counts, exceptions
+> clrstack -all                      # managed stacks of every thread
+> parallelstacks                     # merged stacks: "180 threads are in Task.Wait at …"
+> dumpasync                          # pending async state machines (who awaits what)
+> syncblk                            # Monitor/lock ownership: who holds the lock everyone waits for
+> threadpool                         # pool configuration, queue length, worker counts
+> pe                                 # print the current thread's exception
+```
+
+## Automatic dumps on crash
+
+Configure the runtime to write a dump when the process crashes, so you don't have to reproduce the crash:
+
+```bash
+export DOTNET_DbgEnableMiniDump=1
+export DOTNET_DbgMiniDumpType=2                       # 1 mini, 2 heap, 4 full
+export DOTNET_DbgMiniDumpName=/dumps/core.%e.%p       # mount a volume here in containers
+export DOTNET_EnableCrashReport=1                     # also write a JSON crash report (Linux/macOS); .NET 11 adds in-process crash-report logging
+```
+
+`dotnet-monitor` (a sidecar or agent) can also collect dumps and traces **on triggers**, for example when memory crosses a threshold or CPU stays high, and expose them over an HTTP API. That's the production-grade way to automate diagnostics in Kubernetes.
+
+## Analyzing elsewhere
+
+- **Visual Studio** opens dumps (`.dmp` on Windows, and Linux core dumps from .NET apps) with the Parallel Stacks and Tasks windows and a managed memory view.
+- **WinDbg** with the SOS extension offers the same commands with native power on Windows.
+- Analyze a Linux dump **on Linux** (or in a matching container) with `dotnet-dump analyze`, using the same .NET runtime version. Mismatched runtimes are the most common "SOS can't load" problem.
+
+---
+
+## Common bugs
 ### Dump size and pause
 
 A full dump captures the whole heap — it can be **large** (gigabytes for a big process) and briefly **pauses** the process. Plan for the size/pause on production captures.
@@ -116,6 +158,12 @@ A single dump shows current state, not what's *growing*. Capture **two dumps ove
 ### Symbol/version mismatch
 
 Analysis needs the right runtime/symbols. Analyze with a compatible SOS/runtime version (the `dotnet-dump` tooling generally handles this, but mismatches cause unreadable stacks).
+
+---
+
+## Performance notes
+
+Writing a full dump suspends the process for the duration of the write. That can be seconds for multi-GB heaps, so in production take dumps from an instance removed from the load balancer if you can. Dumps contain **all process memory, including secrets and personal data**, so store and share them with the same care as production databases.
 
 ---
 

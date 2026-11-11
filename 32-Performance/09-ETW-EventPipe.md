@@ -1,6 +1,6 @@
 # ETW and EventPipe
 
-## The tracing infrastructure underneath
+## What it is
 
 Every diagnostic tool in this chapter sits on top of a **tracing infrastructure** that emits and collects runtime events. On Windows that's **ETW (Event Tracing for Windows)**; cross-platform it's **EventPipe** (built into the .NET runtime). Understanding this layer explains *how* the tools work, *why* some are Windows-only (PerfView — [06-PerfView.md](06-PerfView.md)) and others cross-platform (`dotnet-trace` — [04-DotnetTrace.md](04-DotnetTrace.md)), and how to emit your **own** events that show up in traces. The runtime and BCL publish a rich stream of events (GC, JIT, exceptions, thread-pool, HTTP, EF Core) via **EventSource** ([Ch14 §03](../14-BCL/03-Diagnostics.md)), which these pipes carry to collectors.
 
@@ -12,6 +12,10 @@ Your code / runtime / BCL  ── emit events via ──▶  EventSource
                           │                                            │
                     PerfView, WPA, ...                    dotnet-trace/counters/dump, VS, ...
 ```
+
+## Why it exists
+
+Every .NET diagnostic tool sits on top of an **event stream**: `dotnet-counters`, `dotnet-trace`, PerfView, the VS profiler, Application Insights and OpenTelemetry's runtime instrumentation all read events published by the runtime, the BCL and your code. Knowing the plumbing (which events exist, how to enable them, and the difference between Windows ETW and cross-platform EventPipe) lets you collect exactly the data a problem needs instead of guessing.
 
 ---
 
@@ -71,8 +75,70 @@ Both consume the **same `EventSource` events**; they differ in reach (ETW sees t
 
 ---
 
-## Common gotchas
+## Well-known providers
 
+| Provider | Contents |
+|---|---|
+| `Microsoft-Windows-DotNETRuntime` | GC, JIT, exceptions, contention, thread pool, loader, type load (keywords select subsets) |
+| `Microsoft-DotNETCore-SampleProfiler` | CPU stack samples (EventPipe) |
+| `System.Runtime` | runtime counters (EventCounters / Metrics) |
+| `Microsoft-AspNetCore-Server-Kestrel` | connection and request events |
+| `Microsoft.AspNetCore.Hosting` | request start/stop, counters |
+| `System.Net.Http`, `System.Net.Sockets`, `System.Net.NameResolution`, `System.Net.Security` | HTTP requests, connections, DNS, TLS handshakes |
+| `Microsoft-Diagnostics-DiagnosticSource` | bridges `DiagnosticSource`/`Activity` events into EventPipe |
+| *your* `EventSource` / `Meter` | custom domain events and metrics |
+
+```bash
+# Only GC + exceptions from the runtime (keywords 0x1 = GC, 0x8000 = Exception), verbose level
+dotnet-trace collect -p 1234 --providers Microsoft-Windows-DotNETRuntime:0x8001:5
+# HTTP client internals + DNS
+dotnet-trace collect -p 1234 --providers System.Net.Http,System.Net.NameResolution
+```
+
+## Consuming events in-process: `EventListener`
+
+You don't need an external tool to read runtime events. An **`EventListener`** subscribes from inside the app, which is useful for tests or for forwarding specific events into your logs:
+
+```csharp
+sealed class GcListener : EventListener
+{
+    protected override void OnEventSourceCreated(EventSource source)
+    {
+        if (source.Name == "Microsoft-Windows-DotNETRuntime")
+            EnableEvents(source, EventLevel.Informational, (EventKeywords)0x1);   // GC keyword
+    }
+    protected override void OnEventWritten(EventWrittenEventArgs e)
+    {
+        if (e.EventName == "GCStart_V2") Console.WriteLine($"GC #{e.Payload![0]} gen {e.Payload[1]}");
+    }
+}
+```
+
+Out of process, the **`Microsoft.Diagnostics.NETCore.Client`** library opens EventPipe sessions programmatically, and **`TraceEvent`** parses them. These are the building blocks of every `dotnet-*` tool, and you can use them to build a custom monitoring agent.
+
+## Writing a good `EventSource`
+
+```csharp
+[EventSource(Name = "MyCompany-Orders")]
+sealed class OrdersEventSource : EventSource
+{
+    public static readonly OrdersEventSource Log = new();
+    [Event(1, Level = EventLevel.Informational)]
+    public void OrderPlaced(int orderId, double amount) { if (IsEnabled()) WriteEvent(1, orderId, amount); }
+}
+```
+
+Rules:
+- use a **singleton**,
+- give each event a stable **ID** that matches its `WriteEvent` call,
+- use primitive parameters,
+- guard expensive argument building with `IsEnabled()`.
+
+For new **metrics**, prefer `System.Diagnostics.Metrics` (`Meter`), and for **traces** prefer `ActivitySource`, because both export natively to OpenTelemetry ([26-Observability](../26-Observability/README.md)). Use `EventSource` for high-volume diagnostic events.
+
+---
+
+## Common bugs
 ### Expecting ETW tools on Linux
 
 ETW (and PerfView) are **Windows-only**. On Linux/macOS/containers, use **EventPipe**-based `dotnet-*` tools. Trying to use ETW cross-platform simply won't work.
@@ -88,6 +154,17 @@ Hand-written `EventSource` types have rules (event IDs, `WriteEvent` argument or
 ### Over-collecting
 
 Enabling verbose providers/keywords floods the trace and adds overhead. Select only the providers/keywords you need for the investigation.
+
+---
+
+## Performance notes
+
+Events cost almost nothing when no session is listening (`IsEnabled()` is false). Enabled at verbose levels with stacks on every event (allocation ticks, every contention event), they can add significant overhead. Choose providers and keywords narrowly, and sample allocation events.
+
+## When to use / when to avoid
+
+- **Use** EventPipe-based tools (`dotnet-trace`, `dotnet-counters`, `EventListener`) everywhere, especially in Linux containers. Use ETW (PerfView, WPR) on Windows when you need kernel events, other processes, or blocked-time analysis.
+- **Avoid** writing custom `EventSource`s for things `ILogger`, `Meter` or `ActivitySource` already model better. Keep EventSource for low-level, high-frequency diagnostics.
 
 ---
 

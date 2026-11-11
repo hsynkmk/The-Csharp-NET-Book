@@ -1,6 +1,6 @@
 # Visual Studio Profiler
 
-## The integrated profiling experience
+## What it is
 
 The **Visual Studio Profiler** (Diagnostic Tools / Performance Profiler) is the **integrated** performance experience — profiling without leaving the IDE, with results linked directly to your source code. It bundles several **tools** you pick per session: **CPU Usage**, **.NET Object Allocation**, **Memory Usage** (snapshots), **Database** (EF Core/ADO.NET queries), and more. For developers already in Visual Studio, it's the **most convenient** profiler — friendlier than PerfView ([06-PerfView.md](06-PerfView.md)), with click-to-source navigation — making it the natural choice for everyday profiling during development.
 
@@ -8,6 +8,10 @@ The **Visual Studio Profiler** (Diagnostic Tools / Performance Profiler) is the 
 Debug → Performance Profiler (Alt+F2)  →  pick tools  →  run  →  analyze
 Tools: CPU Usage | .NET Object Allocation | Memory Usage | Database | Events | ...
 ```
+
+## Why it exists
+
+Most performance work happens at a developer's desk, against a reproduction of a slow endpoint or a memory-hungry operation. Switching to a separate tool, exporting traces and hunting down symbols slows that loop down. The Visual Studio profiler keeps it inside the IDE: profile, click the hot frame, land on the line of code, change it, profile again. Its specialized tools (Database, .NET Async, File I/O, .NET Counters) also catch problem classes that a plain CPU sampler can't show clearly, such as N+1 queries or async gaps.
 
 ---
 
@@ -58,8 +62,32 @@ For a developer at their desk diagnosing a slow request or allocation issue, the
 
 ---
 
-## Common gotchas
+## Running a profiling session
 
+- **Without the debugger** (recommended for numbers): `Debug → Performance Profiler…` (Alt+F2), choose the tools, start. Make sure the configuration is **Release**. The profiler launches the app un-debugged, so timings are realistic.
+- **Attach to a running process**: in the Performance Profiler choose *Change Target → Running Process*. This is useful for a service you started separately, or for IIS / IIS Express.
+- **ASP.NET Core / executable targets**: point it at a launch profile, an `.exe`, or an installed app package.
+- **From the command line / CI**: `VSDiagnostics.exe` (shipped with Visual Studio) can start and stop collection agents and writes a `.diagsession` you open later in VS. That's handy on a test machine without a full IDE session.
+- **Results** are saved as **`.diagsession`** files. Keep them: you can reopen them, share them, and **compare** two CPU-usage sessions to see what changed.
+
+### Insights and BenchmarkDotNet integration
+
+- **Auto insights** flag known patterns (for example excessive string concatenation, `async` overhead, or LINQ in a hot path) directly in the CPU and allocation views.
+- **BenchmarkDotNet diagnosers for Visual Studio**: add `[CPUUsageDiagnoser]` / `[DotNetObjectAllocDiagnoser]` (package `Microsoft.VisualStudio.DiagnosticsHub.BenchmarkDotNetDiagnosers`) to a benchmark class. Each benchmark run then produces a `.diagsession`, so a micro-benchmark result comes with its full profile ([02-BenchmarkDotNet.md](02-BenchmarkDotNet.md)).
+
+### Other tools worth knowing
+
+| Tool | Use it for |
+|---|---|
+| **File I/O** | which files are read or written, how often, and how long it takes |
+| **.NET Counters** | the same runtime counters as `dotnet-counters` ([03](03-DotnetCounters.md)), graphed during the session |
+| **Events Viewer** | raw `EventSource`/ETW events, such as exceptions, GC events and custom events |
+| **.NET Async** | each async activity's start/stop and duration, to find slow awaits and gaps where nothing ran |
+| **Instrumentation** | exact call counts and durations: precise, but much higher overhead than sampling |
+
+---
+
+## Common bugs
 ### Profiling Debug builds
 
 Debug disables optimizations and skews results. Profile **Release** for accurate numbers (the profiler warns about this) — [01-Mindset.md](01-Mindset.md).
@@ -79,6 +107,17 @@ As with any profiler, read the **hot path** and distinguish inclusive vs exclusi
 ### Expecting PerfView-level depth
 
 The VS profiler is convenient but less deep than PerfView for GC/allocation internals. For the hardest GC problems, escalate to PerfView ([06](06-PerfView.md)).
+
+---
+
+## Performance notes
+
+Sampling (CPU Usage) adds only a few percent of overhead. Allocation tracking and instrumentation can slow the app several-fold and distort relative timings, so use them to find **what** allocates or **how often** something is called, not for absolute timing. For realistic numbers profile **Release**, without the debugger, with a warm app.
+
+## When to use / when to avoid
+
+- **Use** it for day-to-day profiling on Windows during development: slow requests, allocation hot spots, N+1 queries (Database tool), async gaps.
+- **Avoid** it for production and Linux targets (use `dotnet-trace`/`dotnet-counters`, [03](03-DotnetCounters.md)–[05](05-DotnetDump.md)) and for the deepest GC internals or intermittent issues that need triggers (use PerfView, [06](06-PerfView.md)).
 
 ---
 

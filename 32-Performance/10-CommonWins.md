@@ -1,8 +1,12 @@
 # Common Wins — The Usual Suspects
 
-## Where the bottlenecks actually are
+## What it is
 
 After profiling enough .NET apps, the same culprits recur. This file catalogs the **usual suspects** — high-frequency, high-impact problems you'll find again and again — so that once a profiler ([04-DotnetTrace.md](04-DotnetTrace.md), [05-DotnetDump.md](05-DotnetDump.md)) points you at a hot spot, you recognize the pattern and know the fix. **Still measure first** ([01-Mindset.md](01-Mindset.md)) — but these are where the wins usually are. They cluster into a few themes: **allocations/GC pressure**, **database access**, **async misuse**, and **doing avoidable work**.
+
+## Why it exists
+
+Most .NET performance problems in real systems are **not exotic**. The same handful of causes show up again and again: allocation churn, database round trips, async misuse, missing caching, and work that doesn't need doing. Knowing these patterns tells you where to look first after profiling, and which fixes usually pay off most. It's not a substitute for measurement, just a prioritized checklist for what the profile shows.
 
 ---
 
@@ -81,8 +85,39 @@ Most real-world .NET performance wins come from these five themes — but **whic
 
 ---
 
-## Common gotchas
+## 6. Serialization and string handling
 
+- Use **System.Text.Json source generation** (`JsonSerializerContext`) on hot API paths. It skips reflection-based metadata building, starts faster, and allocates less ([15-IO/05-SystemTextJson.md](../15-IO/05-SystemTextJson.md)).
+- **Reuse `JsonSerializerOptions`**. A new instance per call rebuilds its metadata cache, a classic 10×-slower bug.
+- Stream large payloads (`SerializeAsync` to the response stream, `DeserializeAsyncEnumerable`) instead of building giant strings.
+- Avoid string concatenation in loops, use `StringBuilder`/`string.Create`, and use `StringComparison.Ordinal` for non-linguistic comparisons ([01-Fundamentals/03-StringsAndChars.md](../01-Fundamentals/03-StringsAndChars.md)).
+
+## 7. Collections and lookups
+
+- Use `Dictionary`/`HashSet` instead of `List.Contains`/`First(x => ...)` in loops. O(n²) hides easily in innocent-looking code.
+- **Presize** collections when the count is known (`new List<T>(n)`, `[with(capacity: n), ..]` in C# 15).
+- Freeze read-mostly lookup tables (`FrozenDictionary`, .NET 8+) built once at startup ([07-Collections/10-FrozenCollections.md](../07-Collections/10-FrozenCollections.md)).
+
+## 8. Logging and diagnostics overhead
+
+- Use message templates or `[LoggerMessage]` source-generated logging, never interpolated strings, so disabled levels cost nothing ([17-HostingDIConfig/14-LoggingPrimer.md](../17-HostingDIConfig/14-LoggingPrimer.md)).
+- Don't log full request/response bodies on hot paths.
+- **Exceptions are expensive**. Don't use them for control flow (`int.TryParse`, not `try { int.Parse }`). A high exception rate in `dotnet-counters` is a red flag.
+
+## 9. HTTP clients and connections
+
+- Use **`IHttpClientFactory`** or a long-lived `HttpClient`. A `new HttpClient()` per request exhausts sockets and repeats DNS and TLS work ([21-NetworkingHttp/03-IHttpClientFactory.md](../21-NetworkingHttp/03-IHttpClientFactory.md)).
+- Enable response compression, HTTP/2 multiplexing, and connection pooling defaults. Avoid synchronous `HttpClient` calls.
+
+## 10. Platform defaults you get for free
+
+- **Upgrade the runtime.** Each .NET release brings JIT, GC and BCL improvements: .NET 10's escape analysis and devirtualization, .NET 11's further JIT work ([11-ModernFeatures/08-DotNet10Runtime.md](../11-ModernFeatures/08-DotNet10Runtime.md)).
+- Server GC with **DATAS** suits services. **ReadyToRun** or **Native AOT** improves startup ([34-Deployment](../34-Deployment/README.md)).
+- **Output caching** and **HybridCache** remove whole classes of repeated work ([20-DataAndCaching](../20-DataAndCaching/README.md)).
+
+---
+
+## Common bugs
 ### Fixing a "usual suspect" that isn't the bottleneck
 
 These are *likely* culprits, not *certain* ones. Optimizing string concat when the bottleneck is an N+1 query wastes effort. **Profile first**; match the fix to the proven hot spot.
@@ -102,6 +137,17 @@ Caching everything causes stale-data bugs and memory growth. Cache what's *prove
 ### Re-measuring skipped
 
 After applying a fix, **re-measure** to confirm it helped (and didn't regress). An "optimization" that doesn't move the metric should be reverted ([01-Mindset.md](01-Mindset.md)).
+
+---
+
+## Performance notes
+
+Rough order of impact in typical web services: **database round trips and query shape** ≫ **network calls without caching** > **allocation churn and serialization** > **CPU-bound algorithmic issues** > micro-optimizations. Measure your own system, because this ranking is a heuristic, not a rule.
+
+## When to use / when to avoid
+
+- **Use** this list *after* profiling, to recognize what a hot spot is and pick a fix.
+- **Avoid** applying it blindly. Rewriting code that isn't on a hot path adds complexity with no benefit ([01-Mindset.md](01-Mindset.md)).
 
 ---
 

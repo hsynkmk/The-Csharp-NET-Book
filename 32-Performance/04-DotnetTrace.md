@@ -1,6 +1,6 @@
 # dotnet-trace
 
-## Where does the time (and allocation) go?
+## What it is
 
 Once `dotnet-counters` ([03-DotnetCounters.md](03-DotnetCounters.md)) tells you *what kind* of problem you have (CPU, allocations), **`dotnet-trace`** tells you *where* — it captures a **trace** of a running process (CPU samples, allocation events, and other EventPipe events — [09-ETW-EventPipe.md](09-ETW-EventPipe.md)) that you analyze to find the **hot methods** and **call stacks** consuming time or memory. It's the cross-platform CPU/allocation profiler that needs no IDE and works on production processes, including in containers.
 
@@ -9,6 +9,10 @@ dotnet-trace collect --process-id 1234                                   # defau
 dotnet-trace collect -p 1234 --duration 00:00:30 -o trace.nettrace        # 30s capture
 dotnet-trace collect -p 1234 --providers Microsoft-DotNETCore-SampleProfiler
 ```
+
+## Why it exists
+
+Counters tell you *that* CPU is high or the GC is busy. A **trace** tells you *which code* is responsible. `dotnet-trace` captures CPU samples, allocation samples, GC and runtime events, and arbitrary providers through EventPipe from any .NET process on any OS, without installing a profiler or restarting the app. That makes it the standard way to profile in containers and on Linux.
 
 ---
 
@@ -79,8 +83,38 @@ For "where's my CPU/allocation going on a Linux container," `dotnet-trace` is th
 
 ---
 
-## Common gotchas
+## Profiles, providers and startup tracing
 
+```bash
+dotnet-trace list-profiles                          # built-in presets
+dotnet-trace collect -p 1234 --profile cpu-sampling # default: CPU samples + basic runtime events
+dotnet-trace collect -p 1234 --profile gc-verbose   # GC events + allocation ticks (allocation hot spots)
+dotnet-trace collect -p 1234 --profile gc-collect   # GC events only: very low overhead
+dotnet-trace collect -p 1234 --duration 00:00:30    # time-boxed
+dotnet-trace collect --format speedscope -p 1234    # write a speedscope file directly
+
+# Trace from process start (startup analysis): launch the app under the tool
+dotnet-trace collect --providers Microsoft-Windows-DotNETRuntime -- dotnet MyApp.dll
+```
+
+Newer versions of the tool add `collect-linux`, which on Linux captures native (kernel) samples alongside managed events, similar to `perf`. Check `dotnet-trace --help` for your version.
+
+## Where to open the `.nettrace`
+
+| Viewer | Strength |
+|---|---|
+| **Visual Studio** | open via File → Open; CPU and allocation views with source navigation |
+| **PerfView** (Windows) | the deepest analysis: grouping/folding, GC stats, diff ([06](06-PerfView.md)) |
+| **speedscope.app** | flame graphs in the browser, from any OS (`--format speedscope`) |
+| **TraceEvent** library | scripted analysis in your own tooling |
+
+## Containers
+
+As with `dotnet-counters`, the tool connects through the diagnostics socket in `/tmp`. Use `kubectl exec` (if the image contains the tool), a sidecar sharing `/tmp`, or `kubectl debug` with an ephemeral container. Copy the `.nettrace` out with `kubectl cp` for analysis.
+
+---
+
+## Common bugs
 ### Tracing an idle app
 
 A trace captured while the app isn't doing the relevant work shows nothing useful. Capture **under realistic load**, during the slow operation.
@@ -100,6 +134,17 @@ Too short a window gives few samples (noisy); too long produces huge files. Capt
 ### Forgetting it's statistical
 
 Sampling is probabilistic — rare methods may not appear, and exact counts aren't precise. It's excellent for finding *dominant* hot spots, less so for precise call counts (use instrumentation/BenchmarkDotNet for that).
+
+---
+
+## Performance notes
+
+CPU sampling costs a few percent, which is acceptable in production for a short window. `gc-verbose` with allocation ticks costs more. `--duration` and focused providers keep both overhead and file size down.
+
+## When to use / when to avoid
+
+- **Use** it to find **where** CPU time or allocations go in a running app, especially on Linux and in containers, and to trace startup.
+- **Avoid** it for "what's on the heap right now" (use a dump/gcdump, [05](05-DotnetDump.md)) and for comparing two implementations precisely (use BenchmarkDotNet, [02](02-BenchmarkDotNet.md)).
 
 ---
 
