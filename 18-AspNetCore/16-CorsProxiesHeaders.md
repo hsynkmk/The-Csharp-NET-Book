@@ -151,8 +151,6 @@ Here a script runs only if it comes from your origin or carries this response's 
 
 `frame-ancestors 'none'` stops other sites from putting your page in a frame to steal clicks. It replaces the older `X-Frame-Options`. You don't need `X-XSS-Protection` any more; browsers removed the feature behind it.
 
-The [SecurityBook](https://github.com/hsynkmk/SecurityBook) explains the attacks behind these headers in more depth.
-
 ---
 
 ## Common bugs
