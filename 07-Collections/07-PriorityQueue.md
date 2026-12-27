@@ -45,7 +45,7 @@ pq.Enqueue("second", 2);
 
 pq.Count;             // 3
 pq.Peek();             // "first" — the element with min priority
-pq.PeekPriority();     // 1
+pq.TryPeek(out _, out int top);   // top == 1 — the way to read the priority without removing
 
 pq.Dequeue();          // "first"
 pq.TryDequeue(out var elem, out var prio);   // try variant
@@ -249,8 +249,7 @@ This makes PriorityQueue **dramatically more memory-efficient** than tree-based 
 ## What it doesn't have
 
 `PriorityQueue<TElement, TPriority>` is intentionally minimal. It lacks:
-- **Update key / Decrease key** — no direct way to "change the priority of an enqueued item." Workaround: enqueue a new entry, skip stale ones on dequeue.
-- **Remove by element** — no `Remove(elem)`. Workaround: mark the element as deleted (lazy deletion), skip on dequeue.
+- **Update key / Decrease key** — no direct method. Since .NET 9 you can `Remove(element, out _, out _)` and enqueue it again with the new priority, but `Remove` searches the whole heap, so it's **O(n)**. In a hot loop, enqueue a new entry and skip stale ones on dequeue instead.
 - **Iterate in priority order** — `foreach` gives you elements in heap-array order, NOT sorted. To iterate sorted, copy to an array + sort, or repeatedly Dequeue (destructive).
 
 These omissions keep the API small and the implementation tight. For more features, third-party heap libraries exist.
@@ -272,10 +271,11 @@ These omissions keep the API small and the implementation tight. For more featur
 |---|---|
 | Enqueue | O(log n) |
 | Dequeue | O(log n) |
-| Peek / PeekPriority | O(1) |
+| Peek / TryPeek | O(1) |
 | Count | O(1) |
 | EnqueueRange (k items) | O(k + log n) via heapify |
-| Contains / Remove | not supported (use a separate set) |
+| Remove (.NET 9+) | O(n) — searches the whole heap |
+| Contains | not supported (use a separate set) |
 
 For top-K from a stream of N: O(N log K) — much faster than sort-and-take when K is small.
 

@@ -203,7 +203,7 @@ public sealed class TempFile : IDisposable {
     private string? _path;
 
     public TempFile() {
-        _path = Path.GetTempFileName();
+        _path = System.IO.Path.GetTempFileName();   // full name: this class has its own 'Path' property
     }
 
     public string Path => _path ?? throw new ObjectDisposedException(nameof(TempFile));

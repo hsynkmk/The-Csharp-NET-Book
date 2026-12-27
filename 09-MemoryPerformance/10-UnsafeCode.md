@@ -203,7 +203,7 @@ Direct reinterpretation. No unsafe keyword — but you still have to be careful 
 
 ```csharp
 [LibraryImport("mylib", EntryPoint = "process")]
-private static partial unsafe int Process(byte* data, int length);
+private static unsafe partial int Process(byte* data, int length);   // inside a partial class
 
 byte[] buffer = new byte[1024];
 unsafe {

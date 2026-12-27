@@ -112,16 +112,17 @@ Saves a few characters. Tiny win, but pleasant.
 ## `^` (index from end) in initializers
 
 ```csharp
-int[] arr = new int[10];
-arr[^1] = 99;       // set last element
-arr[^2] = 98;
+public class Countdown {
+    public int[] Buffer { get; } = new int[4];
+}
 
-var dict = new Dictionary<int, string> {
-    [^1] = "last",   // ⚠ — only works on indexable types; varies
+var c = new Countdown {
+    Buffer = { [^1] = 0, [^2] = 1, [^3] = 2, [^4] = 3 }   // C# 13: ^ inside an object initializer
 };
+// c.Buffer is { 3, 2, 1, 0 }
 ```
 
-C# 13 extended where the `^` index can appear. Mostly subtle — array indexing already supported it.
+`arr[^1] = 99` as a normal statement has worked since C# 8. C# 13 added it to **object initializers**, for types you can index from the end, such as arrays.
 
 ---
 

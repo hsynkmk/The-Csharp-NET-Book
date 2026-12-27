@@ -42,9 +42,8 @@ Add validation if needed:
 ```csharp
 public record Person(string FirstName, string LastName, int Age) {
     public string FullName => $"{FirstName} {LastName}";
-    public Person {
-        if (Age < 0) throw new ArgumentOutOfRangeException(nameof(Age));
-    }
+    public int Age { get; init; } =
+        Age >= 0 ? Age : throw new ArgumentOutOfRangeException(nameof(Age));
 }
 ```
 
@@ -184,8 +183,8 @@ public string Describe(object obj) => obj switch {
     int n and > 0        => "positive",
     int                  => "negative",
     string s             => $"string of length {s.Length}",
-    int[] []             => "empty array",
-    int[] [var single]   => $"single [{single}]",
+    int[] and []         => "empty array",
+    int[] and [var single] => $"single [{single}]",
     int[] arr            => $"array of {arr.Length}",
     _                    => "unknown",
 };

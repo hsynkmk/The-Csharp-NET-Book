@@ -303,7 +303,7 @@ A regex source generator might emit the constructor body initializing regex stat
 ### Q25. User-defined compound assignment — why?
 
 ```csharp
-public static Counter operator +=(Counter c, int n) { c.Value += n; return c; }
+public void operator +=(int n) => Value += n;   // instance method, returns void
 ```
 
 For mutable reference types where `+=` should modify in-place instead of allocating a new instance. Useful for matrix/big-number types where allocation is expensive.

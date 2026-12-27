@@ -41,9 +41,8 @@ var discounted = price with { Amount = 7.99m };   // non-destructive update; pri
 // record with validation and computed members
 public record Order(int Id, IReadOnlyList<LineItem> Items) {
     public decimal Total => Items.Sum(i => i.Price);   // computed, no stored state
-    public Order {
-        if (Id <= 0) throw new ArgumentOutOfRangeException(nameof(Id));
-    }
+    public int Id { get; init; } =
+        Id > 0 ? Id : throw new ArgumentOutOfRangeException(nameof(Id));
 }
 ```
 

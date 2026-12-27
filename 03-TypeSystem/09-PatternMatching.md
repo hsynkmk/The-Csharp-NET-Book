@@ -11,7 +11,7 @@ string Describe(object o) => o switch {
     int n => $"non-negative int {n}",
     string { Length: 0 } => "empty string",
     string s => $"string '{s}'",
-    int[] [1, 2, ..] => "int array starting with 1, 2",
+    int[] and [1, 2, ..] => "int array starting with 1, 2",
     Point(0, 0) => "origin",
     _ => $"some {o.GetType().Name}"
 };

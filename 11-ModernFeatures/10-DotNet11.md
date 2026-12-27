@@ -89,13 +89,18 @@ There's no headline GC feature in .NET 11. The changes are a fix for machines wi
 ```csharp
 // Run a command and capture its output in one call
 var result = await Process.RunAndCaptureTextAsync("git", ["status", "--porcelain"]);
+Console.WriteLine($"{result.ExitStatus.ExitCode}: {result.StandardOutput}");
 
-// Stream output line by line
-await foreach (var line in Process.ReadAllLinesAsync("dotnet", ["--list-sdks"]))
-    Console.WriteLine(line);
+// Stream output line by line (an instance method: both streams must be redirected)
+var start = new ProcessStartInfo("dotnet", ["--list-sdks"]) {
+    RedirectStandardOutput = true, RedirectStandardError = true
+};
+using var process = Process.Start(start)!;
+await foreach (var line in process.ReadAllLinesAsync())
+    Console.WriteLine(line.StandardError ? $"ERR {line.Content}" : line.Content);
 ```
 
-New members include `Process.RunAndCaptureTextAsync`, `Process.ReadAllLinesAsync`, `Process.StartAndForget`, `Process.WaitForExitStatusAsync`, `Process.Signal(PosixSignal)`, `ProcessStartInfo.StartSuspended`, `ProcessStartInfo.InheritedHandles` and `SafeProcessHandle.Resume()`. They replace the classic, deadlock-prone pattern of redirecting stdout/stderr and reading them in the wrong order. (Check the exact overloads in the API reference; the calls above show the shape.) See [14-BCL/03-Diagnostics.md](../14-BCL/03-Diagnostics.md).
+New static methods: `Run`, `RunAsync`, `RunAndCaptureText`, `RunAndCaptureTextAsync` and `StartAndForget`. New instance methods: `ReadAllText`, `ReadAllLines`, `WaitForExitStatus` (each with an `Async` version) and `Signal(PosixSignal)`. `ProcessStartInfo` gains `KillOnParentExit`, `StartDetached`, `StartSuspended` and `InheritedHandles`. They replace the classic, deadlock-prone pattern of redirecting stdout/stderr and reading them in the wrong order. See [14-BCL/03-Diagnostics.md](../14-BCL/03-Diagnostics.md).
 
 ### Compression and streams
 

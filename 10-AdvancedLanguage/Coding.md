@@ -146,22 +146,21 @@ Write a method that writes an HTTP/1.1 200 OK response with a JSON body, **zero 
 <details><summary>Solution</summary>
 
 ```csharp
-public static async Task WriteJsonResponseAsync(Stream stream, string body) {
-    // Write static parts as UTF-8 spans
-    await stream.WriteAsync("HTTP/1.1 200 OK\r\n"u8);
-    await stream.WriteAsync("Content-Type: application/json\r\n"u8);
-    await stream.WriteAsync("Content-Length: "u8);
+public static async Task WriteJsonResponseAsync(PipeWriter output, string body, CancellationToken ct = default) {
+    WriteHead(output, Encoding.UTF8.GetByteCount(body));   // BYTES, not body.Length: "é" is 2 bytes
+    Encoding.UTF8.GetBytes(body, output);                  // encodes straight into the pipe's buffers
+    await output.FlushAsync(ct);
+}
 
-    Span<byte> lenBuf = stackalloc byte[16];
-    if (Encoding.UTF8.TryGetBytes(body.Length.ToString(), lenBuf, out int written)) {
-        await stream.WriteAsync(lenBuf[..written]);
-    }
+// A normal method: spans can't live across an await.
+private static void WriteHead(PipeWriter output, int contentLength) {
+    output.Write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: "u8);
 
-    await stream.WriteAsync("\r\n\r\n"u8);
+    Span<byte> digits = output.GetSpan(11);
+    contentLength.TryFormat(digits, out int written);
+    output.Advance(written);
 
-    // Body
-    byte[] bodyBytes = Encoding.UTF8.GetBytes(body);   // one allocation
-    await stream.WriteAsync(bodyBytes);
+    output.Write("\r\n\r\n"u8);
 }
 ```
 
@@ -278,8 +277,8 @@ public static IEnumerable<(string Key, string? Value)> Parse(string input) {
         var result = trimmed switch {
             "" => default,
             var p when p.IndexOf('=') is int idx && idx >= 0 =>
-                (p[..idx].Trim(), p[(idx + 1)..].Trim() as string?),
-            var p => (p, null as string?)
+                (p[..idx].Trim(), (string?)p[(idx + 1)..].Trim()),
+            var p => (p, (string?)null)
         };
         if (result != default) yield return result;
     }

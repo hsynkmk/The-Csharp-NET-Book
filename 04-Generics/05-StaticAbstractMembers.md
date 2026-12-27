@@ -141,7 +141,7 @@ public static class MathHelpers {
 int i = MathHelpers.Sum(new[] { 1, 2, 3 });            // works
 double d = MathHelpers.Sum(new[] { 1.5, 2.5 });        // works
 decimal m = MathHelpers.Sum(new[] { 1.5m, 2.5m });     // works
-MyMoney mm = MathHelpers.Sum(new[] { /* MyMoney */ }); // works if MyMoney : INumber<MyMoney>
+MyMoney mm = MathHelpers.Sum(new MyMoney[] { a, b });  // works if MyMoney : INumber<MyMoney>
 ```
 
 `INumber<T>` requires all the static abstract operators (`+`, `-`, `*`, `/`, `<`, etc.) plus `Zero`, `One`, `MinValue`, etc. The BCL implements `INumber<T>` for every built-in numeric type — so generic math is opt-in for users but works out of the box with primitives.

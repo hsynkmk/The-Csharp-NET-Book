@@ -76,9 +76,8 @@ Transfer(toAccount, fromAccount, 100m, "USD");   // bug: arguments transposed, c
 ```csharp
 public readonly record struct AccountId(string Value);
 public readonly record struct Money(decimal Amount, string Currency) {
-    public Money {
-        if (Amount < 0) throw new ArgumentOutOfRangeException(nameof(Amount));
-    }
+    public decimal Amount { get; init; } =
+        Amount >= 0 ? Amount : throw new ArgumentOutOfRangeException(nameof(Amount));
 }
 
 public void Transfer(AccountId from, AccountId to, Money amount) { ... }

@@ -10,7 +10,7 @@
 2. **`Optional` for "maybe absent" return values** — but not for fields or parameters. It's the idiomatic "no null" signal.
 3. **Favor immutability:** `final` fields, `record`s for data, `List.of`/unmodifiable collections. Constructor injection over field injection.
 4. **Exceptions:** prefer **unchecked** for programming errors; use checked only when the caller can meaningfully recover. Don't swallow `InterruptedException`. (See [02-Fundamentals](02-Fundamentals.md), [09-Concurrency](09-Concurrency.md).)
-5. **The book to read is *Effective Java* (Bloch)** — it's the Java equivalent of "Framework Design Guidelines" + "C# in Depth" rolled together. **Lombok** is widely used to cut boilerplate.
+5. **The book to read is *Effective Java* (Bloch)** — it plays the role that the .NET design guidelines play for C#. **Lombok** is widely used to cut boilerplate.
 
 ---
 

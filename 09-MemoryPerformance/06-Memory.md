@@ -233,7 +233,7 @@ public class NativeMemoryManager : MemoryManager<byte> {
     }
 
     public override unsafe Span<byte> GetSpan() => new Span<byte>(_ptr, _length);
-    public override MemoryHandle Pin(int elementIndex = 0) {
+    public override unsafe MemoryHandle Pin(int elementIndex = 0) {
         return new MemoryHandle(_ptr + elementIndex);
     }
     public override void Unpin() { /* no-op for our case */ }

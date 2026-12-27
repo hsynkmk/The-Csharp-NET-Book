@@ -36,7 +36,7 @@ public class Worker(IOptions<WorkerOptions> options)
 var n = config.GetValue<int>("Worker:MaxReties");   // typo → silently returns the default 0
 
 // ✓ typed, validated, testable, intent-revealing
-public class Worker(IOptions<WorkerOptions> o) { var n = o.Value.MaxRetries; }
+public class Worker(IOptions<WorkerOptions> o) { private readonly int _retries = o.Value.MaxRetries; }
 
 // Trivial to test, with no configuration plumbing:
 var worker = new Worker(Options.Create(new WorkerOptions { MaxRetries = 5 }));
@@ -61,10 +61,10 @@ The key decision is *which accessor to inject*. They differ in lifetime and in h
 
 ```csharp
 // IOptions<T>: singleton, value fixed at first access (the common case)
-public class A(IOptions<WorkerOptions> o) { var v = o.Value; }
+public class A(IOptions<WorkerOptions> o) { WorkerOptions Current => o.Value; }
 
 // IOptionsSnapshot<T>: scoped, fresh per request (request-scoped services only)
-public class B(IOptionsSnapshot<WorkerOptions> o) { var v = o.Value; }
+public class B(IOptionsSnapshot<WorkerOptions> o) { WorkerOptions Current => o.Value; }
 
 // IOptionsMonitor<T>: singleton, current value plus change callback
 public sealed class C : IDisposable

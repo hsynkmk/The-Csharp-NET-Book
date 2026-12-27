@@ -145,11 +145,14 @@ Pair Rent + Return automatically:
 ```csharp
 public sealed class PooledArray<T> : IDisposable {
     private T[]? _array;
-    public Span<T> Span { get; }
+    private readonly int _size;
+
+    // Computed on each call: a class can't store a Span<T> in a field.
+    public Span<T> Span => _array.AsSpan(0, _size);
 
     public PooledArray(int size) {
         _array = ArrayPool<T>.Shared.Rent(size);
-        Span = _array.AsSpan(0, size);
+        _size = size;
     }
 
     public void Dispose() {

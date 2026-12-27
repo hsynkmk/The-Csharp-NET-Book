@@ -374,7 +374,7 @@ public abstract class Repository<T> where T : class {
 
 public class UserRepo : Repository<User> {
     public UserRepo(DbContext db) : base(db) { }
-    public override Task<User?> GetAsync(int id) => Db.Users.FindAsync(id);
+    public override Task<User?> GetAsync(int id) => Db.Set<User>().FindAsync(id).AsTask();   // FindAsync returns ValueTask
 }
 ```
 

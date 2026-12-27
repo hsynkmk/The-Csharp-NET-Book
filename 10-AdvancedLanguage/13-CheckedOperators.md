@@ -37,9 +37,12 @@ C# picked unchecked as the default for performance. You opt into checked where i
 ### Expression form
 
 ```csharp
-int a = checked(int.MaxValue + 1);   // throws
-int b = unchecked(int.MaxValue + 1);  // wraps
+int max = int.MaxValue;
+int a = checked(max + 1);     // throws
+int b = unchecked(max + 1);   // wraps
 ```
+
+The examples use a variable on purpose. When **all** operands are constants, the compiler does the calculation itself, and `checked(int.MaxValue + 1)` is a compile-time error (CS0220) instead of an exception.
 
 Apply to a single expression.
 
@@ -75,11 +78,14 @@ Common in financial / safety domains. Defaults to `false` (unchecked) for most p
 Integer arithmetic that produces a value outside the type's range:
 
 ```csharp
+int max = int.MaxValue, min = int.MinValue, thousand = 1000;
+long big = long.MaxValue;
+
 checked {
-    int x = int.MaxValue + 1;       // throws — overflow on add
-    int y = (int)long.MaxValue;     // throws — overflow on cast
-    byte z = (byte)1000;            // throws — overflow on narrowing cast
-    int w = 0 - int.MinValue;       // throws — overflow on negation (MinValue can't be positive)
+    int x = max + 1;                // throws — overflow on add
+    int y = (int)big;               // throws — overflow on cast
+    byte z = (byte)thousand;        // throws — overflow on narrowing cast
+    int w = -min;                   // throws — overflow on negation (MinValue has no positive twin)
 }
 ```
 
@@ -94,9 +100,10 @@ The throw happens at the operation site. Use a try/catch (or let it propagate).
 - **Bitwise operations**: `&`, `|`, `^`, `<<`, `>>` don't overflow check (they're not arithmetic in the same sense).
 
 ```csharp
+decimal top = decimal.MaxValue;
 checked {
     double d = double.MaxValue * 2;   // = double.PositiveInfinity (no throw)
-    decimal m = decimal.MaxValue + 1; // throws (decimal always checks)
+    decimal m = top + 1;              // throws (decimal always checks)
     int s = -1 << 31;                  // works (bitwise; no overflow check)
 }
 ```
@@ -154,15 +161,18 @@ For domain types that wrap numeric data (Money, Vector, Matrix), you might want:
 
 Library authors expose both; consumers pick based on need.
 
-Required by the **generic math** interfaces:
+The **generic math** interfaces declare both forms. The checked one has a default that simply calls the unchecked one:
 
 ```csharp
-public interface ICheckedArithmetic<T> {
-    static abstract T operator checked +(T a, T b);
+// simplified from System.Numerics
+public interface IAdditionOperators<TSelf, TOther, TResult>
+    where TSelf : IAdditionOperators<TSelf, TOther, TResult>? {
+    static abstract TResult operator +(TSelf left, TOther right);
+    static virtual  TResult operator checked +(TSelf left, TOther right) => left + right;
 }
 ```
 
-If your type implements `INumber<T>`, you must provide checked operators for full conformance. Lets generic algorithms opt-in to overflow checking:
+So a type that implements `INumber<T>` isn't forced to write checked operators. If it doesn't, its arithmetic silently isn't checked in a `checked` block. Provide them if your type can overflow, and generic algorithms can opt in:
 
 ```csharp
 public static T Sum<T>(IEnumerable<T> source) where T : INumber<T> {

@@ -261,10 +261,11 @@ For shorter, embarrassingly-parallel work, prefer `Task.Run` or `Parallel.For` â
 
 ## TPL Dataflow
 
-`System.Threading.Tasks.Dataflow` is a separate library for **complex pipelines**:
+`System.Threading.Tasks.Dataflow` (part of .NET, no package needed) builds **complex pipelines** out of blocks:
 
 ```csharp
-var transform = new TransformBlock<int, string>(async i => (await DownloadAsync(i)).Length);
+var transform = new TransformBlock<int, string>(async i => await DownloadAsync(i),
+    new ExecutionDataflowBlockOptions { MaxDegreeOfParallelism = 4, BoundedCapacity = 20 });
 var action = new ActionBlock<string>(s => Process(s));
 transform.LinkTo(action, new DataflowLinkOptions { PropagateCompletion = true });
 
@@ -278,7 +279,7 @@ Blocks: TransformBlock, ActionBlock, BroadcastBlock, BufferBlock, BatchBlock, Jo
 
 Used for high-throughput data pipelines. More complex than Channels but more featureful for branching/merging dataflow.
 
-For most code, Channels are simpler and sufficient.
+For most code, Channels are simpler and sufficient. The full pipeline walkthrough is in [21-DataflowAndRx.md](21-DataflowAndRx.md).
 
 ---
 

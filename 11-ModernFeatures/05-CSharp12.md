@@ -163,8 +163,9 @@ This is **library-side** machinery; application code doesn't write interceptors 
 ```csharp
 public class C {
     public string Name { get; } = "";
-    [Required(nameof(Name))]   // C# 12: nameof an instance member inside its own type's attribute
-    public string ValidatedName { get; set; } = "";
+
+    [Description($"Compares with {nameof(Name.Length)}")]   // C# 12: a member OF an instance member (Name.Length)
+    public int MaxLength { get; set; }
 }
 ```
 

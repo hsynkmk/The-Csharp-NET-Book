@@ -197,10 +197,12 @@ Mostly used for large structs in performance code. Rarely matters for small type
 void Process(ref readonly BigStruct s) { ... }
 ```
 
-Same effect as `in` but the caller **must** spell out `ref readonly` at the call site, making the by-reference intent explicit:
+The method gets a read-only reference, as with `in`. The difference is at the call site: the argument should be an existing **variable**, passed with `in` or `ref`. Leaving the modifier out, or passing a temporary value, gives a compiler warning, while `in` parameters accept both silently:
 
 ```csharp
-Process(ref readonly mainStruct);
+Process(in mainStruct);    // ✓
+Process(ref mainStruct);   // ✓ also allowed
+Process(mainStruct);       // ⚠ warning CS9192: pass it with 'ref' or 'in'
 ```
 
 Useful in APIs where signaling by-reference passing is part of the contract.

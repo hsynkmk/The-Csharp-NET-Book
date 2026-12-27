@@ -317,12 +317,12 @@ Dictionary<string, int> counts = [with(StringComparer.OrdinalIgnoreCase)];
   |---|---|
   | `IEnumerable<T>`, `IReadOnlyCollection<T>`, `IReadOnlyList<T>` | only `with()` (empty) |
   | `ICollection<T>`, `IList<T>` | those of `List<T>()` and `List<T>(int capacity)` |
-  | `IReadOnlyDictionary<K,V>` | `()` or `(IEqualityComparer<K>? comparer)` |
-  | `IDictionary<K,V>` | the four `Dictionary<K,V>` constructors (capacity and/or comparer) |
+  | `IDictionary<K,V>`, `IReadOnlyDictionary<K,V>` | none: these interfaces can't be created from a collection expression (CS9174) |
 
   ```csharp
-  IDictionary<string, int> d = [with(StringComparer.Ordinal)];   // new Dictionary<string,int>(StringComparer.Ordinal)
-  IReadOnlyDictionary<string, int> r = [with(capacity: 2)];       // ❌ error: 'capacity' not recognized
+  IList<int> list = [with(capacity: 100), 1, 2];                      // ✓ new List<int>(100)
+  Dictionary<string, int> d = [with(StringComparer.Ordinal)];         // ✓ concrete type
+  IDictionary<string, int> i = [with(StringComparer.Ordinal)];        // ❌ CS9174: not constructible
   ```
 
 - **Arrays and spans** don't accept a `with` element at all, not even `with()`.

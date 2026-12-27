@@ -113,13 +113,14 @@ Behavior on overflow:
 
 ```csharp
 int max = int.MaxValue;
+double huge = 1e20;
 int next1 = max + 1;                  // unchecked (default): wraps to int.MinValue
 int next2 = checked(max + 1);         // throws OverflowException
 
 // Block form:
 checked {
     int n = max + 1;       // throws
-    int m = (int)1e20;     // also throws — out of range from double
+    int m = (int)huge;     // also throws — out of range from double
 }
 
 unchecked {

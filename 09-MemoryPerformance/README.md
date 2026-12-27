@@ -13,7 +13,7 @@
 | File | What it covers |
 |---|---|
 | [01-StackVsHeap.md](01-StackVsHeap.md) | The two memory regions, why it matters for performance, what the JIT does to choose between them. |
-| [02-GarbageCollection.md](02-GarbageCollection.md) | Generations (0/1/2/LOH/POH), mark-and-sweep, compaction, server vs workstation GC, **DATAS (.NET 10 default)**, ephemeral collections, write barriers. |
+| [02-GarbageCollection.md](02-GarbageCollection.md) | Generations (0/1/2/LOH/POH), mark-and-sweep, compaction, server vs workstation GC, **DATAS (default since .NET 9)**, ephemeral collections, write barriers. |
 | [03-IDisposable.md](03-IDisposable.md) | The full Dispose pattern, `using` statement, `using` declaration, `SafeHandle`. |
 | [04-Finalizers.md](04-Finalizers.md) | `~ClassName()`, the finalizer queue, two-generation cost, when to use (almost never), `GC.SuppressFinalize`. |
 | [05-Span.md](05-Span.md) | `Span<T>`, `ReadOnlySpan<T>`, stack-only restrictions, why it eliminates allocations on hot paths. |

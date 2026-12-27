@@ -129,7 +129,7 @@ BigStruct b = ...;
 Process(ref b);   // pass by readonly reference — no copy
 ```
 
-Same effect as `in` but the caller explicitly says `ref readonly` (vs `in` which is implicit). For new code, prefer `in` for back-compat; `ref readonly` for explicit by-ref intent in API design.
+Inside the method it behaves like `in`. At the call site the caller passes a variable with `ref` or `in`, and gets a warning for passing a temporary value or for leaving the modifier out. Use `in` for "large struct, avoid the copy", and `ref readonly` when the method really needs a variable's address.
 
 ---
 

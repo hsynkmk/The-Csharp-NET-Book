@@ -182,12 +182,6 @@ string s = """hello""";    // single-line raw, equivalent to "hello"
 For single-line use without quotes/backslashes, no real benefit over `"..."`. The win is for content with quotes:
 
 ```csharp
-string greeting = """The user said "hi"""";
-```
-
-Three opening, four closing — wait, that's wrong. Let me re-do:
-
-```csharp
 string greeting = """The user said "hi" gracefully.""";
 ```
 
@@ -392,14 +386,16 @@ string json = $$"""
 ### Mistaking `"""` count
 
 ```csharp
-string s = """contains """""";   // 3 opening, 5 internal closing — ambiguous to compiler
+string s = """He wrote """hi""" here""";   // ❌ the inner """ ends the string
 ```
 
 Use more quotes outside than the longest run inside:
 
 ```csharp
-string s = """"""contains """""""""";   // hypothetical worst case
+string s = """"He wrote """hi""" here"""";   // ✓ 4 outside, 3 inside
 ```
+
+A single-line raw string also can't **end** with a quote character: `"""say "hi""""` is an error. Use the multi-line form, where the closing quotes sit on their own line.
 
 In practice: 3 or 4 quotes covers nearly everything.
 

@@ -132,7 +132,7 @@ string Describe(object o) => o switch {
     Point(0, 0) => "origin",                          // positional pattern (needs Deconstruct)
     Point { X: var x, Y: var y } => $"point ({x},{y})",
     int[] { Length: > 100 } => "huge int array",
-    int[] [1, 2, ..] => "int array starting 1, 2",   // list pattern (C# 11+)
+    int[] and [1, 2, ..] => "int array starting 1, 2",   // list pattern (C# 11+)
     not null => "something",                          // negated
     _ => "unknown"
 };

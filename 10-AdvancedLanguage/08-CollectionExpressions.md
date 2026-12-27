@@ -297,10 +297,10 @@ Cleaner than `Array.Empty<int>()` or `new List<string>()`.
 public void Log(params string[] messages) { ... }
 
 string[] common = ["a", "b", "c"];
-Log(..common, "extra");      // ✓ — spread the array, plus extra
+Log([.. common, "extra"]);   // ✓ — spread the array, plus extra
 ```
 
-Spread expands into the params array.
+The spread has to be inside the brackets. `Log(..common, "extra")` doesn't compile, because `..common` on its own is a range expression.
 
 ---
 
@@ -336,14 +336,15 @@ Collection expressions couldn't pass constructor arguments in C# 12–14, so the
 List<Order> batch = [with(capacity: 1_000), .. pending];                     // presized
 HashSet<string> tags = [with(StringComparer.OrdinalIgnoreCase), "Api", "API"]; // Count == 1
 Dictionary<string, int> hits = [with(StringComparer.Ordinal)];                // empty, with comparer
-IReadOnlyDictionary<string, int> ro = [with(StringComparer.OrdinalIgnoreCase)];
+IList<Order> list = [with(capacity: 100), .. pending];                        // interface: creates a List<Order>
 ```
 
 Rules:
 - `with(...)` must be the **first** element.
 - Arguments go through normal overload resolution against the type's constructors.
 - **Arrays and spans don't accept it.**
-- Interface targets accept the arguments of the concrete type they map to: `IList<T>`/`ICollection<T>` → `List<T>` (capacity), `IDictionary<K,V>` → `Dictionary<K,V>` (capacity and/or comparer), `IReadOnlyDictionary<K,V>` → comparer only, and `IEnumerable<T>`/`IReadOnlyList<T>` → only an empty `with()`.
+- Interface targets accept the arguments of the concrete type they map to: `IList<T>`/`ICollection<T>` → `List<T>` (capacity), and `IEnumerable<T>`/`IReadOnlyList<T>` → only an empty `with()`.
+- `IDictionary<K,V>` and `IReadOnlyDictionary<K,V>` **can't** be created from a collection expression (error CS9174). Use the concrete `Dictionary<K,V>`.
 
 Under an older `LangVersion`, `with` keeps its previous meaning. See [Chapter 11 §09](../11-ModernFeatures/09-CSharp15.md#collection-expression-arguments-with).
 

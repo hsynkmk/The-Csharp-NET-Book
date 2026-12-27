@@ -286,18 +286,19 @@ To control which members participate in equality, see [Chapter 10 §03 — Recor
 
 ## Records and validation
 
-Positional records run their primary constructor's argument assignments without a body. To validate, use the new "primary ctor body":
+A positional record's constructor has no body, so there's no obvious place for a check. (Java's compact constructor, `public Person { ... }`, **doesn't exist in C#**.) Declare the property yourself and validate in its initializer:
 
 ```csharp
 public record Person(string Name, int Age) {
-    public Person {                            // validator
-        ArgumentException.ThrowIfNullOrWhiteSpace(Name);
-        ArgumentOutOfRangeException.ThrowIfNegative(Age);
-    }
+    public string Name { get; init; } =
+        !string.IsNullOrWhiteSpace(Name) ? Name : throw new ArgumentException("Name is required.", nameof(Name));
+
+    public int Age { get; init; } =
+        Age >= 0 ? Age : throw new ArgumentOutOfRangeException(nameof(Age));
 }
 ```
 
-That `public Person { ... }` syntax is **only valid in records**. It runs after the positional assignments.
+The initializer runs only during construction. A `with` expression copies the object and calls the `init` accessors, so `person with { Age = -1 }` isn't checked here. [Chapter 10 §03](../10-AdvancedLanguage/03-RecordsDeep.md#record-validation) shows a version that covers both.
 
 For nominal records, use a regular constructor:
 

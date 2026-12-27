@@ -134,7 +134,9 @@ System.Text.Json uses this internally.
 ```csharp
 public static void WriteHttpResponse(Stream s, int status) {
     s.Write("HTTP/1.1 "u8);
-    s.Write(status.ToString().AsSpan());   // status needs conversion
+    Span<byte> digits = stackalloc byte[11];
+    status.TryFormat(digits, out int written);   // int formats straight to UTF-8 (.NET 8+)
+    s.Write(digits[..written]);
     s.Write(" OK\r\n"u8);
     s.Write("Content-Type: text/plain\r\n"u8);
     s.Write("\r\n"u8);
@@ -179,7 +181,7 @@ ReadOnlySpan<byte> data = "hello world"u8;
 data.Length;                      // 11
 data.IndexOf((byte)' ');          // 5
 data[..5].SequenceEqual("hello"u8); // true
-data.Contains("world"u8);          // true (.NET 7+ contains span overload)
+data.IndexOf("world"u8) >= 0;       // true (Contains only looks for a single byte)
 ```
 
 `MemoryExtensions` provides span-on-span operations (IndexOf, StartsWith, EndsWith, SequenceEqual, etc.).

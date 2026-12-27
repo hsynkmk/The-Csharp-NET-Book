@@ -27,7 +27,7 @@ public class Pair<TFirst, TSecond> {
 }
 
 // Use:
-var (n) = new Box<int>(42);
+int n = new Box<int>(42).Value;   // no `var (n) = ...`: deconstruction needs at least two parts
 var (name, age) = new Pair<string, int>("Alice", 30);
 ```
 

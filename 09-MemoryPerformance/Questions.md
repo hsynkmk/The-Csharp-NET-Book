@@ -104,7 +104,7 @@ ReadOnlySpan<char> s = "hello".AsSpan(0, 3);
 ## ref features
 
 **Q23.** What does `ref readonly` mean on a parameter?
-<details><summary>Answer</summary>Passes the parameter by reference (no copy), but the method can't write to it. Used for large structs to avoid copying without allowing mutation. Same effect as `in` (which is `ref readonly` implicit), but `ref readonly` at the call site is explicit (since C# 12).</details>
+<details><summary>Answer</summary>Passes the parameter by reference (no copy), but the method can't write to it. Used for large structs to avoid copying without allowing mutation. Inside the method it's the same as `in`. The difference is the caller: `ref readonly` (C# 12) expects a variable passed with `ref` or `in` and warns otherwise, while `in` silently accepts temporaries too.</details>
 
 **Q24.** Why is `ref struct` restricted?
 <details><summary>Answer</summary>ref structs (like Span) often hold references to stack memory or pinned data. Restricting them to stack-only prevents dangling references. Can't be class fields, can't cross await, can't be boxed, can't be captured by lambdas.</details>

@@ -247,7 +247,7 @@ Severity[] all = Enum.GetValues<Severity>();
 string[] names = Enum.GetNames<Severity>();
 
 // Validate
-bool valid = Enum.IsDefined<Severity>(2);
+bool valid = Enum.IsDefined((Severity)2);
 
 // Parse
 Severity s = Enum.Parse<Severity>("Error");
@@ -274,7 +274,8 @@ bool hasRead = perms.HasFlag(Permissions.Read);
 public record Order([property: JsonConverter(typeof(JsonStringEnumConverter))] Status Status);
 
 // Or globally:
-services.AddJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));               // Minimal APIs
+services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));   // MVC
 ```
 
 Then `Status.Pending` serializes as `"Pending"` instead of `1`.

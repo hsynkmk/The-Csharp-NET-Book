@@ -233,14 +233,12 @@ public class HttpClientOptions {
     public int MaxRetries { get; init; } = 3;
 }
 
-services.AddOptions<HttpClientOptions>()
-    .Configure(opts => {
-        opts.BaseUrl = config["api:baseUrl"]!;
-        // Compiler enforces BaseUrl set
-    });
+var options = new HttpClientOptions { BaseUrl = "https://api.example.com" };   // BaseUrl is enforced
 ```
 
 Strongly-typed options with mandatory + defaulted fields.
+
+This works for options objects **you create yourself**. The options pattern (`services.AddOptions<T>()`) creates the object through reflection, so `required` isn't checked there, and `Configure(o => o.BaseUrl = ...)` can't set an `init` property. For bound options, use `set` with `[Required]` and `ValidateDataAnnotations().ValidateOnStart()` ([Chapter 17 §12](../17-HostingDIConfig/12-OptionsValidation.md)).
 
 ### Builder-less DTOs
 

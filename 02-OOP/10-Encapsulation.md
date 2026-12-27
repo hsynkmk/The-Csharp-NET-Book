@@ -228,17 +228,16 @@ public record Person {
 }
 ```
 
-Or use positional records with validation in the body:
+Or use a positional record and validate in a property initializer. Declaring the property yourself replaces the generated one, and its initializer can see the constructor parameter:
 
 ```csharp
 public record Person(string Name, int Age) {
-    public Person {
-        if (Age < 0) throw new ArgumentOutOfRangeException();
-    }
+    public int Age { get; init; } =
+        Age >= 0 ? Age : throw new ArgumentOutOfRangeException(nameof(Age));
 }
 ```
 
-(That `public Person { ... }` is a special "init validator" that runs after positional assignment.)
+(The check runs only in the constructor. `person with { Age = -1 }` skips it, so put the rule in the `init` accessor if that matters: [Chapter 10 §03](../10-AdvancedLanguage/03-RecordsDeep.md#record-validation).)
 
 ---
 

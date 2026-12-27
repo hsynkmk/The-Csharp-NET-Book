@@ -90,7 +90,7 @@ public abstract class RepositoryBase<T> : IRepository<T> {
 
 public class UserRepository : RepositoryBase<User> {
     public UserRepository(DbContext db) : base(db) { }
-    public override Task<User?> GetAsync(int id) => Db.Users.FindAsync(id).AsTask();
+    public override Task<User?> GetAsync(int id) => Db.Set<User>().FindAsync(id).AsTask();
 }
 ```
 

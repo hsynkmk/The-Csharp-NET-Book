@@ -183,9 +183,8 @@ Suppose you want a record to compare values approximately:
 
 ```csharp
 public sealed record Coord(double X, double Y) {
-    public virtual bool Equals(Coord? other) =>
+    public bool Equals(Coord? other) =>      // in a non-sealed record: `public virtual`, and compare EqualityContract too
         other is not null &&
-        EqualityContract == other.EqualityContract &&
         Math.Abs(X - other.X) < 1e-9 &&
         Math.Abs(Y - other.Y) < 1e-9;
 
@@ -309,32 +308,35 @@ For final, leaf records used in collections heavily: seal them. Otherwise leave 
 
 ## Record validation
 
-C# 10 added the "validating primary constructor body" for records:
+C# has no constructor body for positional records. (Java's `public Person { ... }` looks like it should work, but it doesn't compile in C#.) You declare the property yourself, and its initializer validates the constructor parameter:
 
 ```csharp
 public record Person(string Name, int Age) {
-    public Person {                              // notice: no parens
-        if (Age < 0) throw new ArgumentOutOfRangeException(nameof(Age));
-        ArgumentException.ThrowIfNullOrWhiteSpace(Name);
-    }
+    public int Age { get; init; } =
+        Age >= 0 ? Age : throw new ArgumentOutOfRangeException(nameof(Age));
 }
 ```
 
-The `public Person { ... }` block runs **after** positional assignment, validating the values. If you throw, the object isn't constructed (caller gets the exception).
-
-This is the cleanest validation pattern for records.
-
-You can also normalize:
+That covers `new Person(...)` only. A `with` expression copies the fields and then calls the **`init` accessor**, so `person with { Age = -1 }` gets past the check. To cover both paths, use the `field` keyword (C# 14) in the accessor as well. The same shape works for normalizing:
 
 ```csharp
 public record Email(string Address) {
-    public Email {
-        Address = Address.Trim().ToLowerInvariant();
+    public string Address {
+        get;
+        init => field = Normalize(value);      // runs for `with` and object initializers
+    } = Normalize(Address);                    // runs for the constructor
+
+    private static string Normalize(string value) {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        return value.Trim().ToLowerInvariant();
     }
 }
+
+var a = new Email("  Ann@Example.com ");       // Address = "ann@example.com"
+var b = a with { Address = " BOB@example.com" }; // Address = "bob@example.com"
 ```
 
-The positional parameter is assignable INSIDE the validator (with care — it's `init` semantics).
+If several properties have to be checked together, a normal record with an explicit constructor, or a static `Create` method, is easier to read.
 
 ---
 

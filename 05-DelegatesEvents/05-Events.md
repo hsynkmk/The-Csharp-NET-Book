@@ -261,12 +261,16 @@ public partial class Service {
 
 // File: Service.cs
 public partial class Service {
-    public partial event EventHandler? Started;
-    // ... user code can add custom add/remove if desired
+    private EventHandler? _started;
+
+    public partial event EventHandler? Started {   // the implementing part must have add and remove
+        add => _started += value;
+        remove => _started -= value;
+    }
 }
 ```
 
-Used by source generators that emit event declarations and let user code provide the bodies.
+One part declares the event, the other implements it with `add`/`remove`. It exists for source generators, for example one that turns an annotated event into a weak event.
 
 ---
 

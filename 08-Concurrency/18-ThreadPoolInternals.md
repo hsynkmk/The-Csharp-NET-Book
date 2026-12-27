@@ -56,7 +56,7 @@ This is why thread counts rise under load and settle — the pool is searching f
 ```csharp
 ThreadPool.GetMinThreads(out int workerMin, out int ioMin);
 ThreadPool.GetMaxThreads(out int workerMax, out int ioMax);
-ThreadPool.SetMinThreads(workerMin: 50, completionPortMin: 50);   // raise the floor (rarely needed)
+ThreadPool.SetMinThreads(workerThreads: 50, completionPortThreads: 50);   // raise the floor (rarely needed)
 ```
 
 ---

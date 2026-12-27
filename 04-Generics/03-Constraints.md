@@ -232,13 +232,14 @@ Some are mutually exclusive:
 
 ## Inheritance of constraints
 
-Inheriting a generic class **passes through** the constraints:
+Constraints are **not inherited**. When a derived class passes its own `T` to the base class, it has to repeat at least the base constraints:
 
 ```csharp
 public class Base<T> where T : IComparable<T> { ... }
 
-public class Derived<T> : Base<T> { }
-// implicit: where T : IComparable<T> (compiler enforces)
+public class Derived<T> : Base<T> where T : IComparable<T> { }   // ✓ repeated
+public class Broken<T> : Base<T> { }                             // ❌ CS0314: T might not be comparable
+public class Orders : Base<int> { }                              // ✓ int satisfies the constraint
 ```
 
 You can add more constraints in the derived class (`where T : IComparable<T>, new()`), but you can't loosen them.

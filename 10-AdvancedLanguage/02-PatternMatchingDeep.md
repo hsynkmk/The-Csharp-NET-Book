@@ -416,9 +416,9 @@ string Describe(object? o) => o switch {
     int i => $"int {i}",
     string { Length: 0 } => "empty string",
     string s => $"string '{s}'",
-    int[] [] => "empty array",
-    int[] [var x] => $"single int [{x}]",
-    int[] [.., var last] => $"int array ending {last}",
+    int[] and [] => "empty array",
+    int[] and [var x] => $"single int [{x}]",
+    int[] and [.., var last] => $"int array ending {last}",
     Exception ex => $"exception: {ex.Message}",
     var x => $"some {x.GetType().Name}"
 };

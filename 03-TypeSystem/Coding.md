@@ -191,10 +191,10 @@ For 1M elements, the original was 2M boxes (~48MB). The fix: zero.
 ```csharp
 object o = new int[] { 1, 2, 3 };
 string r = o switch {
-    int[] [] => "empty array",
-    int[] [_] => "one element",
-    int[] [1, _, _] => "three starting with 1",
-    int[] [.., 3] => "ends with 3",
+    int[] and [] => "empty array",
+    int[] and [_] => "one element",
+    int[] and [1, _, _] => "three starting with 1",
+    int[] and [.., 3] => "ends with 3",
     int[] _ => "some int array",
     _ => "not an int array"
 };

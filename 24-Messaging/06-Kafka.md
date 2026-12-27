@@ -154,7 +154,7 @@ Max parallelism per consumer group = partition count. Under-partitioning caps yo
 
 ### Using Kafka for simple queuing
 
-Kafka's operational complexity (partitions, offsets, brokers, ZooKeeper/KRaft) isn't worth it for a simple task queue. Use RabbitMQ/Service Bus (or an in-process channel) for that.
+Kafka's operational complexity (partitions, offsets, brokers, replication) isn't worth it for a simple task queue. Use RabbitMQ/Service Bus (or an in-process channel) for that.
 
 ---
 

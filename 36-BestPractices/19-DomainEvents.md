@@ -10,13 +10,15 @@ public class Order {
     public IReadOnlyList<IDomainEvent> DomainEvents => _events;
 
     public static Order Place(int customerId, IEnumerable<LineDto> lines) {
-        var order = new Order(customerId, lines);
+        var order = new Order(customerId, lines);        // the constructor sets Id (a Guid): see the note below
         order._events.Add(new OrderPlaced(order.Id, customerId, order.Total));   // record what happened
         return order;
     }
 }
-public record OrderPlaced(int OrderId, int CustomerId, decimal Total) : IDomainEvent;
+public record OrderPlaced(Guid OrderId, int CustomerId, decimal Total) : IDomainEvent;
 ```
+
+The ID must exist **before** saving. With an `int` that the database generates, `order.Id` is still `0` when the event is recorded, and every handler gets `0`. Create the ID in code instead, for example with `Guid.CreateVersion7()`.
 
 ## Why it exists
 

@@ -118,7 +118,7 @@ Random.Shared.Shuffle(array);              // .NET 8+
 Random.Shared.GetItems(pool, 5);           // .NET 8+ — pick N
 
 // Seeded (reproducible) instance for tests/simulations:
-var rng = new Random(seed: 12345);
+var rng = new Random(Seed: 12345);
 ```
 
 `Random` is fast and fine for games, simulations, sampling, and test data — but **predictable**. Never use it for tokens, passwords, keys, or anything security-sensitive.

@@ -53,7 +53,7 @@ short  signed16 = -1000;
 int    decimal_  = 255;
 int    hex       = 0xFF;       // 255
 int    binary    = 0b1111_1111; // 255
-long   bigHex    = 0xFFFF_FFFF_FFFF_FFFFL;
+long   bigHex    = 0x7FFF_FFFF_FFFF_FFFFL;   // long.MaxValue
 ulong  bigger    = 0xFFFF_FFFF_FFFF_FFFFUL;
 ```
 
@@ -70,10 +70,13 @@ Console.WriteLine(next);         // -2147483648
 To get an exception on overflow, wrap in `checked`:
 
 ```csharp
+int max = int.MaxValue;
 checked {
-    int wraps = int.MaxValue + 1;   // throws OverflowException
+    int next = max + 1;   // throws OverflowException
 }
 ```
+
+(With constants only, such as `int.MaxValue + 1`, the compiler already sees the overflow and refuses to compile it.)
 
 There's also `unchecked` (the default; rarely written explicitly), and `checked(...)` / `unchecked(...)` as expressions. You can change the project-wide default with `<CheckForOverflowUnderflow>` in csproj — but the default is `unchecked` for performance.
 

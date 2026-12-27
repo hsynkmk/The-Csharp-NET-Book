@@ -41,9 +41,14 @@ Statics are GC roots. Anything they reference (and anything THAT references, tra
 private static readonly MemoryCache _items = new(new MemoryCacheOptions {
     SizeLimit = 1000
 });
+
+_items.Set(key, data, new MemoryCacheEntryOptions {
+    Size = 1,                                        // required once SizeLimit is set
+    SlidingExpiration = TimeSpan.FromMinutes(10)
+});
 ```
 
-`Microsoft.Extensions.Caching.Memory.MemoryCache` evicts via LRU when size limit is hit. Bounded memory.
+With a `SizeLimit`, every entry must state its `Size`. When the cache is full, the new entry is **not stored**, and a background compaction removes expired entries first, then low-priority and least recently used ones. The unit is yours: count entries (`Size = 1`) or estimate bytes.
 
 Or use `IDistributedCache` (Redis etc.) for shared / out-of-process caching.
 
@@ -84,7 +89,8 @@ For ASP.NET Core: scoped services that subscribe to singleton events leak the sc
 
 ```csharp
 class Worker {
-    private readonly Timer _timer = new(OnTick, null, 0, 1000);
+    private readonly Timer _timer;
+    public Worker() => _timer = new Timer(OnTick, null, 0, 1000);
     void OnTick(object? state) { /* ... */ }
 }
 ```
@@ -103,26 +109,32 @@ public void Dispose() => _timer.Dispose();
 public class Service {
     public byte[] BigBuffer = new byte[100_000_000];   // 100 MB
 
-    public Func<int> MakeFunc() {
-        int local = 42;
-        return () => local + 1;   // captures `local` — and IMPLICITLY `this`!
-    }
+    private int _factor = 2;
+
+    public Func<int> MakeFunc() => () => _factor + 1;   // `_factor` is really `this._factor`
 }
 ```
 
-Even though the lambda only uses `local`, the closure class may hold a reference to `this` (the captured locals are usually fields of a closure class; the class implicitly holds `this`).
+Using any instance member captures `this`. Whoever stores the returned lambda keeps the whole `Service`, including its 100 MB buffer, alive.
 
-Result: returning a lambda from a Service method keeps the Service (and its 100 MB buffer) alive as long as the lambda is referenced.
-
-**Fix**:
-- Copy needed values to locals BEFORE the lambda; avoid capturing `this`.
-- Or use a static lambda where possible.
+A lambda that uses only locals doesn't capture `this`. There's one trap: all lambdas in the same scope that capture locals **share one closure object**. If one of them uses `this`, the others hold it too:
 
 ```csharp
 public Func<int> MakeFunc() {
     int local = 42;
-    int snapshot = 0;   // don't reference any field
-    return () => snapshot + local;
+    _onChange = () => _factor * local;   // captures this + local
+    return () => local + 1;              // same closure object, so it also keeps `this` alive
+}
+```
+
+**Fix**:
+- Copy the fields you need to locals **before** the lambda.
+- Mark lambdas `static` where possible. The compiler then rejects any capture.
+
+```csharp
+public Func<int> MakeFunc() {
+    int factor = _factor;          // copy, so the lambda doesn't need `this`
+    return () => factor + 1;
 }
 ```
 

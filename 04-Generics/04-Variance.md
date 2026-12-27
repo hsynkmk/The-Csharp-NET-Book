@@ -52,18 +52,20 @@ public interface IProducer<out T> {
     T Produce();
 }
 
-public class IntProducer : IProducer<int> {
-    public int Produce() => 42;
+public class NameProducer : IProducer<string> {
+    public string Produce() => "Alice";
 }
 
-IProducer<int> ip = new IntProducer();
-IProducer<object> op = ip;     // covariance: IProducer<int> → IProducer<object>
-object x = op.Produce();        // returns 42 (boxed) — works fine
+IProducer<string> sp = new NameProducer();
+IProducer<object> op = sp;     // covariance: IProducer<string> → IProducer<object>
+object x = op.Produce();        // returns "Alice" — works fine
 ```
+
+Variance works only between **reference types**. An `IProducer<int>` can't become an `IProducer<object>`, because every value would need boxing and variance never changes how a value is stored.
 
 This works because:
 - `Produce` only **outputs** T.
-- An "int producer" *is* an "object producer" (the int it produces is an object).
+- A "string producer" *is* an "object producer" (every string it produces is an object).
 
 If T appeared as a method **input** anywhere, covariance would be unsafe:
 
@@ -226,21 +228,28 @@ public interface IRing<T> {
 Delegates have implicit covariance (return) and contravariance (parameters):
 
 ```csharp
-delegate object DerivedReturn();
-delegate string DerivedString();
+delegate object ObjectFactory();
+delegate void StringHandler(string s);
 
-DerivedString returnsString = () => "hi";
-DerivedReturn returnsObject = returnsString;   // covariant: string return → object return
+static string MakeName() => "hi";
+static void Print(object o) => Console.WriteLine(o);
 
-delegate void ActionString(string s);
-delegate void ActionObject(object o);
-
-ActionObject takesObject = o => Console.WriteLine(o);
-ActionString takesString = takesObject;        // contravariant: object param → string param
-takesString("hello");                          // OK — string IS object
+ObjectFactory factory = MakeName;   // covariant: string return → object return
+StringHandler handler = Print;      // contravariant: object param → string param
+handler("hello");                   // OK — string IS object
 ```
 
-For `Func<in T1, out TR>` and `Action<in T>`, the compiler's variance annotations make this work for arbitrary types.
+This applies when you assign a **method** to a delegate. Converting one delegate **object** to another type needs variance annotations on the delegate itself, which `Func<in T, out TResult>` and `Action<in T>` have:
+
+```csharp
+Func<string> getName = () => "hi";
+Func<object> getObject = getName;          // ✓ 'out TResult'
+
+Action<object> print = o => Console.WriteLine(o);
+Action<string> printString = print;        // ✓ 'in T'
+```
+
+Two unrelated delegate types, such as `Func<object>` and the `ObjectFactory` above, never convert to each other.
 
 ---
 
