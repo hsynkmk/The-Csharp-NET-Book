@@ -29,6 +29,8 @@ await publishEndpoint.Publish(new OrderPlaced(orderId, total));
 
 You define messages as records, consumers as `IConsumer<T>`, and MassTransit maps them to broker queues/topics, handles serialization, acks, retries, and routing.
 
+> **Licence:** MassTransit 9 and later need a commercial licence. Version 8 stays under Apache 2.0, but its fixes were promised only until the end of 2026. Check the terms before you start a new project. NServiceBus is commercial too; a plain broker client with the patterns from [07-Patterns.md](07-Patterns.md) is the free alternative.
+
 ---
 
 ## Why use it over the raw client

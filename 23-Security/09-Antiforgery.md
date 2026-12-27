@@ -171,4 +171,4 @@ Token generation and validation are cheap (Data Protection operations). The midd
 - **`SameSite` cookies** (`Lax`/`Strict`) are a browser-level complement that blocks cross-site cookie sending — use **alongside** antiforgery tokens (defense in depth).
 - **Cookie auth needs CSRF protection; bearer-token APIs don't** (header isn't auto-sent). Cookie-authenticated SPAs/APIs need header-based antiforgery.
 
-→ Next: [04-Cryptography.md](../14-BCL/04-Cryptography.md)
+→ Next: [10-IdentityInDepth.md](10-IdentityInDepth.md)

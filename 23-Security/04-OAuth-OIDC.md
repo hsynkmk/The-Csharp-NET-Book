@@ -56,13 +56,20 @@ OAuth has several grant types ("flows"); the modern, secure choice for almost al
 | ~~Implicit~~ | **deprecated** (token in URL — insecure) |
 | ~~Resource Owner Password~~ | **deprecated** (app handles the password — defeats the point) |
 
-```
-Authorization Code flow:
-1. App redirects user to the IdP (with client_id, scopes, a PKCE code_challenge)
-2. User authenticates at the IdP (the app NEVER sees the password)
-3. IdP redirects back to the app with an authorization CODE
-4. App exchanges the code (+ PKCE code_verifier) at the IdP for tokens (id + access + refresh)
-5. App validates the id token, establishes the user's identity
+```mermaid
+sequenceDiagram
+    participant U as Browser
+    participant A as Your app
+    participant I as IdP
+    U->>A: open /account
+    A-->>U: redirect to the IdP (client_id, scopes, code_challenge)
+    U->>I: sign in (the app never sees the password)
+    I-->>U: redirect back with a code
+    U->>A: code
+    A->>I: code + code_verifier
+    I-->>A: ID token, access token, refresh token
+    Note over A: validate the ID token
+    A-->>U: signed in
 ```
 
 The user authenticates **at the IdP**, so your app never touches their credentials. The short-lived **code** (not the token) travels through the browser redirect; the actual token exchange happens server-to-server (or with PKCE for public clients).

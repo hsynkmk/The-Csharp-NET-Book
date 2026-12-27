@@ -68,6 +68,8 @@ Every important term used in the book, from the C# language and from the .NET pl
 
 **CoreCLR** — The main .NET runtime (JIT, GC, type system) used by servers, desktop and — since .NET 11 — .NET MAUI. See [12-Runtime/01-CoreCLRArchitecture.md](12-Runtime/01-CoreCLRArchitecture.md).
 
+**CORS (Cross-Origin Resource Sharing)** — Response headers that tell a browser which other origins may read a response. It relaxes a browser rule and is not access control. See [18-AspNetCore/16-CorsProxiesHeaders.md](18-AspNetCore/16-CorsProxiesHeaders.md).
+
 **Cosmos DB** — Azure's globally distributed multi-model NoSQL database; partition key choice drives scale and cost. See [35-Azure/06-CosmosDB.md](35-Azure/06-CosmosDB.md).
 
 **CQRS** — Command–Query Responsibility Segregation: separate models (and often paths) for writes and reads. A spectrum, from separate handlers to separate stores. See [36-BestPractices/18-CQRS.md](36-BestPractices/18-CQRS.md).
@@ -101,6 +103,8 @@ Every important term used in the book, from the C# language and from the .NET pl
 ## E
 
 **Escape analysis** — JIT optimization (improved in .NET 10) that determines whether an object's references escape the method. Non-escaping objects can be allocated on the stack instead of the heap.
+
+**ETag** — A version label for an HTTP resource. `If-None-Match` avoids a repeated download (304); `If-Match` prevents lost updates (412). See [18-AspNetCore/15-RestApiDetails.md](18-AspNetCore/15-RestApiDetails.md).
 
 **EventPipe** — The cross-platform runtime event-tracing mechanism behind `dotnet-trace`, `dotnet-counters` and in-process `EventListener`s. See [32-Performance/09-ETW-EventPipe.md](32-Performance/09-ETW-EventPipe.md).
 
@@ -256,6 +260,8 @@ Every important term used in the book, from the C# language and from the .NET pl
 
 **P/Invoke (Platform Invoke)** — Calling native (C/C++) functions from C# via `[DllImport]` or `[LibraryImport]`.
 
+**Passkey** — A WebAuthn key pair that replaces a password: the private key stays with the user, the server stores the public key. Bound to a domain, so it can't be phished. See [23-Security/10-IdentityInDepth.md](23-Security/10-IdentityInDepth.md).
+
 **Pattern matching** — Construct (`is`, `switch` expression) for testing a value's shape — type, properties, list contents. Hugely expanded since C# 7. See [Chapter 03 §09 — Pattern Matching](03-TypeSystem/09-PatternMatching.md).
 
 **POH (Pinned Object Heap)** — .NET 5+ heap partition for objects that are pinned (e.g., during P/Invoke). Avoids fragmenting Gen0/1/2.
@@ -292,6 +298,8 @@ Every important term used in the book, from the C# language and from the .NET pl
 
 **Sealed** — Modifier on a class (cannot be inherited) or method (cannot be overridden further). Helps JIT devirtualize calls.
 
+**Security stamp** — A random value on an Identity user that changes with the password or second factor. Cookies and reset tokens contain it, so changing it makes them invalid. See [23-Security/10-IdentityInDepth.md](23-Security/10-IdentityInDepth.md).
+
 **Service Bus (Azure)** — Azure's enterprise message broker with queues, topics/subscriptions, sessions, dead-lettering and transactions. See [35-Azure/04-ServiceBus.md](35-Azure/04-ServiceBus.md).
 
 **Service defaults (Aspire)** — A shared project adding OpenTelemetry, health checks, service discovery and resilience to every service in an Aspire app. See [33-Aspire/03-ServiceDefaults.md](33-Aspire/03-ServiceDefaults.md).
@@ -319,6 +327,8 @@ Every important term used in the book, from the C# language and from the .NET pl
 **Tiered compilation** — .NET 3.0+ JIT optimization strategy: code starts at Tier 0 (fast compile), promotes to Tier 1 (fully optimized) once it's hot.
 
 **TimeProvider** — The .NET 8+ abstraction over the clock and timers (`GetUtcNow`, `CreateTimer`), with `FakeTimeProvider` for tests. See [14-BCL/02-DateTimeAndTime.md](14-BCL/02-DateTimeAndTime.md).
+
+**TOTP** — Time-based one-time password: the six-digit code of an authenticator app, calculated from a shared secret and the time. See [23-Security/10-IdentityInDepth.md](23-Security/10-IdentityInDepth.md).
 
 **Trimming** — Build-time process that removes unreachable code from a published .NET app. Required for Native AOT; reduces deployment size.
 

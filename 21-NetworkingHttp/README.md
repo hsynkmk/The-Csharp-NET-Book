@@ -21,6 +21,7 @@
 | [07-gRPC.md](07-gRPC.md) | grpc-dotnet — unary, server-streaming, client-streaming, bidirectional; interceptors. |
 | [08-SignalR.md](08-SignalR.md) | Real-time hubs, client SDKs, scale-out via Redis backplane. |
 | [09-WebSockets.md](09-WebSockets.md) | Raw `ClientWebSocket` and server-side WebSocket middleware. |
+| [10-SignalRInDepth.md](10-SignalRInDepth.md) | `IHubContext`, sign-in and token refresh, streaming, reconnects, filters, limits, testing. |
 | [03-Pipelines.md](../15-IO/03-Pipelines.md) | System.IO.Pipelines for high-throughput protocol code. |
 | [Questions.md](Questions.md) | Drilling. |
 | [Coding.md](Coding.md) | Build a resilient HttpClient, a gRPC service, a SignalR hub. |

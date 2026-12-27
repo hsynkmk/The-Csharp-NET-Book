@@ -158,6 +158,24 @@ B
 3 — got 'hello'
 ```
 
+```mermaid
+sequenceDiagram
+    participant T as Top
+    participant I as Inner
+    participant D as Task.Delay
+    Note over T: prints 1
+    T->>I: call
+    Note over I: prints A
+    I->>D: start 100 ms timer
+    I-->>T: unfinished Task
+    Note over T: prints 2
+    Note over T,I: both are suspended, no thread is waiting
+    D-->>I: timer done
+    Note over I: prints B
+    I-->>T: "hello"
+    Note over T: prints 3
+```
+
 What happens:
 1. `Top` runs. Prints "1".
 2. Calls `Inner()`. Inner runs synchronously up to its first await — prints "A", hits `Task.Delay`. Returns the incomplete Task.

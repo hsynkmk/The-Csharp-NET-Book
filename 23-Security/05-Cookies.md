@@ -89,7 +89,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;                      // reissue when more than half the lifetime has elapsed
         o.LoginPath = "/login";
-        o.Events.OnRedirectToLogin = ctx =>              // APIs: return 401 instead of redirecting to HTML
+        o.Events.OnRedirectToLogin = ctx =>              // before .NET 10: 401 for APIs (automatic since then)
         {
             if (ctx.Request.Path.StartsWithSegments("/api")) { ctx.Response.StatusCode = 401; return Task.CompletedTask; }
             ctx.Response.Redirect(ctx.RedirectUri); return Task.CompletedTask;

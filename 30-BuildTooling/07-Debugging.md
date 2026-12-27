@@ -229,4 +229,4 @@ For startup bugs, `Debugger.Launch()` / `System.Diagnostics.Debugger.Break()` in
 - Ship portable PDBs + SourceLink to step into source.
 - Debug with Debug builds; for Release-only issues, capture dumps/traces.
 
-→ Next: [32-Performance](../32-Performance/README.md)
+→ Next: [08-PortingFromFramework.md](08-PortingFromFramework.md)

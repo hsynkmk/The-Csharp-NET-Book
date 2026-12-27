@@ -19,6 +19,7 @@
 | [05-RoslynAnalyzers.md](05-RoslynAnalyzers.md) | Analyzers, code-fix providers, ruleset configuration, writing your own analyzer, treating warnings as errors. |
 | [06-EditorConfig.md](06-EditorConfig.md) | `.editorconfig` for C# style: naming rules, formatting, severity per-rule, repo-wide consistency. |
 | [07-Debugging.md](07-Debugging.md) | Breakpoints, conditional breakpoints, the watch window, debugger visualizers, `dotnet-dump`, `dotnet-trace`. |
+| [08-PortingFromFramework.md](08-PortingFromFramework.md) | Moving from .NET Framework: blockers, multi-targeting, YARP and System.Web adapters, route-by-route migration. |
 | [32-Performance](../32-Performance/README.md) | `dotnet-counters`, PerfView, JetBrains dotMemory/dotTrace, finding allocations and hot spots. |
 | [Questions.md](Questions.md) | ~20 questions. |
 | [Coding.md](Coding.md) | ~10 problems: write a custom analyzer, optimize an allocation-heavy method using profiler data. |

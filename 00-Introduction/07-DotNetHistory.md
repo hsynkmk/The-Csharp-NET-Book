@@ -135,9 +135,10 @@ Starting with .NET 9, STS releases get **24 months** of support (previously 18),
 
 ## Migrating from .NET Framework
 
-- Tools: the **.NET Upgrade Assistant** (Visual Studio extension and CLI) and **try-convert** for project files. GitHub Copilot app-modernization tooling also assists with upgrades.
+- Tools: the **GitHub Copilot modernization agent** in Visual Studio. The older .NET Upgrade Assistant is deprecated.
 - Typical blockers are WCF server (replace with **CoreWCF** or gRPC/REST), ASP.NET Web Forms (no port, so rewrite in Razor Pages or Blazor), `System.Web`, AppDomains and remoting (redesign), and Windows-only APIs (the **Windows Compatibility Pack** covers many).
 - The strangler approach (incrementally moving endpoints behind a YARP reverse proxy, with **System.Web adapters** to share session and auth) lets large ASP.NET apps migrate without a big-bang rewrite.
+- The full path, step by step: [30-BuildTooling/08-PortingFromFramework.md](../30-BuildTooling/08-PortingFromFramework.md).
 
 ---
 

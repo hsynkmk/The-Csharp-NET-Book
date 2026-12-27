@@ -178,4 +178,6 @@ Hubs need authorization like endpoints (`[Authorize]` on the hub/methods). The `
 - **Scaling out requires a backplane** (Redis) or **Azure SignalR Service** (managed, holds connections) — without it, multi-instance apps drop cross-instance messages (the #1 scaling gotcha); also needs sticky sessions.
 - Clients should **auto-reconnect** and **re-establish state** (re-join groups) on reconnect; keep hub methods quick (offload long work); secure hubs with authorization. Use SignalR for real-time UI; gRPC for typed service streaming; raw WebSockets for low-level control.
 
+Sending from outside a hub, sign-in, streaming, reconnects, limits and tests: [10-SignalRInDepth.md](10-SignalRInDepth.md).
+
 → Next: [09-WebSockets.md](09-WebSockets.md)

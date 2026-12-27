@@ -46,11 +46,14 @@ The **generational hypothesis**: most objects die young. Collecting Gen0 frequen
 
 ### How an object moves between generations
 
-```
-New object → allocated in Gen0
-        → survives a Gen0 GC → promoted to Gen1
-        → survives a Gen1 GC → promoted to Gen2
-        → in Gen2 forever (or until unreachable + Gen2 GC)
+```mermaid
+flowchart LR
+    N[New object] --> G0[Gen0]
+    G0 -->|survives a Gen0 GC| G1[Gen1]
+    G1 -->|survives a Gen1 GC| G2[Gen2]
+    G2 -->|stays while reachable| G2
+    N -->|85,000 bytes or more| L[LOH]
+    L -.collected together with.- G2
 ```
 
 Each generation has a budget. When the budget is hit, a GC happens — collecting that generation and all younger ones.

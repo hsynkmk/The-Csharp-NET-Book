@@ -33,14 +33,32 @@ Each middleware receives the `HttpContext` and a `next` delegate. It can do work
 ```csharp
 app.Use(async (context, next) => {
     // BEFORE: runs on the way in
-    var sw = Stopwatch.StartNew();
+    var start = Stopwatch.GetTimestamp();
 
     await next(context);   // call the rest of the pipeline (the inner middleware + endpoint)
 
-    // AFTER: runs on the way out (response is being formed)
-    sw.Stop();
-    context.Response.Headers["X-Response-Time"] = $"{sw.ElapsedMilliseconds}ms";
+    // AFTER: runs on the way out. The body is usually sent already, so log here; don't set headers
+    logger.LogInformation("{Path} took {Elapsed} ms", context.Request.Path,
+        Stopwatch.GetElapsedTime(start).TotalMilliseconds);
 });
+```
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant E as Exception handler
+    participant A as Authentication<br/>+ authorization
+    participant P as Endpoint
+    C->>E: request
+    E->>A: next()
+    alt allowed
+        A->>P: next()
+        P-->>A: response
+        A-->>E: "after" code
+    else not allowed
+        A-->>E: 401 or 403, next() is not called
+    end
+    E-->>C: response
 ```
 
 Because each middleware *awaits* the next, the pipeline is nested: the first middleware's "after" code runs **last**. Calling `next` continues; **not** calling it short-circuits (the response is whatever this middleware set).
@@ -76,7 +94,8 @@ app.MapControllers();
 
 Canonical ordering (typical web API):
 ```
-ExceptionHandler / DeveloperExceptionPage   (outermost — catches everything below)
+ForwardedHeaders                            (only behind a proxy — fixes scheme and client IP)
+  → ExceptionHandler / DeveloperExceptionPage   (catches everything below)
   → HSTS / HttpsRedirection
   → StaticFiles
   → Routing
@@ -167,7 +186,7 @@ app.UseMiddleware<FactoryMiddleware>();
 | `UseHttpsRedirection` / `UseHsts` | force HTTPS | — |
 | `UseStaticFiles` | serve `wwwroot` | [11](11-StaticFiles.md) |
 | `UseRouting` / endpoints | match & run endpoints | [06](06-Routing.md) |
-| `UseCors` | cross-origin requests | — |
+| `UseCors` | cross-origin requests | [16-CorsProxiesHeaders.md](16-CorsProxiesHeaders.md) |
 | `UseAuthentication` / `UseAuthorization` | identity & access | [Ch23](../23-Security/README.md) |
 | `UseRateLimiter` | throttle | [14](14-RateLimiting.md) |
 | `UseOutputCache` | cache responses | [15](../20-DataAndCaching/06-OutputCaching.md) |

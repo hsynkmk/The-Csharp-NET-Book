@@ -181,4 +181,4 @@ Each open WebSocket holds a connection and its buffers for as long as it's open.
 - **Prefer SignalR** for real-time app features — it adds reconnection, transport fallback, group/user targeting, and **scale-out** (backplane) that raw WebSockets make you build yourself.
 - Use **raw WebSockets** only for specific sub-protocols, minimal-dependency/full-control needs, or non-SignalR servers; mind connection lifetime/limits and that scale-out (instance-bound connections) is your responsibility without a backplane.
 
-→ Next: [03-Pipelines.md](../15-IO/03-Pipelines.md)
+→ Next: [10-SignalRInDepth.md](10-SignalRInDepth.md)

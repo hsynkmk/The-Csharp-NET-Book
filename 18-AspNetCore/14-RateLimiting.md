@@ -159,4 +159,4 @@ Don't throttle `/health` (it'd cause false unhealthy signals). `DisableRateLimit
 - Emit **`Retry-After`** on 429 so clients back off; apply policies via `RequireRateLimiting`/`[EnableRateLimiting]`, exempt infra endpoints.
 - Built-in limits are **per-instance** — use distributed/gateway limiting for global quotas across multiple instances. Rate limiting (protect from clients) complements **resilience** (protect from dependencies, [Ch22](../22-Resilience/README.md)).
 
-→ Next: [06-OutputCaching.md](../20-DataAndCaching/06-OutputCaching.md)
+→ Next: [15-RestApiDetails.md](15-RestApiDetails.md)

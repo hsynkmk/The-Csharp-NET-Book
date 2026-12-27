@@ -27,12 +27,12 @@ The cost is **warmup**: early calls run less-optimized code while the JIT compil
 
 Compiling every method with full optimization upfront would make startup slow. Compiling nothing optimized would make hot code slow. **Tiered compilation** gets both:
 
-```
-Method first called
-   ↓
-Tier 0  — compiled FAST, minimal optimization (quick startup)
-   ↓  (method called many times → it's "hot")
-Tier 1  — recompiled with FULL optimization (peak throughput)
+```mermaid
+flowchart TD
+    A[First call] --> T0["Tier 0<br/>compiled fast, few optimizations"]
+    T0 -->|called often| I["Tier 0 with counters<br/>collects a profile (PGO)"]
+    T0 -->|long loop inside| O[OSR: swap to optimized code<br/>while it runs]
+    I --> T1["Tier 1<br/>fully optimized, using the profile"]
 ```
 
 - **Tier 0** ("quick JIT"): compiles in a hurry, little optimization. Gets the app running fast. Includes lightweight call counting so the runtime knows when a method gets hot.

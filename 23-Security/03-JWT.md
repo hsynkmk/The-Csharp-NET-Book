@@ -106,10 +106,24 @@ JWTs are **stateless** — that's their strength and their weakness. Once issued
 - **Short-lived access tokens** (~5–15 minutes) — limit the window a stolen token is useful.
 - **Long-lived refresh tokens** — a separate, **stored, revocable** token the client exchanges for a new access token when it expires. Refresh tokens *are* tracked server-side (so they can be revoked), giving you a revocation point without checking every access token against a DB.
 
-```
-Login → short access token (15 min) + refresh token (stored, e.g., 7 days)
-Access token expires → client POSTs the refresh token → new access token
-Logout / compromise → revoke the refresh token (it's stored) → no new access tokens issued
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant S as Token endpoint
+    participant A as API
+    C->>S: sign in
+    S-->>C: access token (15 min) + refresh token (stored)
+    C->>A: call with access token
+    A-->>C: 200
+    Note over C,A: 15 minutes later
+    C->>A: call with access token
+    A-->>C: 401, expired
+    C->>S: refresh token
+    alt still valid
+        S-->>C: new access token + new refresh token
+    else revoked (logout, theft)
+        S-->>C: refused, sign in again
+    end
 ```
 
 This balances statelessness (fast, no per-request DB lookup for access tokens) with revocability (via the stored refresh token). For immediate access-token revocation you'd need a denylist (checking a store per request — partly defeating statelessness) — usually short expiry + refresh-token revocation suffices. `MapIdentityApi` ([02-AspNetIdentity.md](02-AspNetIdentity.md)) provides login/refresh endpoints implementing this.

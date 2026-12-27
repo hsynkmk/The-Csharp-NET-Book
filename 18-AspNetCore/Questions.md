@@ -182,4 +182,28 @@ Wire **readiness** to graceful shutdown: on SIGTERM, fail readiness → the orch
 
 ---
 
+### Q31. Offset or keyset paging?
+
+Offset (`Skip`/`Take`) allows jumping to a page, but the database reads all skipped rows, and inserts shift the pages. **Keyset** paging continues after the last seen item: fast at any depth and stable. It needs a unique last sort column and a matching index.
+
+---
+
+### Q32. How does an API stop two users from overwriting each other?
+
+Send an **ETag** with the resource and require **`If-Match`** on writes. If the version differs, answer **412 Precondition Failed**. Keep a concurrency token in the database as well, for changes between the check and the save.
+
+---
+
+### Q33. Does CORS protect the server?
+
+No. It is a browser rule. A request from an origin that isn't allowed usually still runs; the browser only hides the response from the script. Other clients ignore CORS. Use authentication and authorization to protect the server.
+
+---
+
+### Q34. The app redirects to HTTPS forever behind a load balancer. Why?
+
+The proxy ends TLS and calls the app over `http`, so `UseHttpsRedirection` redirects every time. Call `UseForwardedHeaders` first with `X-Forwarded-Proto`, and add the proxy to `KnownProxies` or `KnownIPNetworks`. Headers from unknown proxies are ignored.
+
+---
+
 → Next: [Coding.md](Coding.md)

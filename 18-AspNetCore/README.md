@@ -26,6 +26,8 @@
 | [12-ProblemDetails.md](12-ProblemDetails.md) | RFC 7807, `ProblemDetailsService`, consistent error responses. |
 | [13-ContentNegotiation.md](13-ContentNegotiation.md) | JSON / XML / formatters; `[Produces]`, accept headers. |
 | [14-RateLimiting.md](14-RateLimiting.md) | `Microsoft.AspNetCore.RateLimiting` — token bucket, sliding window, concurrency. |
+| [15-RestApiDetails.md](15-RestApiDetails.md) | Status codes, paging, ETags, PATCH, idempotency keys, Server-Sent Events. |
+| [16-CorsProxiesHeaders.md](16-CorsProxiesHeaders.md) | CORS, `UseForwardedHeaders` behind a proxy, HSTS, CSP and other security headers. |
 | Output caching → [20-DataAndCaching/06-OutputCaching.md](../20-DataAndCaching/06-OutputCaching.md) | Output caching (response caching's modern replacement, .NET 7+): policies, vary-by, tag invalidation. |
 | Health checks → [26-Observability/10-HealthChecks.md](../26-Observability/10-HealthChecks.md) | `AddHealthChecks`, liveness/readiness/startup probes, custom checks, graceful shutdown. |
 | [Questions.md](Questions.md) | ~35 drilling questions. |

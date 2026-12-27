@@ -53,10 +53,17 @@ await bus.Publish(new OrderPlaced(...));        // if THIS fails → DB has the 
 
 The **outbox pattern** fixes it: write the message to an **outbox table in the same database transaction** as the business change. A separate process then publishes outbox rows to the broker and marks them sent.
 
-```
-1. In ONE DB transaction: save the Order AND insert an "OrderPlaced" row into the Outbox table → commit (atomic)
-2. A background relay reads unsent Outbox rows → publishes to the broker → marks them sent
-   (if publishing fails, retry later — the row is still there; at-least-once publish)
+```mermaid
+flowchart LR
+    S[Service] --> TX
+    subgraph TX [One database transaction]
+        O[(Orders)]
+        X[(Outbox)]
+    end
+    X --> R[Relay<br/>reads unsent rows]
+    R -->|publish, retry on failure| B[Broker]
+    R -->|mark as sent| X
+    B --> C["Consumer<br/>(may see duplicates)"]
 ```
 
 ```csharp

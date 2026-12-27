@@ -19,17 +19,16 @@ When a downstream service is genuinely down or overloaded, **retrying every requ
 
 A circuit breaker is a three-state machine, named after an electrical breaker:
 
-```
-   ┌──────────┐  failure ratio exceeds threshold   ┌────────┐
-   │  CLOSED   │ ─────────────────────────────────▶ │  OPEN   │
-   │ (normal:  │                                     │ (fail   │
-   │  calls    │ ◀───────── trial call succeeds ──── │  fast,  │
-   │  flow,    │                                     │  no     │
-   │  track    │     ┌───────────┐  after BreakDuration  call) │
-   │  failures)│ ◀── │ HALF-OPEN  │ ◀────────────────────┘
-   └──────────┘ fail │ (one trial │
-                 ──▶ │  call)      │ ── succeed ──▶ CLOSED
-                     └───────────┘ ── fail ──────▶ OPEN
+```mermaid
+stateDiagram-v2
+    [*] --> Closed
+    Closed --> Open: too many failures
+    Open --> HalfOpen: BreakDuration is over
+    HalfOpen --> Closed: trial call succeeds
+    HalfOpen --> Open: trial call fails
+    Closed: Closed<br/>calls go through, failures are counted
+    Open: Open<br/>calls fail at once
+    HalfOpen: Half-open<br/>one trial call
 ```
 
 - **Closed** (normal) — calls flow through; the breaker tracks the failure rate.

@@ -21,6 +21,7 @@
 | [07-Claims.md](07-Claims.md) | The claims principal model; transformations; mapping from external IdPs. |
 | [08-DataProtection.md](08-DataProtection.md) | `IDataProtector` — key ring, persistence, distributed setups. |
 | [09-Antiforgery.md](09-Antiforgery.md) | CSRF protection in ASP.NET Core. |
+| [10-IdentityInDepth.md](10-IdentityInDepth.md) | Reset links, security stamp, TOTP and recovery codes, passkeys, external sign-in, hash upgrades. |
 | [04-Cryptography.md](../14-BCL/04-Cryptography.md) | When to roll your own (almost never) and which BCL APIs to use. |
 | [Questions.md](Questions.md) | Drilling. |
 | [Coding.md](Coding.md) | JWT issuance + validation, custom auth policy, certificate auth. |

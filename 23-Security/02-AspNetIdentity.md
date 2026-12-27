@@ -27,7 +27,7 @@ public class AppDbContext(DbContextOptions o) : IdentityDbContext<AppUser>(o) { 
 The cardinal rule: **don't build your own user/password system.** Secure account management is full of subtle, security-critical details that are easy to get catastrophically wrong:
 - **Password hashing** — must be a slow, salted, per-user KDF (PBKDF2/bcrypt/Argon2), not a fast hash like SHA-256 ([Ch14 §04](../14-BCL/04-Cryptography.md)). Identity uses PBKDF2 with proper salting and iteration counts, and rehashes on upgrade.
 - **Account lockout** — throttle brute-force attempts.
-- **Secure token generation** — for password reset / email confirmation (cryptographically random, time-limited, single-use).
+- **Secure token generation** — for password reset / email confirmation (protected, time-limited, and for resets single-use).
 - **Timing-safe comparisons**, **2FA**, **password policies**.
 
 Identity implements all of this correctly. Reimplementing it risks plaintext/weak-hash storage, timing attacks, token-guessing, and brute-force vulnerabilities. Use Identity (or an external IdP — [04-OAuth-OIDC.md](04-OAuth-OIDC.md)) for account management.
@@ -140,5 +140,7 @@ Identity hashes passwords, but *your* extra fields (PII) need appropriate protec
 - Use **`UserManager`/`SignInManager`** for account/login operations; manage **roles** (coarse) and **claims** (fine-grained — prefer for authorization).
 - Carry identity via **cookies** (server-rendered apps) or **tokens/JWT** (APIs/SPAs/mobile — `MapIdentityApi` for built-in token endpoints).
 - Decide: **own** auth (Identity) vs **delegate** to an external IdP via OIDC ([04-OAuth-OIDC.md](04-OAuth-OIDC.md)) — delegating offloads the hardest security work and enables SSO. Enable email confirmation + lockout; prefer claims/policies over roles.
+
+The flows themselves (reset links, 2FA, passkeys, external sign-in) are in [10-IdentityInDepth.md](10-IdentityInDepth.md).
 
 → Next: [03-JWT.md](03-JWT.md)
