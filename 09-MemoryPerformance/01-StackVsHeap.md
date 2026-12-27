@@ -219,7 +219,7 @@ For typical app code: invisible. For hot paths (parsing, serialization, math ker
 Symptoms of allocation pressure:
 - High CPU but low throughput (lots of GC work).
 - Periodic latency spikes (Gen2 collections).
-- `gc-heap-size` keeps growing in `dotnet-counters`.
+- `dotnet.gc.last_collection.heap.size` keeps growing in `dotnet-counters`.
 
 Mitigations:
 - Use structs for short-lived values (Point, Range, etc.).

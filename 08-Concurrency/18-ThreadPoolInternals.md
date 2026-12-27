@@ -75,7 +75,7 @@ var result = await SomethingAsync();
 await Task.Delay(1000);
 ```
 
-This is the runtime-level reason behind the "**async all the way / never block on async**" rule (Ch08 §17, Ch31 §05). Blocking a pool thread doesn't just block one operation — it removes a worker from a small shared pool, and the slow injection rate means the whole app stalls under load. Diagnose with `dotnet-counters` (`threadpool-queue-length` climbing, `threadpool-thread-count` maxing).
+This is the runtime-level reason behind the "**async all the way / never block on async**" rule (Ch08 §17, Ch31 §05). Blocking a pool thread doesn't just block one operation — it removes a worker from a small shared pool, and the slow injection rate means the whole app stalls under load. Diagnose with `dotnet-counters` (`dotnet.thread_pool.queue.length` and `dotnet.thread_pool.thread.count` both climbing).
 
 ---
 

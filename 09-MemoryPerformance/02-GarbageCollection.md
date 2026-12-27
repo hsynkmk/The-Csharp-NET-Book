@@ -143,7 +143,7 @@ Almost never do this manually:
 
 ```csharp
 GC.Collect();                                  // force a full Gen2 GC
-GC.Collect(2, GCCollectionMode.Forced, true);   // exhaustive
+GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);   // blocking and compacting
 GC.WaitForPendingFinalizers();
 ```
 
@@ -178,12 +178,13 @@ $ dotnet-counters monitor -p <pid> --counters System.Runtime
 ```
 
 Look at:
-- **`gc-heap-size`** — total bytes allocated across all generations.
-- **`gen-0-gc-count` / `gen-1-gc-count` / `gen-2-gc-count`** — per-generation counts.
-- **`gen-0-size` / `gen-1-size` / `gen-2-size` / `loh-size` / `poh-size`** — per-generation sizes.
-- **`% time in gc`** — how much time has been spent in GC vs application.
-- **`alloc-rate`** — bytes allocated per second.
-- **`gc-fragmentation`** — heap fragmentation %.
+- **`dotnet.gc.last_collection.heap.size`** — heap size after the last GC, per generation (gen0, gen1, gen2, loh, poh).
+- **`dotnet.gc.collections`** — number of collections, per generation.
+- **`dotnet.gc.pause.time`** — total time the app was paused by the GC. Divided by elapsed time, it's the "% time in GC".
+- **`dotnet.gc.heap.total_allocated`** — bytes allocated. The rate matters, not the total.
+- **`dotnet.gc.last_collection.heap.fragmentation.size`** — free space between live objects, per generation.
+
+These are the names since .NET 9. Older apps show `gc-heap-size`, `gen-0-gc-count`, `alloc-rate` and similar ([the mapping](../32-Performance/03-DotnetCounters.md)).
 
 For healthy production:
 - % time in GC < 5%.
@@ -197,11 +198,11 @@ If Gen2 size keeps growing → **memory leak**. See [§13 MemoryLeaks](13-Memory
 ## Allocation patterns and what they cost
 
 ```csharp
-// Each call: 24-byte allocation (Object header + 8-byte string)
+// Each call allocates a string: about 40 bytes for a 6-digit number (header + length + 2 bytes per char)
 for (int i = 0; i < 1_000_000; i++) {
     string s = i.ToString();
 }
-// Total: ~24 MB of Gen0 garbage. Triggers several Gen0 collections.
+// Total: ~39 MB of Gen0 garbage. Triggers several Gen0 collections.
 ```
 
 ```csharp
@@ -211,9 +212,11 @@ var bigArray = new byte[100_000];
 ```
 
 ```csharp
-// Pinned — POH (since .NET 5)
-GCHandle.Alloc(obj, GCHandleType.Pinned);
-// Pinned objects fragment normal heap; POH isolates them.
+// Pinned in place: the array stays in its normal heap, and the GC has to work around it
+var handle = GCHandle.Alloc(buffer, GCHandleType.Pinned);
+
+// Allocated on the POH (since .NET 5): better for buffers that stay pinned for a long time
+byte[] pinned = GC.AllocateArray<byte>(4096, pinned: true);
 ```
 
 ```csharp
@@ -237,7 +240,7 @@ For high-allocation workloads:
 Objects ≥ **85,000 bytes** (~83 KB) go to the LOH. Why the threshold? Originally, the cost of copying a large object during compaction outweighed the cost of leaving gaps.
 
 Properties:
-- Not compacted by default (configurable: `GCHeapCompactionMode.CompactOnce`).
+- Not compacted by default. You can ask for it once with `GCSettings.LargeObjectHeapCompactionMode` ([15-GcControlAndTuning.md](15-GcControlAndTuning.md)).
 - Collected only during Gen2 GC.
 - Fragmentation possible if you allocate/free large objects of varying sizes.
 
@@ -421,7 +424,7 @@ The big wins are usually **eliminating allocations from hot paths**, not optimiz
 ## When to think about GC
 
 You should:
-- When `% time in gc` > 10% in production.
+- When the app spends more than about 10% of its time in GC pauses.
 - When latency-sensitive code has periodic spikes.
 - When designing libraries used in tight loops.
 - When implementing high-throughput services (parsers, queues, web servers at scale).

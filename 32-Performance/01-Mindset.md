@@ -57,7 +57,7 @@ Match the tool to the question: a **microbenchmark** for "which implementation i
 Applied to a real performance problem, the loop looks like this:
 
 1. **Reproduce** the problem with a representative workload, such as a load test or a replayed traffic sample.
-2. **Triage with `dotnet-counters`** ([03](03-DotnetCounters.md)). Is it CPU-bound? GC-heavy (`time-in-gc`, `alloc-rate`)? Thread-pool starvation (`threadpool-queue-length` climbing)? An exception storm (`exception-count`)?
+2. **Triage with `dotnet-counters`** ([03](03-DotnetCounters.md)). Is it CPU-bound? GC-heavy (`dotnet.gc.pause.time`, `dotnet.gc.heap.total_allocated`)? Thread-pool starvation (`threadpool-queue-length` climbing)? An exception storm (`exception-count`)?
 3. **CPU-bound**: take a CPU trace with `dotnet-trace`, PerfView or the VS profiler. Read the hot stacks and optimize the actual hot path.
 4. **Allocation- or GC-heavy**: use an allocation profiler (VS .NET Object Allocation, dotMemory, or PerfView *GC Heap Alloc Stacks*). Reduce allocations with pooling, `Span<T>`, structs, and by avoiding LINQ and closures in hot loops.
 5. **Memory keeps growing**: take two heap snapshots over time (`dotnet-gcdump` or `dotnet-dump`), diff them, and follow `gcroot` to the leak ([05](05-DotnetDump.md)).
@@ -128,7 +128,7 @@ Heavy profilers, especially instrumenting or tracing modes, slow the program and
 
 ### Watching averages instead of tails
 
-High average throughput can hide long GC pauses or lock waits that wreck p99 latency. For services, watch `time-in-gc`, pause durations, and latency **percentiles**, not just means.
+High average throughput can hide long GC pauses or lock waits that wreck p99 latency. For services, watch `dotnet.gc.pause.time`, single pause durations, and latency **percentiles**, not just means.
 
 ### Never stopping
 

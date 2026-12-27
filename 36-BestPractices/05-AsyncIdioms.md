@@ -37,7 +37,7 @@ If a method calls async code, it must itself be async, and so on up to the entry
 - the pool injects threads slowly (about one or two per second beyond the minimum), and
 - latency explodes even though CPU is idle.
 
-You can see it as a growing `threadpool-queue-length` in `dotnet-counters` ([32-Performance/03-DotnetCounters.md](../32-Performance/03-DotnetCounters.md)), and as many threads blocked in `Task.Wait` in a dump ([32-Performance/05-DotnetDump.md](../32-Performance/05-DotnetDump.md)). Thread-pool internals: [08-Concurrency/18-ThreadPoolInternals.md](../08-Concurrency/18-ThreadPoolInternals.md).
+You can see it as a growing `dotnet.thread_pool.queue.length` in `dotnet-counters` ([32-Performance/03-DotnetCounters.md](../32-Performance/03-DotnetCounters.md)), and as many threads blocked in `Task.Wait` in a dump ([32-Performance/05-DotnetDump.md](../32-Performance/05-DotnetDump.md)). Thread-pool internals: [08-Concurrency/18-ThreadPoolInternals.md](../08-Concurrency/18-ThreadPoolInternals.md).
 
 ---
 

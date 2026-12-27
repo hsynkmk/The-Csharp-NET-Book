@@ -25,6 +25,8 @@
 | [11-EscapeAnalysis.md](11-EscapeAnalysis.md) | The .NET 10 JIT improvement: objects that don't escape allocate on the stack. How to encourage it. |
 | [12-StringInterning.md](12-StringInterning.md) | The string intern pool, `string.Intern`, `string.IsInterned`, when to use. |
 | [13-MemoryLeaks.md](13-MemoryLeaks.md) | Common leaks (static caches, event subscriptions, timers, closures) and a diagnostic playbook. |
+| [14-WeakReferences.md](14-WeakReferences.md) | `WeakReference<T>`, `ConditionalWeakTable`, the weak event pattern, and why weak references make a poor cache. |
+| [15-GcControlAndTuning.md](15-GcControlAndTuning.md) | Reading GC data from code, latency modes, no-GC regions, LOH compaction, the config settings that matter, and laying data out for the CPU cache. |
 | [Questions.md](Questions.md) | ~30 questions. |
 | [Coding.md](Coding.md) | ~15 problems: predict allocations, zero-alloc parsing, leak hunting, buffer pool. |
 

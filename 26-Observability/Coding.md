@@ -202,7 +202,7 @@ Memory is climbing in production. Outline the steps.
 ```bash
 # 1. Confirm it's GC/memory (not just working set) — live triage
 dotnet-counters monitor -p <pid> System.Runtime
-#    watch gc-heap-size climbing, gen-2 count rising, alloc-rate
+#    watch dotnet.gc.last_collection.heap.size climbing, gen2 collections rising, the allocation rate
 
 # 2. Capture heap snapshots over time and compare to find what's GROWING
 dotnet-gcdump collect -p <pid>      # snapshot 1

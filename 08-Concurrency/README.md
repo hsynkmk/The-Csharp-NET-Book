@@ -31,6 +31,8 @@
 | [17-CommonAsyncBugs.md](17-CommonAsyncBugs.md) | Deadlocks, `async void`, sync-over-async (`.Result`), fire-and-forget, captured-context surprises. |
 | [18-ThreadPoolInternals.md](18-ThreadPoolInternals.md) | How the thread pool works: worker vs I/O threads, hill climbing, starvation and how to diagnose it. |
 | [19-AmbientStateAndTimers.md](19-AmbientStateAndTimers.md) | `ThreadStatic`/`ThreadLocal`/`AsyncLocal`, `ExecutionContext` flow, `PeriodicTimer` and the other timers, `TimeProvider`, `CountdownEvent`/`Barrier`. |
+| [20-AsyncRecipes.md](20-AsyncRecipes.md) | Ready-to-use solutions: progress, one-time async setup, an async gate, wrapping events and callbacks, per-key locks, async events. |
+| [21-DataflowAndRx.md](21-DataflowAndRx.md) | TPL Dataflow pipelines (batching, errors, backpressure) and Rx (debounce, latest-only search, testing with virtual time), and when channels are enough. |
 | [Questions.md](Questions.md) | ~40 questions — the longest in the book. |
 | [Coding.md](Coding.md) | ~20 problems: producer-consumer, throttled HTTP, deadlock prediction, custom semaphore. |
 

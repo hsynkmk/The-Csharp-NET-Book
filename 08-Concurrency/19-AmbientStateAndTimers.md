@@ -269,4 +269,4 @@ An exception in a `Threading.Timer` callback crashes the process, while `Timers.
 - **`TimeProvider`** makes delays, timers and timeouts testable with `FakeTimeProvider`.
 - `CountdownEvent`/`Barrier` are blocking, thread-based coordination. In async code use `WhenAll`, `SemaphoreSlim.WaitAsync` and channels instead.
 
-→ Back to [Chapter 08 README](README.md)
+→ Next: [20-AsyncRecipes.md](20-AsyncRecipes.md)

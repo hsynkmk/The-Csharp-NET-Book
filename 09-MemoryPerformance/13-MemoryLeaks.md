@@ -221,9 +221,9 @@ dotnet-counters monitor -p <pid> --counters System.Runtime
 ```
 
 Watch:
-- `gc-heap-size` — total heap size. Growing over time = leak.
-- `gen-2-size` — long-lived objects. Growing = leak.
-- `% time in gc` — high = pressure.
+- `dotnet.gc.last_collection.heap.size` — heap size per generation. If gen2 keeps growing across several full GCs, suspect a leak.
+- `dotnet.gc.pause.time` — rising quickly = memory pressure.
+- `dotnet.process.memory.working_set` — grows while the GC heap doesn't? Then look at **native** memory.
 
 First step in diagnosing.
 
@@ -346,7 +346,7 @@ Used in:
 - Event subscription patterns (WeakEventManager in WPF).
 - Hidden self-references in pub-sub.
 
-For most caches, **bounded MemoryCache is simpler and more predictable**. Weak references have edge cases (GC timing, partial finalization).
+For most caches, **bounded MemoryCache is simpler and more predictable**. The details, including `ConditionalWeakTable` for attaching data to objects you don't own, are in [14-WeakReferences.md](14-WeakReferences.md).
 
 ---
 
@@ -441,4 +441,4 @@ Leak = unbounded growth. Long-lived but bounded data = fine.
 - Fixes: bound caches, unsubscribe, dispose, use weak references where appropriate.
 - For high-throughput code: profile under load over time, not just in dev.
 
-→ Continue to: [Questions.md](Questions.md)
+→ Next: [14-WeakReferences.md](14-WeakReferences.md)

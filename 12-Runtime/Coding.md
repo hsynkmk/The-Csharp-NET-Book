@@ -84,7 +84,7 @@ In another terminal:
 dotnet-counters monitor -p <pid> System.Runtime
 ```
 
-Watch `gen-0-gc-count` climb fast, `gen-2-gc-count` slowly, `gc-heap-size`, `alloc-rate`, and `% time in gc`. Try toggling Server GC and DATAS in the `.csproj` and compare memory:
+Watch `dotnet.gc.collections` climb fast for gen0 and slowly for gen2, plus `dotnet.gc.last_collection.heap.size`, `dotnet.gc.heap.total_allocated` (as a rate) and `dotnet.gc.pause.time`. Try toggling Server GC and DATAS in the `.csproj` and compare memory:
 
 ```xml
 <ServerGarbageCollection>true</ServerGarbageCollection>

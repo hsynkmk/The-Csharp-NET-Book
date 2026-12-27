@@ -162,7 +162,7 @@ public class Cache<T> {
 
 Async double-checked locking. One concurrent loader; subsequent callers wait, then see the cached value.
 
-Note: `Lazy<Task<T>>` is often a cleaner solution for this specific case (lazy async init).
+`Lazy<Task<T>>` is shorter for this case, but it also caches a **failure** forever. [20-AsyncRecipes.md](20-AsyncRecipes.md) has a small `AsyncLazy<T>` that retries.
 
 ---
 

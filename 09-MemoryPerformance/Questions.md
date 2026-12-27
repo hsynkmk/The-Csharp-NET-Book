@@ -184,7 +184,7 @@ public class Subscriber {
 <details><summary>Sample answer</summary>
 First, GC IS running — the user means heap isn't shrinking. So it's a leak: objects allocated per request are being held by something.
 
-1. **dotnet-counters** to confirm: gc-heap-size growing over hours.
+1. **dotnet-counters** to confirm: `dotnet.gc.last_collection.heap.size` (gen2) growing over hours.
 2. **dotnet-gcdump** at startup and again after 100 requests. Diff.
 3. Look at top retained types in the diff. Probably some collection growing.
 4. **gcroot** on a specific instance: shows the reference chain. Likely a static cache, an event handler chain, or a captured closure.
