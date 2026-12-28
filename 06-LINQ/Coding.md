@@ -21,6 +21,7 @@ Console.WriteLine(count);
 ```
 
 <details><summary>Answer</summary>
+
 ```
 0
 5
