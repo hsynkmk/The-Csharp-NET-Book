@@ -343,7 +343,7 @@ string Display(PaymentResult r) => r switch {
 
 This is **discriminated unions in C# clothing**. F# and Rust have first-class syntax; C# composes it from records + pattern matching. It works well, especially in CQRS, event sourcing, and result types.
 
-C# 14 doesn't yet have a `union` keyword (proposed for C# 15+); pattern matching is the current workaround.
+C# 15 (.NET 11) adds real unions and closed hierarchies, [shown below](#exhaustive-matching-with-unions-and-closed-hierarchies-c-15). Up to C# 14 (.NET 10 LTS), the record hierarchy above is the usual way.
 
 ---
 
